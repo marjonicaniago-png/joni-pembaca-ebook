@@ -140,6 +140,7 @@ class MainActivity : DasarActivity() {
                 Kamera.gambarUji = h1
                 Thread { Thread.sleep(40000); android.util.Log.i("JONIKAMERA", "uji: halaman dibalik"); Kamera.gambarUji = h2 }.start()
             }
+            if (i.getBooleanExtra("uji_uang", false)) Kamera.gambarUji = Kamera.halamanUji("THE UNITED STATES OF AMERICA", listOf("FEDERAL RESERVE NOTE", "ONE HUNDRED DOLLARS", "100"))
             i.getStringExtra("uji_ai")?.let { prefs.edit().putString("kamera_ai", it).apply() }
             prefs.edit().putBoolean("kamera_gambar", i.getBooleanExtra("uji_gambar", false)).apply()
             if (i.getBooleanExtra("uji_ai_palsu", false)) {

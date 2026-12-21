@@ -76,6 +76,10 @@ class SesiKamera(val mode: String, var bukuId: String?) {
     var waktuTanpaUang = System.currentTimeMillis()
     @Volatile var tanyaAiBerjalan = false
     var waktuTanyaAi = 0L
+    // Supaya uang yang sama tidak terus ditanyakan ke AI dan diulang-ulang.
+    var teksUangAi = ""
+    var uangAiTerakhir = ""
+    var waktuUangAiTerakhir = 0L
     var jumlahkan = false
     // Total per mata uang, urut sesuai yang pertama dikenali.
     val total = LinkedHashMap<String, Double>()
@@ -515,7 +519,8 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
         aturStatus(kalimat)
         suara.ucap(kalimat)
     }
-    fun tanyaAiUang(bmp: Bitmap) {
+    fun tanyaAiUang(bmp: Bitmap, teksHp: String) {
+        sesi.teksUangAi = teksHp
         sesi.tanyaAiBerjalan = true
         sesi.waktuTanyaAi = System.currentTimeMillis()
         val jpeg = Kamera.jpeg(bmp, 1024)
@@ -527,9 +532,17 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                 sesi.catat("jawaban AI uang: ${h.teks.take(40)}")
                 val u = Kamera2.uangDariAi(h.teks)
                 if (u != null && kamera.aktif && !sesi.dijeda) {
+                    val kunci = u.first + " " + u.second
+                    val kini = System.currentTimeMillis()
                     sesi.uangDisebut = if (u.first == "IDR") u.second.toInt() else -1
-                    sesi.waktuUangTerlihat = System.currentTimeMillis()
-                    sebutUang(u.second, u.first)
+                    sesi.waktuUangTerlihat = kini
+                    // Uang yang sama dalam 60 detik tidak disebut ulang (tekan Ulangi untuk mendengar lagi).
+                    if (kunci == sesi.uangAiTerakhir && kini - sesi.waktuUangAiTerakhir < 60000) sesi.catat("uang sama, tidak diulang")
+                    else {
+                        sesi.uangAiTerakhir = kunci
+                        sesi.waktuUangAiTerakhir = kini
+                        sebutUang(u.second, u.first)
+                    }
                 }
             } catch (e: Throwable) {
                 sesi.catat("AI uang gagal: " + (e.message ?: e.toString()))
@@ -639,9 +652,14 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                     }
                     val tunggu = if (sesi.aiCara == AI_SELALU) 2500L else 5000L
                     val sela = if (sesi.aiCara == AI_SELALU) 8000L else 10000L
-                    if (sesi.aiCara != AI_MATI && Ai.ada(this) && kini - sesi.waktuTanpaUang > tunggu && !sesi.tanyaAiBerjalan && kini - sesi.waktuTanyaAi > sela) {
+                    // AI hanya ditanya bila kamera melihat sesuatu bertulisan (uang asing, logam), bukan dinding kosong.
+                    // Uang yang sama (tulisan mirip) baru ditanyakan lagi setelah 30 detik, supaya kuota awet.
+                    val teksHp = hasil?.text ?: ""
+                    val adaSesuatu = (hasil?.textBlocks?.isNotEmpty() ?: false) && teksHp.count { it.isLetterOrDigit() } >= 2
+                    val berubah = Kamera2.mirip(teksHp, sesi.teksUangAi) < 0.5 || kini - sesi.waktuTanyaAi > 30000
+                    if (sesi.aiCara != AI_MATI && Ai.ada(this) && adaSesuatu && berubah && kini - sesi.waktuTanpaUang > tunggu && !sesi.tanyaAiBerjalan && kini - sesi.waktuTanyaAi > sela) {
                         sesi.waktuTanpaUang = kini
-                        tanyaAiUang(bmp)
+                        tanyaAiUang(bmp, teksHp)
                     } else bmp.recycle()
                 }
             }

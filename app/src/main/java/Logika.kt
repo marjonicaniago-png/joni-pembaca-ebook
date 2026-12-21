@@ -587,7 +587,7 @@ object Kamera2 {
     // Pengaman hasil AI: bila HP sudah membaca halaman dengan baik tetapi isi AI sama sekali lain, hasil AI tidak dipakai.
     fun aiMasukAkal(hp: String, ai: String): Boolean {
         val latinHp = hp.count { it in 'a'..'z' || it in 'A'..'Z' }
-        if (latinHp < 150 || perluAi(hp)) return true
+        if (latinHp < 100 || perluAi(hp)) return true
         val latinAi = ai.lines().filter { b -> b.count { it in 'a'..'z' || it in 'A'..'Z' } > b.length / 2 && !b.startsWith("[GAMBAR") }.joinToString(" ")
         if (latinAi.isBlank()) return true
         return mirip(hp, latinAi) >= 0.25
