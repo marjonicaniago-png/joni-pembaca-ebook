@@ -33,7 +33,7 @@ import java.util.concurrent.TimeUnit
 // jadi siklus hidup kamera diatur sendiri lewat LifecycleRegistry.
 class Kamera(private val akt: Activity) : LifecycleOwner {
     private val reg = LifecycleRegistry(this)
-    override val lifecycle: Lifecycle get() = reg
+    override fun getLifecycle(): Lifecycle = reg
 
     private var penyedia: ProcessCameraProvider? = null
     private var kamera: Camera? = null
