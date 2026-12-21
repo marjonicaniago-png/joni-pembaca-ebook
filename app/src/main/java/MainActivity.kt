@@ -140,7 +140,7 @@ class MainActivity : DasarActivity() {
                 val h1 = Kamera.halamanUji("Halaman satu", listOf("Ilmu adalah cahaya yang", "menerangi hati manusia", "dan jalan kehidupan kita", "setiap hari tanpa henti", "maka belajarlah dengan", "sabar dan tekun selalu", "agar hidup penuh berkah"))
                 val h2 = Kamera.halamanUji("Halaman dua", listOf("Sabar itu indah sekali", "orang yang sabar akan", "mendapat pahala besar", "jangan mudah menyerah", "teruslah berusaha keras", "dan berdoa kepada Allah", "semoga dimudahkan urusan"))
                 Kamera.gambarUji = h1
-                tangan.postDelayed({ android.util.Log.i("JONIKAMERA", "uji: halaman dibalik"); Kamera.gambarUji = h2 }, 45000)
+                Thread { Thread.sleep(40000); android.util.Log.i("JONIKAMERA", "uji: halaman dibalik"); Kamera.gambarUji = h2 }.start()
             }
             if (m in MODE_KAMERA) tangan.postDelayed({ mulaiKamera(m, null) }, 1500)
             return
