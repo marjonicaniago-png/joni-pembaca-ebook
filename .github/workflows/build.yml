@@ -20,9 +20,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Pasang Android SDK 37
+        run: |
+          S=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          yes | $S --licenses > /dev/null || true
+          $S "platforms;android-37.0" > /dev/null || $S "platforms;android-37" > /dev/null || true
+          ls $ANDROID_HOME/platforms
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.11.1'
+          gradle-version: '9.5.0'
       - name: Uji dan buat APK
         id: buat
         run: |
