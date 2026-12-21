@@ -55,6 +55,8 @@ class MainActivity : DasarActivity() {
     var indeksCari = -1
     var kataCari = ""
     var layarBacaAktif = false
+    // Kamera yang sedang menyala di layar Baca dari Kamera.
+    var kameraAktif: Kamera? = null
     var layarSimpanAktif = false
     var menungguIzin = false
     var teksUntukDisimpan = ""
@@ -91,6 +93,7 @@ class MainActivity : DasarActivity() {
 
     override fun onResume() {
         super.onResume()
+        kameraAktif?.lanjut()
         if (menungguIzin && Penyimpanan.izinSemua(this)) {
             menungguIzin = false
             ganti { layarPenyimpanan() }
@@ -99,6 +102,10 @@ class MainActivity : DasarActivity() {
 
     override fun onRequestPermissionsResult(k: Int, p: Array<out String>, h: IntArray) {
         super.onRequestPermissionsResult(k, p, h)
+        if (k == K_IZIN_KAMERA) {
+            hasilIzinKamera(h.isNotEmpty() && h[0] == android.content.pm.PackageManager.PERMISSION_GRANTED)
+            return
+        }
         if (k == K_IZIN && Penyimpanan.izinSemua(this)) {
             menungguIzin = false
             ganti { layarPenyimpanan() }
@@ -127,6 +134,7 @@ class MainActivity : DasarActivity() {
 
     override fun onPause() {
         super.onPause()
+        kameraAktif?.jeda()
         if (layarBacaAktif) simpanPosisiBaca()
     }
 
@@ -156,6 +164,7 @@ class MainActivity : DasarActivity() {
             }
         }
         tombol(t("beranda.jelajahi"), R.drawable.ic_folder) { jelajah() }
+        tombol(t("kamera.judul"), R.drawable.ic_kamera) { pindah { layarKameraMenu() } }
         tombol(t("beranda.riwayat"), R.drawable.ic_riwayat) { pindah { layarRiwayat() } }
         tombol(t("beranda.bookmark"), R.drawable.ic_bookmark) { pindah { layarSemuaTanda() } }
         tombol(t("beranda.cari_folder"), R.drawable.ic_cari) { mulaiCariFolder() }
@@ -712,6 +721,8 @@ class MainActivity : DasarActivity() {
         }
     }
 
+    fun ucapkanBaris(baris: List<String>) = ucapkan(baris)
+
     private fun ucapkan(baris: List<String>) {
         if (baris.none { it.isNotBlank() }) {
             umumkan(t("ai.halaman_kosong"))
@@ -1244,6 +1255,12 @@ class MainActivity : DasarActivity() {
             addView(baris7, jarak())
             if (hasilCari.isNotEmpty()) dua(t("baca.hasil_sebelum"), R.drawable.ic_mundur, { lompatHasil(-1) }, t("baca.hasil_berikut"), R.drawable.ic_maju, { lompatHasil(1) })
             tombol(t("pemutar.tampilkan_teks"), R.drawable.ic_buku) { pindah { layarTeks() } }
+            BukuKamera.milik(this@MainActivity, b.catatan.uri)?.let { id ->
+                tombol(t("kamera.lanjut_foto"), R.drawable.ic_kamera) {
+                    simpanPosisiBaca()
+                    mulaiKamera(MODE_SIMPAN, id)
+                }
+            }
             tombol(t("isi.judul"), R.drawable.ic_daftar) { daftarIsi() }
             tombol(t("baca.cari"), R.drawable.ic_cari) { pindah { layarCari() } }
             tombol(t("menu.lompat"), R.drawable.ic_lompat) { lompat() }

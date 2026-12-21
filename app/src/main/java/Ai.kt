@@ -27,6 +27,10 @@ object Ai {
 
     private const val ALIAS = "joni_kunci_ai"
 
+    // Pertanyaan untuk mengenali uang dari foto.
+    const val PERINTAH_UANG = "Look at this photo. If it shows a banknote or coin, reply with only the ISO currency code and the face value as digits, " +
+        "for example: IDR 100000. If several, reply with the one most visible. If there is no money, reply with exactly: NONE"
+
     private const val PERINTAH = "You are an OCR engine for blind readers. Transcribe ALL text on this book page image exactly as written, " +
         "in its original language and script. Keep Arabic text in Arabic script, with all diacritics (harakat) that appear. " +
         "Do not translate, summarize, explain, or add anything. Skip page numbers and running headers or footers. " +
@@ -192,7 +196,7 @@ object Ai {
         return pilih
     }
 
-    private fun geminiGambar(c: Context, k: String, jpeg: ByteArray, teliti: Boolean): String {
+    private fun geminiGambar(c: Context, k: String, jpeg: ByteArray, teliti: Boolean, perintah: String = PERINTAH): String {
         val gambar = Base64.encodeToString(jpeg, Base64.NO_WRAP)
         // Model "berpikir" dibuat berpikir sesedikit mungkin, supaya membaca halaman cepat.
         fun badan(model: String, hemat: Boolean): String {
@@ -203,7 +207,7 @@ object Ai {
             }
             return JSONObject()
                 .put("contents", JSONArray().put(JSONObject().put("parts", JSONArray()
-                    .put(JSONObject().put("text", PERINTAH))
+                    .put(JSONObject().put("text", perintah))
                     .put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", gambar))))))
                 .put("generationConfig", atur)
                 .toString()
@@ -260,7 +264,7 @@ object Ai {
         return pilih
     }
 
-    private fun groqGambar(c: Context, k: String, jpeg: ByteArray): String {
+    private fun groqGambar(c: Context, k: String, jpeg: ByteArray, perintah: String = PERINTAH): String {
         val gambar = "data:image/jpeg;base64," + Base64.encodeToString(jpeg, Base64.NO_WRAP)
         fun badan(model: String, sembunyikanPikir: Boolean): String {
             val b = JSONObject()
@@ -268,7 +272,7 @@ object Ai {
                 .put("temperature", 0)
                 .put("max_completion_tokens", 4096)
                 .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", JSONArray()
-                    .put(JSONObject().put("type", "text").put("text", PERINTAH))
+                    .put(JSONObject().put("type", "text").put("text", perintah))
                     .put(JSONObject().put("type", "image_url").put("image_url", JSONObject().put("url", gambar))))))
             // Model Qwen bisa "berpikir" dulu; jalan pikirnya disembunyikan supaya yang kembali hanya tulisan halaman.
             if (sembunyikanPikir) b.put("reasoning_format", "hidden")
@@ -357,7 +361,7 @@ object Ai {
     class Hasil(val teks: String, val penyedia: String)
 
     // Membaca satu gambar halaman. Mencoba penyedia sesuai urutan; bila kuota habis, menunggu lalu mencoba lagi.
-    fun bacaGambar(c: Context, jpeg: ByteArray, menunggu: (Int) -> Unit, batal: () -> Boolean, hanya: String? = null): Hasil {
+    fun bacaGambar(c: Context, jpeg: ByteArray, menunggu: (Int) -> Unit, batal: () -> Boolean, hanya: String? = null, perintah: String = PERINTAH): Hasil {
         // "hanya" bisa GEMINI_TELITI: Gemini dengan mutu teliti untuk sekali ini.
         val paksaTeliti = hanya == GEMINI_TELITI
         val hanyaP = if (paksaTeliti) GEMINI else hanya
@@ -374,7 +378,7 @@ object Ai {
                 try {
                     terakhir[p] = System.currentTimeMillis()
                     val tel = p == GEMINI && (paksaTeliti || teliti(c))
-                    val mentah = if (p == GROQ) groqGambar(c, k, jpeg) else geminiGambar(c, k, jpeg, tel)
+                    val mentah = if (p == GROQ) groqGambar(c, k, jpeg, perintah) else geminiGambar(c, k, jpeg, tel, perintah)
                     return Hasil(bersihkan(mentah), if (tel) GEMINI_TELITI else p)
                 } catch (e: GalatAi) {
                     galat = e

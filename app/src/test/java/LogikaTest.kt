@@ -139,4 +139,31 @@ class LogikaTest {
         assertEquals(emptyList<Int>(), Logika.tafsirHalaman("99", 10))
         assertEquals(listOf(7, 8), Logika.tafsirHalaman("9 s 8", 10))
     }
+
+    @Test
+    fun kameraArah() {
+        assertEquals("kosong", Kamera2.arah(emptyList(), 1000, 1000))
+        assertEquals("kiri", Kamera2.arah(listOf(Kotak(5, 200, 700, 800)), 1000, 1000))
+        assertEquals("kanan", Kamera2.arah(listOf(Kotak(100, 200, 995, 800)), 1000, 1000))
+        assertEquals("jauh", Kamera2.arah(listOf(Kotak(0, 200, 1000, 800)), 1000, 1000))
+        assertEquals("dekat", Kamera2.arah(listOf(Kotak(400, 400, 600, 600)), 1000, 1000))
+        assertEquals("pas", Kamera2.arah(listOf(Kotak(100, 100, 900, 900)), 1000, 1000))
+    }
+
+    @Test
+    fun uang() {
+        assertEquals(100000, Kamera2.nominal("BANK INDONESIA\nSERATUS RIBU RUPIAH\n100000"))
+        assertEquals(50000, Kamera2.nominal("50000 LIMA PULUH RIBU RUPIAH"))
+        assertEquals(20000, Kamera2.nominal("NKRI DUA PULUH RIBU"))
+        assertEquals(2000, Kamera2.nominal("DUA RIBU RUPIAH 2000"))
+        assertEquals(null, Kamera2.nominal("ABC 123456 buku tulis"))
+        assertEquals(500, Kamera2.nominal("BANK INDONESIA 500 RUPIAH"))
+        assertEquals("IDR" to 100000L, Kamera2.uangDariAi("IDR 100,000"))
+        assertEquals(null, Kamera2.uangDariAi("NONE"))
+        assertEquals("dua ratus lima puluh ribu", Kamera2.terbilang(250000))
+        assertEquals("seratus ribu", Kamera2.terbilang(100000))
+        assertEquals("seribu lima ratus", Kamera2.terbilang(1500))
+        assertEquals("sebelas ribu", Kamera2.terbilang(11000))
+        assertTrue(Kamera2.mirip("Paracetamol 500 mg", "paracetamol 500 MG") > 0.9)
+    }
 }

@@ -460,3 +460,98 @@ object Logika {
         return nol * 100 > n
     }
 }
+
+// ---------- Kamera: arah, uang ----------
+
+data class Kotak(val kiri: Int, val atas: Int, val kanan: Int, val bawah: Int)
+
+object Kamera2 {
+    // Arahan untuk pengguna: kosong, kiri, kanan, atas, bawah (tulisan terpotong di sisi itu), jauh (angkat HP), dekat (dekatkan HP), pas.
+    fun arah(kotak: List<Kotak>, lebar: Int, tinggi: Int): String {
+        if (kotak.isEmpty() || lebar <= 0 || tinggi <= 0) return "kosong"
+        val l = kotak.minOf { it.kiri }
+        val t = kotak.minOf { it.atas }
+        val r = kotak.maxOf { it.kanan }
+        val b = kotak.maxOf { it.bawah }
+        val tx = lebar * 0.03
+        val ty = tinggi * 0.03
+        val kiri = l <= tx
+        val kanan = r >= lebar - tx
+        val atas = t <= ty
+        val bawah = b >= tinggi - ty
+        if ((kiri && kanan) || (atas && bawah)) return "jauh"
+        if (kiri) return "kiri"
+        if (kanan) return "kanan"
+        if (atas) return "atas"
+        if (bawah) return "bawah"
+        val luas = (r - l).toDouble() * (b - t) / (lebar.toDouble() * tinggi)
+        if (luas < 0.2) return "dekat"
+        return "pas"
+    }
+
+    private val kataUang = listOf(
+        "SERATUS RIBU" to 100000, "LIMA PULUH RIBU" to 50000, "DUA PULUH RIBU" to 20000, "SEPULUH RIBU" to 10000,
+        "LIMA RIBU" to 5000, "DUA RIBU" to 2000, "SATU RIBU" to 1000, "SERIBU" to 1000,
+        "LIMA RATUS RUPIAH" to 500, "DUA RATUS RUPIAH" to 200, "SERATUS RUPIAH" to 100
+    )
+    private val rAngkaKertas = Regex("(?<![0-9.,])(100[.,]?000|50[.,]?000|20[.,]?000|10[.,]?000|5[.,]?000|2[.,]?000|1[.,]?000)(?![0-9])")
+    private val rAngkaLogam = Regex("(?<![0-9.,])(500|200|100)(?![0-9.,])")
+
+    // Nominal uang Rupiah dari tulisan yang terbaca kamera, atau null bila belum yakin.
+    fun nominal(teks: String): Int? {
+        var u = teks.uppercase().replace('\n', ' ').replace(Regex("\\s+"), " ")
+        val skor = HashMap<Int, Int>()
+        for ((k, n) in kataUang) {
+            while (u.contains(k)) {
+                skor[n] = (skor[n] ?: 0) + 3
+                u = u.replaceFirst(k, " ")
+            }
+        }
+        for (m in rAngkaKertas.findAll(u)) {
+            val n = m.value.replace(".", "").replace(",", "").toInt()
+            skor[n] = (skor[n] ?: 0) + 2
+        }
+        if (u.contains("RUPIAH") || u.contains("BANK INDONESIA")) {
+            for (m in rAngkaLogam.findAll(u)) {
+                val n = m.value.toInt()
+                skor[n] = (skor[n] ?: 0) + 2
+            }
+        }
+        val terbaik = skor.maxByOrNull { it.value } ?: return null
+        return if (terbaik.value >= 2) terbaik.key else null
+    }
+
+    // Jawaban AI seperti "IDR 100000" menjadi pasangan (kode mata uang, nilai).
+    fun uangDariAi(s: String): Pair<String, Long>? {
+        val m = Regex("([A-Z]{3})\\s*([0-9][0-9.,]*)").find(s.uppercase()) ?: return null
+        val angka = m.groupValues[2].replace(".", "").replace(",", "").toLongOrNull() ?: return null
+        return m.groupValues[1] to angka
+    }
+
+    private val satuan = listOf("", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh", "sebelas")
+
+    // Angka menjadi kata bahasa Indonesia: 250000 -> "dua ratus lima puluh ribu".
+    fun terbilang(n: Long): String {
+        if (n < 0) return "minus " + terbilang(-n)
+        return when {
+            n < 12 -> satuan[n.toInt()]
+            n < 20 -> terbilang(n - 10) + " belas"
+            n < 100 -> (terbilang(n / 10) + " puluh " + terbilang(n % 10)).trim()
+            n < 200 -> ("seratus " + terbilang(n - 100)).trim()
+            n < 1000 -> (terbilang(n / 100) + " ratus " + terbilang(n % 100)).trim()
+            n < 2000 -> ("seribu " + terbilang(n - 1000)).trim()
+            n < 1_000_000 -> (terbilang(n / 1000) + " ribu " + terbilang(n % 1000)).trim()
+            n < 1_000_000_000 -> (terbilang(n / 1_000_000) + " juta " + terbilang(n % 1_000_000)).trim()
+            else -> (terbilang(n / 1_000_000_000) + " miliar " + terbilang(n % 1_000_000_000)).trim()
+        }.replace(Regex("\\s+"), " ")
+    }
+
+    // Seberapa mirip dua tulisan (0 sampai 1), untuk Baca Langsung supaya tulisan yang sama tidak diulang.
+    fun mirip(a: String, b: String): Double {
+        val ka = a.lowercase().split(Regex("\\W+")).filter { it.length > 1 }.toSet()
+        val kb = b.lowercase().split(Regex("\\W+")).filter { it.length > 1 }.toSet()
+        if (ka.isEmpty() && kb.isEmpty()) return 1.0
+        if (ka.isEmpty() || kb.isEmpty()) return 0.0
+        return ka.intersect(kb).size.toDouble() / ka.union(kb).size
+    }
+}
