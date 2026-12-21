@@ -160,4 +160,29 @@ class FormatTest {
         assertTrue(!Format.arabRusak("قال رسول الله صلى الله عليه وسلم و هو جالس"))
         assertTrue(!Format.barisArab("Allah berfirman: بسم الله"))
     }
+
+    @Test
+    fun gabungPintar() {
+        // PDF: Latin benar, Arab hancur. AI: Arab benar, Latin ada salah ketik.
+        val asli = listOf(
+            "Sebab, ukuran kebenaran adalah kesesuaiannya dengan Al-Qur'an dan Sunnah yang shahih.",
+            "Allah Ta'ala berfirman:",
+            "ِ", "ك ن ي د", "ى ل ع",
+            "Ketika beliau ﷺditanya, beliau menjawab dengan tegas."
+        )
+        val ai = listOf(
+            "Sebab, ukuran kebenaran adalah kesesuainya dengan Al-Qur'an dan Sunnah yang shahih.",
+            "Allah Ta'ala berfirman:",
+            "عَلَى دِيْنِكَ",
+            "Ketika beliau صلى الله عليه وسلم ditanya, beliau menjawab dengan tegas."
+        )
+        val g = Format.gabungPintar(asli, ai)!!
+        assertTrue(g[0].contains("kesesuaiannya"))
+        assertEquals("عَلَى دِيْنِكَ", g[2])
+        assertEquals("Ketika beliau صلى الله عليه وسلم ditanya, beliau menjawab dengan tegas.", g[3])
+        // Jumlah bagian Arab berbeda: tidak digabung.
+        assertEquals(null, Format.gabungPintar(asli, ai.take(3)))
+        // Halaman tanpa tulisan Latin (scan): tidak digabung.
+        assertEquals(null, Format.gabungPintar(listOf("ب ت"), ai))
+    }
 }

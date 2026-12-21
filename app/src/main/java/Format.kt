@@ -492,6 +492,120 @@ object Format {
     private val rBentukArab = Regex("[\\uFB50-\\uFDFF\\uFE70-\\uFEFF\\uFB00-\\uFB06]+")
     private val AKHIR_KALIMAT = ".!?:;\"”’)]»؟。！？…'"
 
+    // ---------- Gabung Pintar: tulisan Latin dari PDF, tulisan Arab dari AI ----------
+
+    private fun jenisKata(k: String): Int {
+        // 1 = Arab, 2 = Latin atau aksara lain, 0 = netral (angka, tanda baca)
+        var arab = false
+        var lain = false
+        for (c in k) {
+            val kode = c.code
+            // Harakat dan tanda Arab lain dihitung Arab walau bukan huruf.
+            if (kode in 0x0610..0x061A || kode in 0x064B..0x065F || kode == 0x0670 || kode in 0x06D6..0x06ED) {
+                arab = true
+                continue
+            }
+            if (!c.isLetter()) continue
+            if (Character.UnicodeScript.of(kode) == Character.UnicodeScript.ARABIC) arab = true else lain = true
+        }
+        return if (lain) 2 else if (arab) 1 else 0
+    }
+
+    private fun hurufArab(c: Char): Boolean {
+        val kode = c.code
+        if (kode in 0x0610..0x061A || kode in 0x064B..0x065F || kode == 0x0670 || kode in 0x06D6..0x06ED) return true
+        return c.isLetter() && Character.UnicodeScript.of(kode) == Character.UnicodeScript.ARABIC
+    }
+
+    private fun pisahAksara(k: String): List<String> {
+        val adaArab = k.any { hurufArab(it) }
+        val adaLain = k.any { it.isLetter() && !hurufArab(it) }
+        if (!adaArab || !adaLain) return listOf(k)
+        val hasil = ArrayList<String>()
+        val sb = StringBuilder()
+        var jenis = 0
+        for (c in k) {
+            val j = if (hurufArab(c)) 1 else if (c.isLetter()) 2 else 0
+            if (j != 0 && jenis != 0 && j != jenis && sb.isNotEmpty()) {
+                hasil.add(sb.toString())
+                sb.setLength(0)
+            }
+            if (j != 0) jenis = j
+            sb.append(c)
+        }
+        if (sb.isNotEmpty()) hasil.add(sb.toString())
+        return hasil
+    }
+
+    // Tanda pengatur arah tulisan yang tidak terlihat; dibuang saat menggabung.
+    private val rArahTulis = Regex("[\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]")
+
+    private class Potong(val kata: List<String>, val runtun: List<IntRange>)
+
+    // Memecah teks menjadi kata (baris baru dihitung sebagai kata "\n") dan menandai runtun tulisan Arab.
+    private fun potongKata(baris: List<String>): Potong {
+        val kata = ArrayList<String>()
+        for ((i, b) in baris.withIndex()) {
+            if (i > 0) kata.add("\n")
+            // Kata yang menempel lintas aksara (misalnya "ﷺditanya" dari PDF) dipisah menjadi bagian Arab dan bukan Arab.
+            b.replace(rArahTulis, "").split(Regex("[ \t]+")).filter { it.isNotEmpty() }.forEach { k -> pisahAksara(k).forEach { kata.add(it) } }
+        }
+        val runtun = ArrayList<IntRange>()
+        var i = 0
+        while (i < kata.size) {
+            if (jenisKata(kata[i]) != 1) {
+                i++
+                continue
+            }
+            val awal = i
+            var akhir = i
+            var j = i + 1
+            while (j < kata.size) {
+                val jn = if (kata[j] == "\n") 0 else jenisKata(kata[j])
+                if (jn == 2) break
+                if (jn == 1) akhir = j
+                j++
+            }
+            runtun.add(awal..akhir)
+            i = akhir + 1
+        }
+        return Potong(kata, runtun)
+    }
+
+    fun hurufLatin(baris: List<String>): Int = baris.sumOf { b -> b.count { it.isLetter() && Character.UnicodeScript.of(it.code) == Character.UnicodeScript.LATIN } }
+
+    // Mengganti setiap runtun Arab di tulisan asli PDF dengan runtun Arab yang sama urutannya dari hasil AI.
+    // Hasil null bila tidak bisa dicocokkan (jumlah runtun berbeda), supaya pemanggil memakai hasil AI seluruhnya.
+    fun gabungPintar(asli: List<String>, ai: List<String>): List<String>? {
+        if (hurufLatin(asli) < 30) return null
+        val a = potongKata(asli)
+        val b = potongKata(ai)
+        if (a.runtun.isEmpty() || a.runtun.size != b.runtun.size) return null
+        val hasil = ArrayList<String>()
+        var i = 0
+        var r = 0
+        while (i < a.kata.size) {
+            if (r < a.runtun.size && i == a.runtun[r].first) {
+                val ganti = b.runtun[r].map { b.kata[it] }
+                hasil.addAll(ganti)
+                i = a.runtun[r].last + 1
+                r++
+            } else {
+                hasil.add(a.kata[i])
+                i++
+            }
+        }
+        val sb = StringBuilder()
+        for (k in hasil) {
+            if (k == "\n") sb.append('\n')
+            else {
+                if (sb.isNotEmpty() && sb.last() != '\n') sb.append(' ')
+                sb.append(k)
+            }
+        }
+        return sb.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
+    }
+
     fun normalkan(s: String): String {
         var t = rTakTampak.replace(s, "")
         if (rBentukArab.containsMatchIn(t)) t = rBentukArab.replace(t) { Normalizer.normalize(it.value, Normalizer.Form.NFKC) }

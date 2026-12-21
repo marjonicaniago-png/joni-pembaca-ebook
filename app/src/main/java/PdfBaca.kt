@@ -220,6 +220,14 @@ object PdfBaca {
     // Membaca ulang halaman-halaman dengan AI. Setiap halaman yang selesai langsung disimpan lewat simpanSela.
     fun ai(c: Context, berkas: File, h: HasilPdf, daftar: List<Int>, lapor: (KemajuanAi) -> Unit, batal: () -> Boolean, simpanSela: () -> Unit, hanya: String? = null): Int {
         var jadi = 0
+        // Tulisan asli PDF dibaca juga, untuk Gabung Pintar: Latin dari PDF, Arab dari AI.
+        siapkan(c)
+        val dokAsli = try {
+            PDDocument.load(berkas)
+        } catch (e: Throwable) {
+            null
+        }
+        try {
         ParcelFileDescriptor.open(berkas, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
             PdfRenderer(fd).use { r ->
                 for ((ke, idx) in daftar.withIndex()) {
@@ -238,7 +246,17 @@ object PdfBaca {
                         lapor(KemajuanAi(ke + 1, daftar.size, -1, hasil.penyedia))
                         continue
                     }
-                    h.halaman[idx] = baru
+                    val asli = dokAsli?.let { d ->
+                        try {
+                            val st = PDFTextStripper()
+                            st.startPage = idx + 1
+                            st.endPage = idx + 1
+                            Logika.pecahBaris(Format.normalkan(st.getText(d)))
+                        } catch (e: Throwable) {
+                            null
+                        }
+                    }
+                    h.halaman[idx] = asli?.let { Format.gabungPintar(it, baru) } ?: baru
                     h.halamanAi.add(idx)
                     h.penyediaAi[idx] = hasil.penyedia
                     h.tolakAi.remove(idx)
@@ -246,6 +264,12 @@ object PdfBaca {
                     simpanSela()
                     lapor(KemajuanAi(ke + 1, daftar.size, 0, hasil.penyedia))
                 }
+            }
+        }
+        } finally {
+            try {
+                dokAsli?.close()
+            } catch (e: Throwable) {
             }
         }
         return jadi

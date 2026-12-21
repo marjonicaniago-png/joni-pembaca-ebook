@@ -58,6 +58,8 @@ class MainActivity : DasarActivity() {
     var layarSimpanAktif = false
     var menungguIzin = false
     var teksUntukDisimpan = ""
+    // Isi berkas (Word, PDF, EPUB, dan lainnya) yang menunggu tempat simpan dipilih.
+    var berkasUntukDisimpan: ByteArray? = null
 
     private val pantauSimpan = object : BroadcastReceiver() {
         override fun onReceive(c: Context?, i: Intent?) {
@@ -209,7 +211,11 @@ class MainActivity : DasarActivity() {
                 if (p != null) prefs.edit().putString("pohon_" + p.kunci, u.toString()).apply()
                 if (menungguUntukCari) pindah { layarCariFolder(s, nama) } else pindah { layarFolder(s, nama) }
             }
-            K_SIMPAN_TXT -> tulisKe(u, teksUntukDisimpan, t("simpan.txt_berhasil"))
+            K_SIMPAN_TXT -> {
+                val isi = berkasUntukDisimpan
+                if (isi != null) tulisBytesKe(u, isi, t("simpan.berkas_berhasil")) else tulisKe(u, teksUntukDisimpan, t("simpan.txt_berhasil"))
+                berkasUntukDisimpan = null
+            }
             K_SIMPAN_CADANGAN -> tulisKe(u, Simpan.cadangan(this), t("cadangan.berhasil"))
             K_BACA_CADANGAN -> try {
                 val n = Simpan.pulihkan(this, Logika.dekodeTeks(bacaByte(u)))
@@ -224,6 +230,15 @@ class MainActivity : DasarActivity() {
         try {
             contentResolver.takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         } catch (e: Exception) {
+        }
+    }
+
+    private fun tulisBytesKe(u: Uri, isi: ByteArray, berhasil: String) {
+        try {
+            contentResolver.openOutputStream(u, "w")?.use { it.write(isi) } ?: throw FileNotFoundException()
+            umumkan(berhasil)
+        } catch (e: Throwable) {
+            pesan(t("umum.gagal"), pesanGalat(e))
         }
     }
 
@@ -1673,18 +1688,49 @@ class MainActivity : DasarActivity() {
         }
     }
 
+    private fun namaFormat(f: Ekspor.Format): String = t("ekspor.f_" + f.kode)
+
+    // Simpan Sebagai: pilih format dulu (yang terakhir dipakai di atas), lalu pilih bagian buku.
     fun menuSimpanTxt(dari: Int) {
+        val terakhir = prefs.getString("format_simpan", "txt") ?: "txt"
+        val urut = Ekspor.SEMUA.sortedBy { if (it.kode == terakhir) 0 else 1 }
+        menu(t("ekspor.judul"), urut.map { f ->
+            Pilihan(R.drawable.ic_simpan, namaFormat(f) + (if (f.kode == terakhir) ", " + t("ekspor.terakhir") else "")) {
+                prefs.edit().putString("format_simpan", f.kode).apply()
+                pilihBagianSimpan(dari, f)
+            }
+        })
+    }
+
+    private fun pilihBagianSimpan(dari: Int, f: Ekspor.Format) {
         val b = Buku.aktif ?: return
         val n = b.isi.baris.size
         val akhirBab = Logika.akhirBab(b.isi.bab, dari, n)
         fun simpanRentang(r: IntRange) {
-            teksUntukDisimpan = b.isi.baris.subList(r.first, r.last + 1).joinToString("\n")
-            buatBerkas(K_SIMPAN_TXT, "text/plain", b.judul + " " + (r.first + 1) + "-" + (r.last + 1) + ".txt")
+            val nama = b.judul + (if (r.first == 0 && r.last == n - 1) "" else " " + (r.first + 1) + "-" + (r.last + 1)) + "." + f.ekstensi
+            val bagian = Ekspor.potong(b.judul, b.isi, r, b.bahasa.ifEmpty { "id" })
+            val d = tunggu(t("ekspor.membuat", namaFormat(f)))
+            Thread {
+                val hasil = try {
+                    if (f.kode == "pdf") EksporPdf.buat(bagian) else Ekspor.buat(f, bagian)
+                } catch (e: Throwable) {
+                    runOnUiThread {
+                        d.dismiss()
+                        pesan(t("umum.gagal"), pesanGalat(e))
+                    }
+                    return@Thread
+                }
+                runOnUiThread {
+                    d.dismiss()
+                    berkasUntukDisimpan = hasil
+                    buatBerkas(K_SIMPAN_TXT, f.mime, nama)
+                }
+            }.start()
         }
-        menu(t("menu.simpan_txt"), listOf(
+        menu(t("ekspor.bagian", namaFormat(f)), listOf(
+            Pilihan(R.drawable.ic_buku, t("txt.semua")) { simpanRentang(0 until n) },
             Pilihan(R.drawable.ic_simpan, t("txt.sampai_bab", dari + 1, akhirBab + 1)) { simpanRentang(dari..akhirBab) },
             Pilihan(R.drawable.ic_simpan, t("txt.sampai_akhir", dari + 1)) { simpanRentang(dari until n) },
-            Pilihan(R.drawable.ic_simpan, t("txt.semua")) { simpanRentang(0 until n) },
             Pilihan(R.drawable.ic_lompat, t("txt.atur")) {
                 masukan(t("txt.atur"), t("txt.atur_petunjuk"), "" + (dari + 1) + "-" + minOf(n, dari + 100), true) { s ->
                     val r = Logika.tafsirRentang(s, n)
