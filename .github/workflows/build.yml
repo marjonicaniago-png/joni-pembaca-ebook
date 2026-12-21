@@ -1,0 +1,64 @@
+name: Buat APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: buat-apk
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      KUNCI_SANDI: ${{ secrets.KUNCI_SANDI }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Uji dan buat APK
+        id: buat
+        run: |
+          set +e
+          gradle :app:testReleaseUnitTest :app:assembleRelease --console=plain > build.log 2>&1
+          kode=$?
+          tail -n 60 build.log
+          if [ $kode -ne 0 ]; then
+            grep -E '^e: |FAILED|error:' build.log | head -20 | while read -r b; do echo "::error::$b"; done
+          fi
+          exit $kode
+      # Hasil terakhir (APK atau catatan galat) ditaruh di cabang "apk", selalu ditimpa supaya repo tidak membesar.
+      - name: Simpan hasil ke cabang apk
+        if: always()
+        run: |
+          mkdir -p /tmp/hasil
+          APK=$(ls app/build/outputs/apk/release/*.apk 2>/dev/null | head -1)
+          if [ "${{ steps.buat.outcome }}" = "success" ] && [ -n "$APK" ]; then
+            cp "$APK" /tmp/hasil/JONI-Pembaca-Ebook.apk
+            echo "BERHASIL build ${{ github.run_number }} commit ${{ github.sha }}" > /tmp/hasil/status.txt
+          else
+            echo "GAGAL build ${{ github.run_number }} commit ${{ github.sha }}" > /tmp/hasil/status.txt
+          fi
+          grep -E -A4 '^e: |FAILED|error:|What went wrong|Exception' build.log | head -300 > /tmp/hasil/galat.txt || true
+          find app/build/test-results -name '*.xml' -exec cat {} + > /tmp/hasil/hasil-uji.xml 2>/dev/null || true
+          tail -n 400 build.log > /tmp/hasil/build-akhir.log || true
+          cd /tmp/hasil
+          git init -q
+          git checkout -q -b apk
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          git commit -qm "Hasil build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: JONI-Pembaca-Ebook
+          path: app/build/outputs/apk/release/*.apk

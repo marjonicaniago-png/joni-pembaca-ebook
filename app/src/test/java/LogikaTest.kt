@@ -1,0 +1,142 @@
+package com.bangjoni.pembacaebook
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.ByteArrayOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
+class LogikaTest {
+    private fun zip(vararg isi: Pair<String, String>): ByteArray {
+        val o = ByteArrayOutputStream()
+        ZipOutputStream(o).use { z ->
+            for ((n, t) in isi) {
+                z.putNextEntry(ZipEntry(n))
+                z.write(t.toByteArray(Charsets.UTF_8))
+                z.closeEntry()
+            }
+        }
+        return o.toByteArray()
+    }
+
+    @Test
+    fun ikonDibuang() {
+        assertEquals("Buka Berkas", Logika.tanpaIkon("📂 Buka Berkas"))
+        assertEquals("Jeda", Logika.tanpaIkon("⏸ Jeda"))
+        assertEquals("Pengaturan", Logika.tanpaIkon("⚙️ Pengaturan"))
+        assertEquals("Lanjutkan\nBuku A", Logika.tanpaIkon("📖 Lanjutkan\nBuku A"))
+    }
+
+    @Test
+    fun pengodean() {
+        assertEquals("halo é", Logika.dekodeTeks("halo é".toByteArray(Charsets.UTF_8)))
+        assertEquals("café", Logika.dekodeTeks(byteArrayOf(0x63, 0x61, 0x66, 0xE9.toByte())))
+        assertEquals("ab", Logika.dekodeTeks(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte(), 0x61, 0x62)))
+        assertEquals("ab", Logika.dekodeTeks(byteArrayOf(0xFF.toByte(), 0xFE.toByte(), 0x61, 0, 0x62, 0)))
+    }
+
+    @Test
+    fun teksDanBab() {
+        val i = Logika.teksKeIsi("BAB 1 Awal\r\n\r\nIsi pertama.\n  \nBab II Lanjut\nBagian dari kita semua adalah satu.\nPenutup\n")
+        assertEquals(listOf("BAB 1 Awal", "Isi pertama.", "Bab II Lanjut", "Bagian dari kita semua adalah satu.", "Penutup"), i.baris)
+        assertEquals(listOf(0, 2, 4), i.bab.map { it.baris })
+    }
+
+    @Test
+    fun html() {
+        val i = Logika.htmlKeIsi("<html><head><title>x</title><style>p{}</style></head><body><h1>Judul <b>Satu</b></h1>" +
+            "<p>Kalimat\npanjang &amp; rapi&nbsp;sekali.</p><p>Dua<br/>Tiga &#8212; &#x41;</p><h4>Kecil</h4><!-- komentar --></body></html>")
+        assertEquals(listOf("Judul Satu", "Kalimat panjang & rapi sekali.", "Dua", "Tiga — A", "Kecil"), i.baris)
+        assertEquals(listOf(Bab(0, "Judul Satu")), i.bab)
+    }
+
+    @Test
+    fun docx() {
+        val xml = "<w:document><w:body>" +
+            "<w:p><w:pPr><w:pStyle w:val=\"Heading1\"/></w:pPr><w:r><w:t>Bab Pembuka</w:t></w:r></w:p>" +
+            "<w:p w:rsidR=\"1\"><w:r><w:t xml:space=\"preserve\">Halo </w:t></w:r><w:r><w:t>dunia &amp; kamu</w:t><w:br/><w:t>baris baru</w:t></w:r></w:p>" +
+            "<w:p/><w:p><w:r><w:tab/><w:t>tab</w:t></w:r></w:p></w:body></w:document>"
+        val i = Logika.docxKeIsi(xml)
+        assertEquals(listOf("Bab Pembuka", "Halo dunia & kamu", "baris baru", "tab"), i.baris)
+        assertEquals(listOf(Bab(0, "Bab Pembuka")), i.bab)
+        val dari = Logika.dariByte("a.docx", zip("word/document.xml" to xml))
+        assertEquals(4, dari.baris.size)
+    }
+
+    @Test
+    fun epub() {
+        val b = zip(
+            "mimetype" to "application/epub+zip",
+            "META-INF/container.xml" to "<container><rootfiles><rootfile full-path=\"OEBPS/content.opf\" media-type=\"x\"/></rootfiles></container>",
+            "OEBPS/content.opf" to "<package><manifest><item id=\"b\" href=\"teks/bab%202.xhtml\" media-type=\"x\"/>" +
+                "<item id=\"a\" href=\"teks/bab1.xhtml\" media-type=\"x\"/><item id=\"css\" href=\"s.css\"/></manifest>" +
+                "<spine><itemref idref=\"a\"/><itemref idref=\"b\"/></spine></package>",
+            "OEBPS/teks/bab1.xhtml" to "<html><body><h2>Satu</h2><p>Isi satu.</p></body></html>",
+            "OEBPS/teks/bab 2.xhtml" to "<html><body><p>Tanpa judul di sini.</p><p>Lagi.</p></body></html>"
+        )
+        val i = Logika.dariByte("buku.epub", b)
+        assertEquals(listOf("Satu", "Isi satu.", "Tanpa judul di sini.", "Lagi."), i.baris)
+        assertEquals(listOf(Bab(0, "Satu"), Bab(2, "Tanpa judul di sini.")), i.bab)
+    }
+
+    @Test
+    fun markdown() {
+        val i = Logika.mdKeIsi("# Judul Besar #\n\nTeks **tebal** dan [tautan](http://x).\n- butir satu\n---\n#### kecil\n![gambar](a.png)")
+        assertEquals(listOf("Judul Besar", "Teks tebal dan tautan.", "butir satu", "kecil", "gambar"), i.baris)
+        assertEquals(listOf(Bab(0, "Judul Besar")), i.bab)
+    }
+
+    @Test
+    fun cari() {
+        val h = Logika.cari(listOf("Satu dua", "tiga EMPAT", "empatpuluh"), "empat")
+        assertEquals(listOf(1, 2), h.map { it.baris })
+        assertTrue(Logika.cari(listOf("a"), "a").isEmpty())
+    }
+
+    @Test
+    fun kamus() {
+        val k = Logika.siapkanKamus(Logika.bacaKamus(Logika.KAMUS_BAWAAN))
+        assertEquals("Yang datang dengan dia, tidak.", Logika.terapkanKamus("Yg datang dgn dia, tdk.", k))
+        assertEquals("Nabi Muhammad shallallahu alaihi wasallam. I saw it", Logika.terapkanKamus("Nabi Muhammad SAW. I saw it", k))
+        assertEquals("YG kuning, ygx", Logika.terapkanKamus("YG kuning, ygx", k))
+        assertEquals("buku dan lain-lain.", Logika.terapkanKamus("buku dll.", k))
+        val k2 = Logika.siapkanKamus(Logika.bacaKamus("§=pasal\n★="))
+        assertEquals("pasal5 bintang", Logika.terapkanKamus("§5 ★bintang", k2).replace("  ", " "))
+    }
+
+    @Test
+    fun potongUcapan() {
+        val t = (1..400).joinToString(" ") { "Kalimat nomor $it." }
+        val p = Logika.potongUcapan(t, 1000)
+        assertTrue(p.size > 1)
+        assertTrue(p.all { it.length <= 1000 })
+        assertEquals(t.replace(" ", ""), p.joinToString("").replace(" ", ""))
+        assertEquals(listOf("pendek"), Logika.potongUcapan("pendek"))
+    }
+
+    @Test
+    fun lompatDanRentang() {
+        assertEquals(0, Logika.tafsirLompat("1", 100))
+        assertEquals(99, Logika.tafsirLompat("500", 100))
+        assertEquals(49, Logika.tafsirLompat("50%", 100))
+        assertEquals(99, Logika.tafsirLompat("100 %", 100))
+        assertNull(Logika.tafsirLompat("abc", 100))
+        assertEquals(9..49, Logika.tafsirRentang("10-50", 100))
+        assertEquals(9..99, Logika.tafsirRentang("10 sampai 500".replace("ampai", ""), 100))
+        assertNull(Logika.tafsirRentang("50-10", 100))
+        assertEquals(50, Logika.persen(50, 101))
+        assertEquals(4, Logika.akhirBab(listOf(Bab(0, "a"), Bab(5, "b")), 2, 10))
+        assertEquals(9, Logika.akhirBab(listOf(Bab(0, "a"), Bab(5, "b")), 6, 10))
+    }
+
+    @Test
+    fun halamanAi() {
+        assertEquals(listOf(4), Logika.tafsirHalaman("5", 10))
+        assertEquals(listOf(2, 3, 4, 5, 6), Logika.tafsirHalaman("3-7", 10))
+        assertEquals(listOf(0, 3, 8, 9), Logika.tafsirHalaman("1, 4, 9-10", 10))
+        assertEquals(emptyList<Int>(), Logika.tafsirHalaman("99", 10))
+        assertEquals(listOf(7, 8), Logika.tafsirHalaman("9 s 8", 10))
+    }
+}
