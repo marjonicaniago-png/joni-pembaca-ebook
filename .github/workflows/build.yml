@@ -33,7 +33,7 @@ jobs:
         id: buat
         run: |
           set +e
-          gradle :app:testReleaseUnitTest :app:assembleRelease --console=plain > build.log 2>&1
+          gradle :app:testDebugUnitTest :app:assembleRelease --console=plain > build.log 2>&1
           kode=$?
           tail -n 60 build.log
           if [ $kode -ne 0 ]; then
