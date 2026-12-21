@@ -43,8 +43,9 @@ dependencies {
     implementation 'com.tom-roush:pdfbox-android:2.0.27.0'
     // Mengenali bahasa tulisan tanpa internet
     implementation 'com.google.mlkit:language-id:17.0.6'
-    // Membaca PDF hasil scan (OCR), komponennya diunduh Google Play Services saat pertama dipakai
-    implementation 'com.google.android.gms:play-services-mlkit-text-recognition:19.0.1'
+    // Pengenal tulisan Latin dibawa langsung di dalam APK: langsung bisa dipakai tanpa menunggu unduhan Google Play
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+    // Tulisan Cina, Hindi, Jepang, Korea: komponennya diunduh Google Play Services saat pertama dipakai
     implementation 'com.google.android.gms:play-services-mlkit-text-recognition-chinese:16.0.1'
     implementation 'com.google.android.gms:play-services-mlkit-text-recognition-devanagari:16.0.1'
     implementation 'com.google.android.gms:play-services-mlkit-text-recognition-japanese:16.0.1'

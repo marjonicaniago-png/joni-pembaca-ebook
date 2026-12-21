@@ -67,7 +67,6 @@
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
             </intent-filter>
         </activity>
-        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="ocr" />
         <service
             android:name=".LayananBaca"
             android:exported="false"
