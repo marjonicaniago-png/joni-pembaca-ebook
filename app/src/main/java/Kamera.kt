@@ -182,6 +182,27 @@ class Kamera(private val akt: Activity) : LifecycleOwner {
         @Volatile
         var galatTulisan: String? = null
 
+        // Meminta Google Play mengunduh pengenal tulisan sekarang juga (bila belum ada di HP).
+        fun siapkanPengenal(c: android.content.Context, kabar: (String) -> Unit) {
+            try {
+                val klien = com.google.android.gms.common.moduleinstall.ModuleInstall.getClient(c)
+                klien.areModulesAvailable(pengenal).addOnSuccessListener { r ->
+                    if (r.areModulesAvailable()) {
+                        kabar("pengenal tulisan sudah ada di HP")
+                    } else {
+                        kabar("pengenal tulisan belum ada, minta diunduh")
+                        val minta = com.google.android.gms.common.moduleinstall.ModuleInstallRequest.newBuilder()
+                            .addApi(pengenal).build()
+                        klien.installModules(minta)
+                            .addOnSuccessListener { kabar("permintaan unduh pengenal tulisan diterima") }
+                            .addOnFailureListener { e -> kabar("permintaan unduh gagal: " + (e.message ?: e.toString())) }
+                    }
+                }.addOnFailureListener { e -> kabar("cek pengenal tulisan gagal: " + (e.message ?: e.toString())) }
+            } catch (e: Throwable) {
+                kabar("cek pengenal tulisan tidak bisa: " + (e.message ?: e.toString()))
+            }
+        }
+
         // Membaca tulisan (Latin) di gambar langsung di HP, tanpa internet.
         fun bacaTulisan(b: Bitmap): Text? = try {
             val h = Tasks.await(pengenal.process(InputImage.fromBitmap(b, 0)), 20, TimeUnit.SECONDS)

@@ -358,7 +358,8 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
             if (baris.isEmpty()) {
                 sesi.catat("foto tidak terbaca" + (Kamera.galatTulisan?.let { ": $it" } ?: ""))
                 sesi.sedangProses = false
-                bilang(t("kamera.tidak_terbaca"))
+                val g = Kamera.galatTulisan ?: ""
+                bilang(if (g.contains("download", true) || g.contains("module", true)) t("kamera.ocr_diunduh") else t("kamera.tidak_terbaca"))
                 return@Thread
             }
             penilai.catatHalaman(if (tulisanBingkai.isNotBlank()) tulisanBingkai else cekTeks)
@@ -689,6 +690,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
     }
     suara.ucap(t("kamera.menyiapkan"))
     sesi.catat("memulai kamera")
+    Kamera.siapkanPengenal(this) { sesi.catat(it) }
     tangan.post(periksaAntrean)
     pratinjau.post {
         kamera.mulai(pratinjau, analis, {

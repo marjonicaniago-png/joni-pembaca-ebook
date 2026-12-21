@@ -25,6 +25,10 @@ PY
   echo "tekan $1 di $XY" >> ujihp/langkah.txt
   if [ -n "$XY" ]; then adb shell input tap $XY; fi
 }
+adb logcat -c
+adb shell am start -n $P/.MainActivity --ez uji_ocr true >> ujihp/langkah.txt 2>&1
+sleep 130
+adb logcat -d -s JONIKAMERA:I AndroidRuntime:E > ujihp/log_ocr.txt
 for m in saja langsung uang simpan; do
   adb logcat -c
   adb shell am force-stop $P

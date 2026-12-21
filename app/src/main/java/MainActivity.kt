@@ -115,6 +115,25 @@ class MainActivity : DasarActivity() {
     private fun tanganiNiat(i: Intent?) {
         if (i == null) return
         // Untuk uji otomatis di emulator: langsung membuka layar kamera dengan cara tertentu.
+        if (i.getBooleanExtra("uji_ocr", false)) {
+            i.removeExtra("uji_ocr")
+            Kamera.siapkanPengenal(this) { android.util.Log.i("JONIKAMERA", "uji: $it") }
+            Thread {
+                val b = android.graphics.Bitmap.createBitmap(900, 400, android.graphics.Bitmap.Config.ARGB_8888)
+                val c = android.graphics.Canvas(b)
+                c.drawColor(android.graphics.Color.WHITE)
+                val p = android.graphics.Paint().apply { color = android.graphics.Color.BLACK; textSize = 60f; isAntiAlias = true }
+                c.drawText("Bismillah selamat membaca", 40f, 150f, p)
+                c.drawText("Uang Rp 50.000", 40f, 280f, p)
+                for (k in 1..12) {
+                    val h = Kamera.barisDari(Kamera.bacaTulisan(b))
+                    android.util.Log.i("JONIKAMERA", "uji baca ke-$k: " + (if (h.isEmpty()) "kosong, galat=" + Kamera.galatTulisan else h.joinToString(" | ")))
+                    if (h.isNotEmpty()) break
+                    Thread.sleep(10000)
+                }
+            }.start()
+            return
+        }
         i.getStringExtra("uji_kamera")?.let { m ->
             i.removeExtra("uji_kamera")
             if (m in MODE_KAMERA) tangan.postDelayed({ mulaiKamera(m, null) }, 1500)
