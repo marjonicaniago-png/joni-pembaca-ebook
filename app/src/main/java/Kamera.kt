@@ -49,6 +49,9 @@ class Kamera(private val akt: Activity) : LifecycleOwner {
     // Jarak minimal antaranalisis gambar, supaya HP tidak panas.
     var jedaAnalisis = 600L
 
+    // Dipanggil setelah kamera menyala lagi (aplikasi kembali dari latar belakang), misalnya untuk menyalakan senter lagi.
+    var padaLanjut: (() -> Unit)? = null
+
     // Dipanggil bila analisis gambar gagal, supaya kesalahan tidak tersembunyi.
     var padaGalat: ((Throwable) -> Unit)? = null
 
@@ -152,7 +155,11 @@ class Kamera(private val akt: Activity) : LifecycleOwner {
     }
 
     fun lanjut() {
-        if (aktif && reg.currentState == Lifecycle.State.CREATED) reg.currentState = Lifecycle.State.RESUMED
+        if (aktif && reg.currentState == Lifecycle.State.CREATED) {
+            reg.currentState = Lifecycle.State.RESUMED
+            // Senter baru bisa dinyalakan lagi setelah kamera benar-benar terbuka kembali.
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ if (aktif) padaLanjut?.invoke() }, 900)
+        }
     }
 
     fun berhenti() {

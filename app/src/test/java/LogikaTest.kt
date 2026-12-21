@@ -1,6 +1,7 @@
 package com.bangjoni.pembacaebook
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -165,5 +166,31 @@ class LogikaTest {
         assertEquals("seribu lima ratus", Kamera2.terbilang(1500))
         assertEquals("sebelas ribu", Kamera2.terbilang(11000))
         assertTrue(Kamera2.mirip("Paracetamol 500 mg", "paracetamol 500 MG") > 0.9)
+    }
+
+    @Test
+    fun penilaiHalaman() {
+        val p = PenilaiHalaman(1500)
+        val teks1 = "Bab satu. Para pembaca yang semoga dirahmati Allah, tidak selamanya perjalanan menuju ketaatan mulus."
+        val pas = listOf(Kotak(100, 100, 900, 900))
+        // Sudut halaman saja: tulisan sedikit, tidak difoto.
+        assertEquals("sedikit", p.nilai(pas, 1000, 1000, "Bab satu", 0).kode)
+        // Terpotong di tepi: arahan, tidak difoto.
+        assertEquals("kiri", p.nilai(listOf(Kotak(0, 100, 800, 900)), 1000, 1000, teks1, 100).kode)
+        // Masih bergerak: belum difoto.
+        assertEquals("pas", p.nilai(pas, 1000, 1000, teks1, 1000).kode)
+        assertEquals("bergerak", p.nilai(listOf(Kotak(200, 100, 950, 900)), 1000, 1000, teks1, 1600).kode)
+        // Diam 1,5 detik: difoto.
+        val b = listOf(Kotak(200, 100, 950, 900))
+        assertEquals("pas", p.nilai(b, 1000, 1000, teks1, 2200).kode)
+        assertEquals("pas", p.nilai(b, 1000, 1000, teks1, 3000).kode)
+        assertEquals("potret", p.nilai(b, 1000, 1000, teks1, 3800).kode)
+        p.catatHalaman(teks1)
+        // Halaman yang sama tidak difoto lagi.
+        assertEquals("ganti_halaman", p.nilai(pas, 1000, 1000, teks1, 5000).kode)
+        // Foto yang terpotong atau tulisannya jauh lebih sedikit dianggap tidak bagus.
+        assertFalse(p.fotoBagus(listOf(Kotak(0, 100, 1000, 900)), 1000, 1000, teks1))
+        assertFalse(p.fotoBagus(pas, 1000, 1000, "Bab satu saja"))
+        assertTrue(p.fotoBagus(pas, 1000, 1000, teks1))
     }
 }

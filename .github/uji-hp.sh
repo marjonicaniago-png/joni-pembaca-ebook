@@ -1,0 +1,49 @@
+#!/bin/bash
+# Uji di emulator: buka setiap cara kamera, ambil gambar layar, catatan aplikasi, dan susunan tombol.
+mkdir -p ujihp
+APK=hasil/JONI-Pembaca-Ebook.apk
+P=com.bangjoni.pembacaebook
+adb install -r -g "$APK" > ujihp/pasang.txt 2>&1
+adb shell pm grant $P android.permission.CAMERA >> ujihp/pasang.txt 2>&1
+adb shell pm grant $P android.permission.POST_NOTIFICATIONS >> ujihp/pasang.txt 2>&1
+adb shell appops set $P MANAGE_EXTERNAL_STORAGE allow >> ujihp/pasang.txt 2>&1
+tekan() {
+  # Menekan tombol berdasarkan tulisannya (bahasa Inggris di emulator).
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  adb pull /sdcard/ui.xml ujihp/ui_tmp.xml > /dev/null 2>&1
+  XY=$(python3 - "$1" <<'PY'
+import re,sys
+s=open('ujihp/ui_tmp.xml',encoding='utf-8').read()
+for m in re.finditer(r'<node [^>]*>',s):
+    n=m.group(0)
+    if sys.argv[1] in n:
+        b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n)
+        if b:
+            x1,y1,x2,y2=map(int,b.groups()); print((x1+x2)//2,(y1+y2)//2); break
+PY
+)
+  echo "tekan $1 di $XY" >> ujihp/langkah.txt
+  if [ -n "$XY" ]; then adb shell input tap $XY; fi
+}
+for m in saja langsung uang simpan; do
+  adb logcat -c
+  adb shell am force-stop $P
+  adb shell am start -n $P/.MainActivity --es uji_kamera $m >> ujihp/langkah.txt 2>&1
+  sleep 25
+  if [ "$m" = "saja" ]; then
+    tekan "Take Photo Now"
+    sleep 20
+  fi
+  adb exec-out screencap -p > ujihp/layar_$m.png
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  adb pull /sdcard/ui.xml ujihp/ui_$m.xml > /dev/null 2>&1
+  adb logcat -d -s JONIKAMERA:I AndroidRuntime:E > ujihp/log_$m.txt
+  (adb shell pidof $P || echo MATI) > ujihp/pid_$m.txt
+done
+# Tombol Selesai harus menutup kamera tanpa mogok.
+tekan "Done"
+sleep 3
+adb logcat -d -s JONIKAMERA:I AndroidRuntime:E > ujihp/log_selesai.txt
+(adb shell pidof $P || echo MATI) > ujihp/pid_selesai.txt
+adb exec-out screencap -p > ujihp/layar_selesai.png
+exit 0

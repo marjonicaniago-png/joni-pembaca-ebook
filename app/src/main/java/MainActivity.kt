@@ -114,6 +114,12 @@ class MainActivity : DasarActivity() {
 
     private fun tanganiNiat(i: Intent?) {
         if (i == null) return
+        // Untuk uji otomatis di emulator: langsung membuka layar kamera dengan cara tertentu.
+        i.getStringExtra("uji_kamera")?.let { m ->
+            i.removeExtra("uji_kamera")
+            if (m in MODE_KAMERA) tangan.postDelayed({ mulaiKamera(m, null) }, 1500)
+            return
+        }
         if (i.getBooleanExtra("ke_baca", false)) {
             i.removeExtra("ke_baca")
             val b = Buku.aktif ?: return

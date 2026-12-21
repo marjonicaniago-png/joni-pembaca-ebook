@@ -555,3 +555,70 @@ object Kamera2 {
         return ka.intersect(kb).size.toDouble() / ka.union(kb).size
     }
 }
+
+// Penilai halaman untuk foto otomatis: foto hanya diambil bila seluruh halaman masuk bingkai,
+// tulisannya cukup banyak, halaman sudah berganti dari foto terakhir, dan HP sudah diam beberapa saat.
+class PenilaiHalaman(private val lamaDiam: Long = 1500L) {
+    // Hasil penilaian satu bingkai: "kosong", "kiri", "kanan", "atas", "bawah", "jauh", "dekat",
+    // "sedikit" (tulisan terlalu sedikit), "ganti_halaman" (halaman ini sudah difoto), "bergerak", "pas" (tahan), "potret".
+    class Hasil(val kode: String, val huruf: Int)
+
+    var tulisanTerakhirDifoto = ""
+    private val jumlahHurufHalaman = ArrayList<Int>()
+    private var kotakSebelum: Kotak? = null
+    private var diamSejak = 0L
+
+    fun hurufDalam(teks: String) = teks.count { it.isLetter() }
+
+    // Batas minimal huruf: 40, atau separuh dari jumlah huruf biasa di halaman-halaman sebelumnya.
+    fun minimalHuruf(): Int {
+        if (jumlahHurufHalaman.isEmpty()) return 40
+        val urut = jumlahHurufHalaman.sorted()
+        return maxOf(40, urut[urut.size / 2] / 2)
+    }
+
+    fun nilai(kotak: List<Kotak>, lebar: Int, tinggi: Int, teks: String, kini: Long): Hasil {
+        val huruf = hurufDalam(teks)
+        val arah = Kamera2.arah(kotak, lebar, tinggi)
+        fun ulang(kode: String): Hasil {
+            kotakSebelum = null
+            diamSejak = 0L
+            return Hasil(kode, huruf)
+        }
+        if (arah != "pas") return ulang(arah)
+        if (huruf < minimalHuruf()) return ulang("sedikit")
+        if (tulisanTerakhirDifoto.isNotEmpty() && Kamera2.mirip(teks, tulisanTerakhirDifoto) >= 0.5) return ulang("ganti_halaman")
+        val k = Kotak(kotak.minOf { it.kiri }, kotak.minOf { it.atas }, kotak.maxOf { it.kanan }, kotak.maxOf { it.bawah })
+        val s = kotakSebelum
+        kotakSebelum = k
+        // Bergerak bila tepi kumpulan tulisan bergeser lebih dari 4% ukuran bingkai.
+        val geser = if (s == null) 1.0 else maxOf(
+            kotlin.math.abs(k.kiri - s.kiri).toDouble() / lebar, kotlin.math.abs(k.kanan - s.kanan).toDouble() / lebar,
+            kotlin.math.abs(k.atas - s.atas).toDouble() / tinggi, kotlin.math.abs(k.bawah - s.bawah).toDouble() / tinggi
+        )
+        if (s == null || geser > 0.04) {
+            diamSejak = kini
+            return Hasil(if (s == null) "pas" else "bergerak", huruf)
+        }
+        return if (kini - diamSejak >= lamaDiam) Hasil("potret", huruf) else Hasil("pas", huruf)
+    }
+
+    // Pemeriksaan setelah memotret: foto dianggap bagus bila tulisan tidak terpotong di tepi dan jumlah hurufnya wajar.
+    fun fotoBagus(kotak: List<Kotak>, lebar: Int, tinggi: Int, teks: String): Boolean {
+        val arah = Kamera2.arah(kotak, lebar, tinggi)
+        if (arah in setOf("kiri", "kanan", "atas", "bawah", "jauh")) return false
+        return hurufDalam(teks) >= minimalHuruf()
+    }
+
+    fun catatHalaman(teks: String) {
+        tulisanTerakhirDifoto = teks
+        val h = hurufDalam(teks)
+        if (h > 0) jumlahHurufHalaman.add(h)
+    }
+
+    fun lupakanFotoTerakhir() {
+        tulisanTerakhirDifoto = ""
+        kotakSebelum = null
+        diamSejak = 0L
+    }
+}
