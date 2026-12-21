@@ -291,7 +291,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
     fun arahkan(kode: String, paksa: Boolean = false) {
         val kini = System.currentTimeMillis()
         val beda = kode != sesi.arahTerakhir
-        if (!paksa && !beda && kini - sesi.waktuArah < 4000) return
+        if (!paksa && !beda && kini - sesi.waktuArah < 6000) return
         if (!paksa && beda && kini - sesi.waktuArah < 1200) return
         sesi.arahTerakhir = kode
         sesi.waktuArah = kini

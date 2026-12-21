@@ -87,7 +87,8 @@ class Kamera(private val akt: Activity) : LifecycleOwner {
                             val kini = System.currentTimeMillis()
                             if (aktif && kini - terakhirAnalisis >= jedaAnalisis) {
                                 terakhirAnalisis = kini
-                                analis(bitmapTegak(img))
+                                val asli = bitmapTegak(img)
+                                analis(gambarUji?.let { asli.recycle(); it.copy(Bitmap.Config.ARGB_8888, false) } ?: asli)
                             }
                         } catch (e: Throwable) {
                             padaGalat?.invoke(e)
@@ -131,7 +132,7 @@ class Kamera(private val akt: Activity) : LifecycleOwner {
                 } finally {
                     image.close()
                 }
-                hasil(b)
+                hasil(gambarUji?.let { b?.recycle(); it.copy(Bitmap.Config.ARGB_8888, false) } ?: b)
             }
 
             override fun onError(exception: ImageCaptureException) {
@@ -177,6 +178,20 @@ class Kamera(private val akt: Activity) : LifecycleOwner {
 
     companion object {
         private val pengenal by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
+
+        // Hanya untuk uji otomatis di emulator: gambar halaman pengganti isi kamera.
+        @Volatile
+        var gambarUji: Bitmap? = null
+
+        fun halamanUji(judul: String, isi: List<String>): Bitmap {
+            val b = Bitmap.createBitmap(480, 640, Bitmap.Config.ARGB_8888)
+            val c = android.graphics.Canvas(b)
+            c.drawColor(android.graphics.Color.WHITE)
+            val p = android.graphics.Paint().apply { color = android.graphics.Color.BLACK; textSize = 26f; isAntiAlias = true }
+            c.drawText(judul, 70f, 140f, p)
+            isi.forEachIndexed { i, s -> c.drawText(s, 70f, 190f + i * 42f, p) }
+            return b
+        }
 
         // Pesan kesalahan terakhir pengenal tulisan (misalnya modul belum terunduh), atau null bila berhasil.
         @Volatile

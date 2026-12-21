@@ -47,7 +47,21 @@ for m in saja langsung uang simpan; do
   adb logcat -d -s JONIKAMERA:I AndroidRuntime:E > ujihp/log_$m.txt
   (adb shell pidof $P || echo MATI) > ujihp/pid_$m.txt
 done
+# Uji buku: halaman berisi tulisan, foto otomatis, dibacakan, halaman dibalik, disimpan.
+for m in saja simpan; do
+  adb logcat -c
+  adb shell am force-stop $P
+  adb shell am start -n $P/.MainActivity --es uji_kamera $m --ez uji_buku true >> ujihp/langkah.txt 2>&1
+  sleep 110
+  adb exec-out screencap -p > ujihp/layarbuku_$m.png
+  adb logcat -d -s JONIKAMERA:I AndroidRuntime:E > ujihp/logbuku_$m.txt
+  (adb shell pidof $P || echo MATI) > ujihp/pidbuku_$m.txt
+done
+adb shell run-as $P find files/kamera > ujihp/berkas_buku.txt 2>&1
+adb shell run-as $P sh -c 'cat files/kamera/*/hal_*.txt' >> ujihp/berkas_buku.txt 2>&1
 # Tombol Selesai harus menutup kamera tanpa mogok.
+adb shell input swipe 160 600 160 150 300
+sleep 1
 tekan "Done"
 sleep 3
 adb logcat -d -s JONIKAMERA:I AndroidRuntime:E > ujihp/log_selesai.txt
