@@ -112,9 +112,7 @@ class MainActivity : DasarActivity() {
         }
     }
 
-    private fun tanganiNiat(i: Intent?) {
-        if (i == null) return
-        // Untuk uji otomatis di emulator: langsung membuka layar kamera dengan cara tertentu.
+    private fun tanganiUji(i: Intent): Boolean {
         if (i.getBooleanExtra("uji_ocr", false)) {
             i.removeExtra("uji_ocr")
             Kamera.siapkanPengenal(this) { android.util.Log.i("JONIKAMERA", "uji: $it") }
@@ -132,7 +130,7 @@ class MainActivity : DasarActivity() {
                     Thread.sleep(10000)
                 }
             }.start()
-            return
+            return true
         }
         i.getStringExtra("uji_kamera")?.let { m ->
             i.removeExtra("uji_kamera")
@@ -142,9 +140,34 @@ class MainActivity : DasarActivity() {
                 Kamera.gambarUji = h1
                 Thread { Thread.sleep(40000); android.util.Log.i("JONIKAMERA", "uji: halaman dibalik"); Kamera.gambarUji = h2 }.start()
             }
-            if (m in MODE_KAMERA) tangan.postDelayed({ mulaiKamera(m, null) }, 1500)
-            return
+            i.getStringExtra("uji_ai")?.let { prefs.edit().putString("kamera_ai", it).apply() }
+            prefs.edit().putBoolean("kamera_gambar", i.getBooleanExtra("uji_gambar", false)).apply()
+            if (i.getBooleanExtra("uji_ai_palsu", false)) {
+                Ai.palsu = { p ->
+                    when {
+                        p == Ai.PERINTAH_UANG -> "USD 100"
+                        p.startsWith("Here is the text") -> "Ringkasan: halaman ini mengajak kita belajar dengan sabar."
+                        else -> "Halaman satu\nIlmu adalah cahaya yang\nmenerangi hati manusia\ndan jalan kehidupan kita\nsetiap hari tanpa henti\nmaka belajarlah dengan\nsabar dan tekun selalu\nagar hidup penuh berkah\n[GAMBAR] Lampu minyak yang menyala"
+                    }
+                }
+            } else Ai.palsu = null
+            val tanyaSetelah = i.getIntExtra("uji_tanya", 0)
+            if (tanyaSetelah > 0) Thread {
+                Thread.sleep(tanyaSetelah * 1000L)
+                android.util.Log.i("JONIKAMERA", "uji: memicu Tanya AI")
+                runOnUiThread { ujiTanyaKamera?.invoke() }
+            }.start()
+            if (m in MODE_KAMERA) tangan.postDelayed({ mulaiKamera(m, null, false) }, 1500)
+            return true
         }
+        return false
+    }
+
+    private fun tanganiNiat(i: Intent?) {
+        if (i == null) return
+        // Untuk uji otomatis: hanya berlaku di emulator Android, tidak pernah di HP sungguhan.
+        val emulator = android.os.Build.HARDWARE == "ranchu" || android.os.Build.HARDWARE == "goldfish" || android.os.Build.PRODUCT.contains("sdk_gphone")
+        if (emulator && tanganiUji(i)) return
         if (i.getBooleanExtra("ke_baca", false)) {
             i.removeExtra("ke_baca")
             val b = Buku.aktif ?: return

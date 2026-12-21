@@ -1,5 +1,7 @@
 package com.bangjoni.pembacaebook
 
+import java.util.Locale
+
 import java.io.ByteArrayInputStream
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
@@ -499,6 +501,7 @@ object Kamera2 {
 
     // Nominal uang Rupiah dari tulisan yang terbaca kamera, atau null bila belum yakin.
     fun nominal(teks: String): Int? {
+        if (asing(teks)) return null
         var u = teks.uppercase().replace('\n', ' ').replace(Regex("\\s+"), " ")
         val skor = HashMap<Int, Int>()
         for ((k, n) in kataUang) {
@@ -521,11 +524,73 @@ object Kamera2 {
         return if (terbaik.value >= 2) terbaik.key else null
     }
 
-    // Jawaban AI seperti "IDR 100000" menjadi pasangan (kode mata uang, nilai).
-    fun uangDariAi(s: String): Pair<String, Long>? {
-        val m = Regex("([A-Z]{3})\\s*([0-9][0-9.,]*)").find(s.uppercase()) ?: return null
-        val angka = m.groupValues[2].replace(".", "").replace(",", "").toLongOrNull() ?: return null
-        return m.groupValues[1] to angka
+    // Jawaban AI seperti "IDR 100000" atau "USD 0.25" menjadi pasangan (kode mata uang, nilai).
+    fun uangDariAi(s: String): Pair<String, Double>? {
+        val m = Regex("\\b([A-Z]{3})\\s*([0-9][0-9.,]*)").find(s.uppercase()) ?: return null
+        val kode = m.groupValues[1]
+        try {
+            java.util.Currency.getInstance(kode)
+        } catch (e: Exception) {
+            return null
+        }
+        val a = m.groupValues[2].trimEnd('.', ',')
+        // Satu atau dua angka di belakang tanda terakhir berarti pecahan (0.25); selain itu tanda ribuan (100.000).
+        val nilai = if (Regex("^[0-9]+[.,][0-9]{1,2}$").matches(a)) a.replace(',', '.').toDoubleOrNull()
+        else a.replace(".", "").replace(",", "").toDoubleOrNull()
+        if (nilai == null || nilai <= 0) return null
+        return kode to nilai
+    }
+
+    // Kalimat uang untuk diucapkan: "seratus ribu rupiah", "seratus Dolar Amerika Serikat", "0,25 Euro".
+    fun kalimatUang(nilai: Double, kode: String, bahasa: String): String {
+        val lokal = if (bahasa == "id") Locale("id", "ID") else Locale(bahasa)
+        val bulat = nilai == Math.floor(nilai)
+        val angka = if (bahasa == "id" && bulat && nilai < 1e15) terbilang(nilai.toLong())
+        else java.text.NumberFormat.getNumberInstance(lokal).apply { maximumFractionDigits = 2 }.format(nilai)
+        val nama = when {
+            kode == "IDR" && bahasa == "id" -> "rupiah"
+            kode == "IDR" -> "rupiah"
+            else -> try {
+                java.util.Currency.getInstance(kode).getDisplayName(lokal)
+            } catch (e: Exception) {
+                kode
+            }
+        }
+        return "$angka $nama"
+    }
+
+    // Tulisan mata uang asing yang terbaca di HP: jangan dianggap Rupiah.
+    private val kataAsing = listOf("DOLLAR", "DOLAR", "EURO", "YEN", "RINGGIT", "RIYAL", "RIAL", "POUND", "BAHT", "PESO", "RUPEE", "DIRHAM",
+        "FRANC", "YUAN", "CENTS", "BANK NEGARA", "FEDERAL RESERVE", "SINGAPORE", "SAUDI", "NIPPON GINKO", "BANK OF ", "BANGKO SENTRAL")
+    fun asing(teks: String): Boolean {
+        val u = teks.uppercase()
+        if (u.contains("RUPIAH") || u.contains("BANK INDONESIA")) return false
+        return kataAsing.any { u.contains(it) } || teks.contains('円') || teks.contains('元') || teks.contains('€') || teks.contains('$')
+    }
+
+    // Apakah hasil baca HP perlu dibantu AI: tulisan terlalu sedikit, banyak tanda aneh, atau banyak potongan kata pendek
+    // (tanda tulisan Arab atau halaman yang tidak terbaca baik oleh HP).
+    fun perluAi(teks: String): Boolean {
+        val huruf = teks.count { it.isLetter() }
+        if (huruf < 40) return true
+        val bukanSpasi = teks.count { !it.isWhitespace() }
+        val aneh = teks.count { !it.isLetterOrDigit() && !it.isWhitespace() && it !in ".,;:!?'\"()-–—/%&" }
+        if (bukanSpasi > 0 && aneh.toDouble() / bukanSpasi > 0.08) return true
+        val kata = teks.split(Regex("\\s+")).filter { w -> w.any { it.isLetter() } }
+        if (kata.isEmpty()) return true
+        val pendek = kata.count { w -> w.count { it.isLetter() } <= 2 }
+        if (pendek.toDouble() / kata.size > 0.4) return true
+        val campur = kata.count { w -> w.any { it.isLetter() } && w.count { !it.isLetter() && it !in ".,;:!?'\"()-" } > 0 }
+        return campur.toDouble() / kata.size > 0.25
+    }
+
+    // Pengaman hasil AI: bila HP sudah membaca halaman dengan baik tetapi isi AI sama sekali lain, hasil AI tidak dipakai.
+    fun aiMasukAkal(hp: String, ai: String): Boolean {
+        val latinHp = hp.count { it in 'a'..'z' || it in 'A'..'Z' }
+        if (latinHp < 150 || perluAi(hp)) return true
+        val latinAi = ai.lines().filter { b -> b.count { it in 'a'..'z' || it in 'A'..'Z' } > b.length / 2 && !b.startsWith("[GAMBAR") }.joinToString(" ")
+        if (latinAi.isBlank()) return true
+        return mirip(hp, latinAi) >= 0.25
     }
 
     private val satuan = listOf("", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh", "sebelas")

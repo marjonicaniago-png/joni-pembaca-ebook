@@ -29,6 +29,15 @@ const val MODE_SIMPAN = "simpan"
 const val MODE_UANG = "uang"
 val MODE_KAMERA = listOf(MODE_LANGSUNG, MODE_SAJA, MODE_SIMPAN, MODE_UANG)
 
+const val AI_MATI = "mati"
+const val AI_OTOMATIS = "otomatis"
+const val AI_SELALU = "selalu"
+val AI_CARA = listOf(AI_OTOMATIS, AI_SELALU, AI_MATI)
+
+// Hanya di emulator uji: memicu Tanya AI tanpa menekan tombol.
+var ujiTanyaKamera: (() -> Unit)? = null
+private var sudahBilangTanpaAi = false
+
 // Keadaan satu kali membuka kamera.
 class SesiKamera(val mode: String, var bukuId: String?) {
     @Volatile var dijeda = false
@@ -39,6 +48,15 @@ class SesiKamera(val mode: String, var bukuId: String?) {
     @Volatile var gantiTerakhir = false
     // Berapa kali foto otomatis diulang karena kurang bagus (paling banyak 2 kali).
     @Volatile var ulangOtomatis = 0
+
+    // Bantuan AI kamera: "mati" (dibaca HP), "otomatis" (AI hanya bila perlu), "selalu".
+    @Volatile var aiCara = AI_MATI
+    @Volatile var jelaskanGambar = false
+    // Baca Bergiliran: selama halaman dibacakan, kamera tidak memberi arahan; sesudahnya diminta balik halaman.
+    @Volatile var giliranBaca = false
+    @Volatile var sedangMembaca = false
+    @Volatile var membacaSejak = 0L
+    var diamBerturut = 0
 
     // Panduan arah
     var arahTerakhir = ""
@@ -59,7 +77,9 @@ class SesiKamera(val mode: String, var bukuId: String?) {
     @Volatile var tanyaAiBerjalan = false
     var waktuTanyaAi = 0L
     var jumlahkan = false
-    var total = 0L
+    // Total per mata uang, urut sesuai yang pertama dikenali.
+    val total = LinkedHashMap<String, Double>()
+    @Volatile var kurs = true
 
     // Laporan langkah demi langkah, bisa disalin pengguna untuk dikirim ke pembuat aplikasi.
     private val laporan = ArrayList<String>()
@@ -193,13 +213,29 @@ fun MainActivity.bukaBukuKamera(id: String) {
     muatBuku(Uri.fromFile(f), f.name, "", -1)
 }
 
-fun MainActivity.mulaiKamera(mode: String, bukuId: String?) {
+fun MainActivity.namaAiCara(c: String): String = when (c) {
+    AI_OTOMATIS -> t("kamera.ai_otomatis")
+    AI_SELALU -> t("kamera.ai_selalu", Ai.nama(Ai.utama(this)))
+    else -> t("kamera.ai_mati")
+}
+
+fun MainActivity.mulaiKamera(mode: String, bukuId: String?, tanyaAi: Boolean = true) {
     if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-        kameraTertunda = { mulaiKamera(mode, bukuId) }
+        kameraTertunda = { mulaiKamera(mode, bukuId, tanyaAi) }
         requestPermissions(arrayOf(Manifest.permission.CAMERA), K_IZIN_KAMERA)
         return
     }
     prefs.edit().putString("mode_kamera", mode).apply()
+    // Sebelum kamera mulai: pilih apakah AI ikut bekerja. Pilihan terakhir diletakkan paling atas.
+    if (tanyaAi && mode != MODE_LANGSUNG && Ai.ada(this)) {
+        val akhir = prefs.getString("kamera_ai", AI_OTOMATIS) ?: AI_OTOMATIS
+        val urut = listOf(akhir) + AI_CARA.filter { it != akhir }
+        pilih(t("kamera.tanya_ai"), urut.map { namaAiCara(it) }) { i ->
+            prefs.edit().putString("kamera_ai", urut[i]).apply()
+            pindah { layarKamera(mode, bukuId) }
+        }
+        return
+    }
     pindah { layarKamera(mode, bukuId) }
 }
 
@@ -239,7 +275,11 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
     sesiKamera = sesi
     val penilai = PenilaiHalaman()
     sesi.catat("buka layar kamera, cara $mode, Android ${Build.VERSION.SDK_INT}, ${Build.MANUFACTURER} ${Build.MODEL}")
-    sesi.catat("Bantuan AI: " + (if (Ai.aktif(this)) "menyala" else "mati"))
+    sesi.aiCara = if (mode == MODE_LANGSUNG || !Ai.ada(this)) AI_MATI else (prefs.getString("kamera_ai", AI_OTOMATIS) ?: AI_OTOMATIS).takeIf { it in AI_CARA } ?: AI_OTOMATIS
+    sesi.jelaskanGambar = prefs.getBoolean("kamera_gambar", false)
+    sesi.kurs = prefs.getBoolean("uang_kurs", true)
+    sesi.catat("Bantuan AI kamera: ${sesi.aiCara}" + (if (Ai.ada(this)) ", penyedia utama ${Ai.nama(Ai.utama(this))}" else ", kunci AI belum dipasang") +
+        (if (sesi.jelaskanGambar) ", jelaskan gambar" else ""))
     val suara = SuaraKamera(this)
     suara.catat = { sesi.catat(it) }
     val modeFoto = mode == MODE_SAJA || mode == MODE_SIMPAN
@@ -278,6 +318,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
         synchronized(antrean) { antrean.clear() }
         if (kameraAktif === kamera) kameraAktif = null
         if (sesiKamera === sesi) sesiKamera = null
+        ujiTanyaKamera = null
         if (LayananBaca.bicara) LayananBaca.kirim(this, LayananBaca.JEDA)
     }
 
@@ -300,21 +341,47 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
         if (!LayananBaca.bicara) suara.ucap(t("kamera.arah_$kode"))
     }
 
-    // Bacaan diantrekan: halaman baru tetap difoto walau halaman sebelumnya masih dibacakan.
-    fun bacakan(baris: List<String>) {
+    // Membacakan sesuatu. Di cara foto, kamera berhenti memberi arahan sampai bacaan selesai (Baca Bergiliran).
+    fun mulaiMembaca(baris: List<String>) {
+        suara.diam()
+        sesi.sedangMembaca = true
+        sesi.membacaSejak = System.currentTimeMillis()
+        sesi.diamBerturut = 0
+        if (modeFoto) sesi.giliranBaca = true
+        ucapkanBaris(baris)
+    }
+    fun bacakan(baris: List<String>, simpanTerakhir: Boolean = true) {
+        if (modeFoto) sesi.giliranBaca = true
         synchronized(antrean) { antrean.add(baris) }
-        sesi.barisTerakhir = baris
+        if (simpanTerakhir) sesi.barisTerakhir = baris
+    }
+    // Bacaan selesai: giliran arahan kamera. Bunyi, getar, lalu "Silakan balik halaman".
+    fun selesaiMembaca() {
+        sesi.sedangMembaca = false
+        if (!modeFoto || !sesi.giliranBaca) return
+        sesi.giliranBaca = false
+        sesi.catat("bacaan selesai, giliran arahan kamera")
+        bunyi(ToneGenerator.TONE_PROP_ACK, 150)
+        getar(150)
+        sesi.arahTerakhir = "ganti_halaman"
+        sesi.waktuArah = System.currentTimeMillis() + 4000
+        sesi.catat("arahan: balik")
+        aturStatus(t("kamera.arah_balik"))
+        suara.ucap(t("kamera.arah_balik"))
     }
     fun putarAntrean() {
         if (sesiKamera !== sesi) return
         if (!LayananBaca.bicara) {
             val berikut = synchronized(antrean) { if (antrean.isEmpty()) null else antrean.removeAt(0) }
             if (berikut != null) {
-                suara.diam()
                 sesi.catat("membacakan ${berikut.size} baris")
-                ucapkanBaris(berikut)
+                mulaiMembaca(berikut)
+            } else if (sesi.sedangMembaca && !sesi.dijeda && System.currentTimeMillis() - sesi.membacaSejak > 2500) {
+                // Dua kali berturut-turut tidak bersuara (sekitar 1,4 detik) berarti bacaan benar-benar selesai.
+                sesi.diamBerturut++
+                if (sesi.diamBerturut >= 2) selesaiMembaca()
             }
-        }
+        } else sesi.diamBerturut = 0
     }
     // Pemeriksa antrean, berjalan selama layar kamera terbuka.
     val periksaAntrean = object : Runnable {
@@ -341,18 +408,36 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
             }
             sesi.ulangOtomatis = 0
             var baris: List<String> = emptyList()
-            var pakaiAi = false
-            if (Ai.aktif(this)) {
+            var oleh = ""
+            // Siapa yang membaca: HP saja, AI bila hasil HP kurang baik (otomatis), atau selalu AI.
+            val panggilAi = Ai.ada(this) && when (sesi.aiCara) {
+                AI_SELALU -> true
+                AI_OTOMATIS -> Kamera2.perluAi(cekTeks)
+                else -> false
+            }
+            if (sesi.aiCara == AI_OTOMATIS) sesi.catat(if (panggilAi) "hasil HP kurang baik, AI dipanggil" else "hasil HP baik, AI tidak dipanggil (hemat)")
+            if (panggilAi) {
                 aturStatus(t("kamera.membaca_ai"))
                 try {
-                    val h = Ai.bacaGambar(this, Kamera.jpeg(bmp), { d -> aturStatus(t("ai.menunggu_kuota", d)) }, { !kamera.aktif })
-                    baris = Logika.pecahBaris(Format.normalkan(h.teks))
-                    pakaiAi = baris.isNotEmpty()
+                    val h = Ai.bacaGambar(this, Kamera.jpeg(bmp), { d -> aturStatus(t("ai.menunggu_kuota", d)) }, { !kamera.aktif },
+                        perintah = Ai.perintahKamera(sesi.jelaskanGambar, Teks.kode))
+                    val b = Logika.pecahBaris(Format.normalkan(h.teks)).map { x ->
+                        if (x.startsWith("[GAMBAR]")) t("kamera.awalan_gambar") + " " + x.removePrefix("[GAMBAR]").trim().trimStart(':').trim() else x
+                    }.filter { it.isNotBlank() }
+                    if (b.isEmpty()) sesi.catat("AI tidak menemukan tulisan")
+                    else if (!Kamera2.aiMasukAkal(cekTeks, h.teks)) sesi.catat("hasil AI jauh berbeda dari tulisan yang terbaca HP, memakai hasil HP")
+                    else {
+                        baris = b
+                        oleh = Ai.nama(h.penyedia)
+                    }
                 } catch (e: Throwable) {
-                    sesi.catat("AI gagal: " + (e.message ?: e.toString()))
+                    sesi.catat("AI gagal: " + (e.message ?: e.toString()) + ", memakai hasil HP")
                 }
             }
-            if (baris.isEmpty()) baris = Kamera.barisDari(cek)
+            if (baris.isEmpty()) {
+                baris = Kamera.barisDari(cek)
+                oleh = t("kamera.oleh_hp")
+            }
             bmp.recycle()
             if (!kamera.aktif) return@Thread
             if (baris.isEmpty()) {
@@ -363,21 +448,25 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                 return@Thread
             }
             penilai.catatHalaman(if (tulisanBingkai.isNotBlank()) tulisanBingkai else cekTeks)
-            sesi.catat("foto terbaca ${baris.size} baris" + (if (pakaiAi) " dengan AI" else " di HP"))
+            sesi.catat("foto terbaca ${baris.size} baris, dibaca $oleh")
             if (mode == MODE_SIMPAN) {
                 val id = sesi.bukuId ?: BukuKamera.baru(this, t("kamera.nama_otomatis", SimpleDateFormat("d MMM yyyy HH.mm", Locale.getDefault()).format(Date()))).id.also { sesi.bukuId = it }
                 val no = BukuKamera.tambah(this, id, baris, sesi.gantiTerakhir)
                 sesi.gantiTerakhir = false
-                val pesanSimpan = t("kamera.halaman_tersimpan", no)
+                val pesanSimpan = t("kamera.halaman_tersimpan_oleh", no, oleh)
                 sesi.catat(pesanSimpan)
                 aturStatus(pesanSimpan + " " + t("kamera.status_lanjut"))
                 if (tanpaBaca) {
                     sesi.barisTerakhir = baris
                     bilang(pesanSimpan + " " + t("kamera.status_lanjut"))
-                } else bacakan(listOf(pesanSimpan) + baris)
+                } else {
+                    sesi.barisTerakhir = baris
+                    bacakan(listOf(pesanSimpan) + baris, false)
+                }
             } else {
                 aturStatus(t("kamera.selesai_dibaca"))
-                bacakan(baris)
+                sesi.barisTerakhir = baris
+                bacakan(listOf(t("kamera.dibaca_oleh", oleh)) + baris, false)
             }
             sesi.sedangProses = false
         }.start()
@@ -406,12 +495,19 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
     }
 
     // ---------- Kenali Uang ----------
-    fun kataRupiah(n: Long) = if (Teks.kode == "id") Kamera2.terbilang(n) + " rupiah" else NumberFormat.getIntegerInstance().format(n) + " rupiah"
-    fun sebutUang(nilai: Long, kode: String) {
-        var kalimat = if (kode == "IDR") kataRupiah(nilai) else NumberFormat.getIntegerInstance().format(nilai) + " " + kode
-        if (sesi.jumlahkan && kode == "IDR") {
-            sesi.total += nilai
-            kalimat += ". " + t("uang.total", kataRupiah(sesi.total))
+    fun kalimatTotal(): String = if (sesi.total.isEmpty()) Kamera2.kalimatUang(0.0, "IDR", Teks.kode)
+        else sesi.total.entries.joinToString(" " + t("uang.dan") + " ") { Kamera2.kalimatUang(Math.round(it.value * 100) / 100.0, it.key, Teks.kode) }
+    // Dipanggil dari utas latar (bukan utas utama), karena kurs bisa diambil dari internet.
+    fun sebutUang(nilai: Double, kode: String) {
+        var kalimat = Kamera2.kalimatUang(nilai, kode, Teks.kode)
+        if (kode != "IDR" && sesi.kurs) {
+            val k = Kurs.keRupiah(this, kode)
+            if (k != null) kalimat += ", " + t("uang.sekitar", Kamera2.kalimatUang(Kurs.bulatkan(nilai * k), "IDR", Teks.kode))
+            else sesi.catat("kurs $kode tidak bisa diambil: ${Kurs.galat}")
+        }
+        if (sesi.jumlahkan) {
+            sesi.total[kode] = (sesi.total[kode] ?: 0.0) + nilai
+            kalimat += ". " + t("uang.total", kalimatTotal())
         }
         getar(120)
         bunyi(ToneGenerator.TONE_PROP_ACK, 120)
@@ -492,7 +588,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                 }
             }
             MODE_SAJA, MODE_SIMPAN -> {
-                if (sesi.sedangProses) {
+                if (sesi.sedangProses || sesi.giliranBaca) {
                     bmp.recycle()
                     return@analis
                 }
@@ -533,7 +629,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                     }
                     if (sesi.uangBerturut >= 2 && n != sesi.uangDisebut) {
                         sesi.uangDisebut = n
-                        sebutUang(n.toLong(), "IDR")
+                        sebutUang(n.toDouble(), "IDR")
                     }
                     bmp.recycle()
                 } else {
@@ -541,7 +637,9 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                         sesi.uangDisebut = null
                         sesi.uangCalon = null
                     }
-                    if (kini - sesi.waktuTanpaUang > 5000 && Ai.aktif(this) && !sesi.tanyaAiBerjalan && kini - sesi.waktuTanyaAi > 10000) {
+                    val tunggu = if (sesi.aiCara == AI_SELALU) 2500L else 5000L
+                    val sela = if (sesi.aiCara == AI_SELALU) 8000L else 10000L
+                    if (sesi.aiCara != AI_MATI && Ai.ada(this) && kini - sesi.waktuTanpaUang > tunggu && !sesi.tanyaAiBerjalan && kini - sesi.waktuTanyaAi > sela) {
                         sesi.waktuTanpaUang = kini
                         tanyaAiUang(bmp)
                     } else bmp.recycle()
@@ -563,7 +661,56 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
         }
         isi.addView(l, jarak(8))
     }
+    // Tanya AI tentang tulisan halaman terakhir (hanya teks yang dikirim, jadi hemat kuota).
+    fun tanyaAiHalaman(perintah: String) {
+        val halaman = sesi.barisTerakhir.joinToString("\n")
+        if (halaman.isBlank()) {
+            bilang(t("kamera.belum_ada"))
+            return
+        }
+        if (LayananBaca.bicara) LayananBaca.kirim(this, LayananBaca.JEDA)
+        synchronized(antrean) { antrean.clear() }
+        if (modeFoto) sesi.giliranBaca = true
+        sesi.catat("tanya AI: ${perintah.take(60)}")
+        bilang(t("kamera.menunggu_ai"))
+        Thread {
+            try {
+                val h = Ai.bacaGambar(this, null, { d -> aturStatus(t("ai.menunggu_kuota", d)) }, { !kamera.aktif },
+                    perintah = Ai.perintahTanya(halaman, perintah, Teks.kode))
+                val jawab = Logika.pecahBaris(Format.normalkan(h.teks)).filter { it.isNotBlank() }
+                sesi.catat("jawaban AI ${jawab.size} baris dari ${Ai.nama(h.penyedia)}")
+                if (!kamera.aktif) return@Thread
+                if (jawab.isEmpty()) {
+                    sesi.giliranBaca = false
+                    bilang(t("kamera.ai_tanpa_jawaban"))
+                } else {
+                    aturStatus(jawab.joinToString(" ").take(300))
+                    runOnUiThread { mulaiMembaca(listOf(t("kamera.jawaban_ai", Ai.nama(h.penyedia))) + jawab) }
+                }
+            } catch (e: Throwable) {
+                sesi.catat("tanya AI gagal: " + (e.message ?: e.toString()))
+                sesi.giliranBaca = false
+                bilang(t("kamera.ai_gagal"))
+            }
+        }.start()
+    }
+    ujiTanyaKamera = { tanyaAiHalaman(t("kamera.tanya_ringkas_perintah")) }
+
     if (modeFoto) {
+        // Paling atas: Balik Halaman. Menghentikan bacaan dan langsung menyalakan arahan kamera.
+        val tBalik = buatTombol(t("kamera.balik_halaman"), W.EMAS, W.LATAR, R.drawable.ic_maju) {
+            sesi.catat("tombol Balik Halaman ditekan")
+            synchronized(antrean) { antrean.clear() }
+            if (LayananBaca.bicara) LayananBaca.kirim(this, LayananBaca.JEDA)
+            sesi.sedangMembaca = false
+            sesi.giliranBaca = false
+            sesi.arahTerakhir = "ganti_halaman"
+            sesi.waktuArah = System.currentTimeMillis() + 4000
+            bunyi(ToneGenerator.TONE_PROP_ACK, 150)
+            aturStatus(t("kamera.arah_balik"))
+            tangan.postDelayed({ if (sesiKamera === sesi) suara.ucap(t("kamera.arah_balik")) }, 500)
+        }
+        isi.addView(tBalik, jarak(8))
         val tPotret = buatTombol(t("kamera.potret"), W.EMAS, W.LATAR, R.drawable.ic_kamera) {
             penilai.lupakanFotoTerakhir()
             potretSekarang(true)
@@ -576,6 +723,10 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
         if (sesi.dijeda) {
             synchronized(antrean) { antrean.clear() }
             if (LayananBaca.bicara) LayananBaca.kirim(this, LayananBaca.JEDA)
+        } else {
+            // Dilanjutkan: arahan kamera menyala lagi.
+            sesi.sedangMembaca = false
+            sesi.giliranBaca = false
         }
         tJeda?.let { beriTeks(it, if (sesi.dijeda) t("kamera.lanjut") else t("kamera.jeda")) }
         bilang(if (sesi.dijeda) t("kamera.dijeda") else t("kamera.dilanjutkan"))
@@ -585,8 +736,9 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
             val s = status.text.toString()
             if (s.isNotBlank()) suara.ucap(s)
         } else if (sesi.barisTerakhir.isEmpty()) bilang(t("kamera.belum_ada")) else {
-            suara.diam()
-            ucapkanBaris(sesi.barisTerakhir)
+            if (LayananBaca.bicara) LayananBaca.kirim(this, LayananBaca.JEDA)
+            synchronized(antrean) { antrean.clear() }
+            tangan.postDelayed({ if (sesiKamera === sesi) mulaiMembaca(sesi.barisTerakhir) }, 300)
         }
     }
     baris(tJeda, tUlang)
@@ -659,14 +811,66 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                 bilang(if (sesi.jumlahkan) t("uang.jumlahkan_nyala") else t("uang.jumlahkan_mati"))
             }
             baris(tLampu, tJumlah)
-            val tTotal = buatTombol(t("uang.sebut_total"), W.TOMBOL, W.TEKS, R.drawable.ic_info) { bilang(t("uang.total", kataRupiah(sesi.total))) }
+            val tTotal = buatTombol(t("uang.sebut_total"), W.TOMBOL, W.TEKS, R.drawable.ic_info) { bilang(t("uang.total", kalimatTotal())) }
             val tNol = buatTombol(t("uang.nol"), W.TOMBOL, W.TEKS, R.drawable.ic_pulihkan) {
-                sesi.total = 0
+                sesi.total.clear()
                 bilang(t("uang.sudah_nol"))
             }
             baris(tTotal, tNol)
+            var tKurs: Button? = null
+            fun labelKurs() = if (sesi.kurs) t("uang.kurs_nyala") else t("uang.kurs_mati")
+            tKurs = buatTombol(labelKurs(), W.TOMBOL, W.TEKS, R.drawable.ic_uang) {
+                sesi.kurs = !sesi.kurs
+                prefs.edit().putBoolean("uang_kurs", sesi.kurs).apply()
+                tKurs?.let { beriTeks(it, labelKurs()) }
+                bilang(labelKurs())
+            }
+            isi.addView(tKurs, jarak(8))
         }
         else -> isi.addView(tLampu, jarak(8))
+    }
+    if (mode != MODE_LANGSUNG) {
+        var tAi: Button? = null
+        fun labelAi() = t("kamera.ai_label", namaAiCara(sesi.aiCara))
+        tAi = buatTombol(labelAi(), W.TOMBOL, W.TEKS, R.drawable.ic_ai) {
+            if (!Ai.ada(this)) bilang(t("kamera.ai_belum_dipasang"))
+            else {
+                pilih(t("kamera.tanya_ai"), AI_CARA.map { namaAiCara(it) }) { i ->
+                    sesi.aiCara = AI_CARA[i]
+                    prefs.edit().putString("kamera_ai", sesi.aiCara).apply()
+                    sesi.catat("Bantuan AI kamera diganti: ${sesi.aiCara}")
+                    tAi?.let { beriTeks(it, labelAi()) }
+                    bilang(labelAi())
+                }
+            }
+        }
+        if (modeFoto) {
+            var tGambar: Button? = null
+            fun labelGambar() = if (sesi.jelaskanGambar) t("kamera.gambar_nyala") else t("kamera.gambar_mati")
+            tGambar = buatTombol(labelGambar(), W.TOMBOL, W.TEKS, R.drawable.ic_info) {
+                sesi.jelaskanGambar = !sesi.jelaskanGambar
+                prefs.edit().putBoolean("kamera_gambar", sesi.jelaskanGambar).apply()
+                tGambar?.let { beriTeks(it, labelGambar()) }
+                bilang(labelGambar() + (if (sesi.jelaskanGambar && sesi.aiCara != AI_SELALU) " " + t("kamera.gambar_ket") else ""))
+            }
+            baris(tAi, tGambar)
+            isi.addView(buatTombol(t("kamera.tanya_halaman"), W.TOMBOL, W.TEKS, R.drawable.ic_ai) {
+                if (!Ai.ada(this)) bilang(t("kamera.ai_belum_dipasang"))
+                else if (sesi.barisTerakhir.isEmpty()) bilang(t("kamera.belum_ada"))
+                else {
+                    val pil = listOf(t("kamera.tanya_ringkas"), t("kamera.tanya_jelaskan"), t("kamera.tanya_sendiri"))
+                    pilih(t("kamera.tanya_halaman"), pil) { i ->
+                        when (i) {
+                            0 -> tanyaAiHalaman(t("kamera.tanya_ringkas_perintah"))
+                            1 -> tanyaAiHalaman(t("kamera.tanya_jelaskan_perintah"))
+                            else -> masukan(t("kamera.tanya_sendiri"), t("kamera.tanya_sendiri_isi"), "") { q ->
+                                if (q.isNotBlank()) tanyaAiHalaman(q)
+                            }
+                        }
+                    }
+                }
+            }, jarak(8))
+        } else isi.addView(tAi, jarak(8))
     }
     isi.addView(buatTombol(t("kamera.salin_laporan"), W.TOMBOL, W.TEKS, R.drawable.ic_salin) {
         val cm = getSystemService(android.content.ClipboardManager::class.java)
@@ -700,7 +904,8 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
             }
             getar(200)
             bunyi(ToneGenerator.TONE_PROP_ACK, 200)
-            bilang(t("kamera.siap_$mode"))
+            bilang(t("kamera.siap_$mode") + (if (mode != MODE_LANGSUNG && !Ai.ada(this) && !sudahBilangTanpaAi) " " + t("kamera.ai_belum_dipasang") else ""))
+            if (mode != MODE_LANGSUNG && !Ai.ada(this)) sudahBilangTanpaAi = true
             tangan.postDelayed({
                 if (sesiKamera === sesi && sesi.bingkai == 0) {
                     sesi.catat("tidak ada gambar dari kamera setelah 5 detik")

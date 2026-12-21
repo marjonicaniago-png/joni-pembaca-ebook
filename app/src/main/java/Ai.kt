@@ -28,8 +28,30 @@ object Ai {
     private const val ALIAS = "joni_kunci_ai"
 
     // Pertanyaan untuk mengenali uang dari foto.
-    const val PERINTAH_UANG = "Look at this photo. If it shows a banknote or coin, reply with only the ISO currency code and the face value as digits, " +
-        "for example: IDR 100000. If several, reply with the one most visible. If there is no money, reply with exactly: NONE"
+    const val PERINTAH_UANG = "Look at this photo. If it shows a banknote or coin of any country, reply with only the ISO 4217 currency code " +
+        "and the face value as a number, with no thousands separators and a dot for decimals, for example: IDR 100000, USD 20, EUR 0.50. " +
+        "If several, reply with the one most visible. If there is no money, reply with exactly: NONE"
+
+    // Perintah membaca foto halaman dari kamera: urutan baca yang benar, dan bila diminta, gambar di halaman dijelaskan singkat.
+    fun perintahKamera(jelaskanGambar: Boolean, bahasa: String): String {
+        val b = java.util.Locale(bahasa).getDisplayLanguage(java.util.Locale.ENGLISH).ifBlank { "Indonesian" }
+        var p = PERINTAH + " The photo was taken by a blind person with a phone camera: ignore fingers, the table, and anything outside the page. " +
+            "If the page has two columns, write the whole left column first, then the right column. Put footnotes after the main text."
+        if (jelaskanGambar) p += " If the page contains pictures, diagrams, charts or tables, add after the text one short line for each, " +
+            "starting with [GAMBAR] and describing it in $b in at most 15 words."
+        return p
+    }
+
+    // Perintah bertanya tentang tulisan halaman (tanpa gambar, jadi hemat kuota).
+    fun perintahTanya(halaman: String, pertanyaan: String, bahasa: String): String {
+        val b = java.util.Locale(bahasa).getDisplayLanguage(java.util.Locale.ENGLISH).ifBlank { "Indonesian" }
+        return "Here is the text of a book page, read by a blind person:\n<<<\n" + halaman.take(12000) + "\n>>>\n" +
+            "Answer in $b, briefly and clearly, as plain text for a screen reader (no Markdown, no lists with symbols). Request: " + pertanyaan
+    }
+
+    // Hanya untuk uji otomatis di emulator: jawaban AI tiruan, tidak pernah aktif di HP biasa.
+    @Volatile
+    var palsu: ((String) -> String)? = null
 
     private const val PERINTAH = "You are an OCR engine for blind readers. Transcribe ALL text on this book page image exactly as written, " +
         "in its original language and script. Keep Arabic text in Arabic script, with all diacritics (harakat) that appear. " +
@@ -79,7 +101,7 @@ object Ai {
     }
 
     fun punya(c: Context, p: String) = (prefs(c).getString("kunci_$p", "") ?: "") != ""
-    fun ada(c: Context) = PENYEDIA.any { punya(c, it) }
+    fun ada(c: Context) = palsu != null || PENYEDIA.any { punya(c, it) }
 
     fun utama(c: Context): String = (prefs(c).getString("utama", GEMINI) ?: GEMINI).takeIf { it in PENYEDIA } ?: GEMINI
     fun aturUtama(c: Context, p: String) = prefs(c).edit().putString("utama", p).apply()
@@ -196,8 +218,8 @@ object Ai {
         return pilih
     }
 
-    private fun geminiGambar(c: Context, k: String, jpeg: ByteArray, teliti: Boolean, perintah: String = PERINTAH): String {
-        val gambar = Base64.encodeToString(jpeg, Base64.NO_WRAP)
+    private fun geminiGambar(c: Context, k: String, jpeg: ByteArray?, teliti: Boolean, perintah: String = PERINTAH): String {
+        val gambar = jpeg?.let { Base64.encodeToString(it, Base64.NO_WRAP) }
         // Model "berpikir" dibuat berpikir sesedikit mungkin, supaya membaca halaman cepat.
         fun badan(model: String, hemat: Boolean): String {
             val atur = JSONObject().put("temperature", 0)
@@ -205,10 +227,10 @@ object Ai {
                 if (Regex("gemini-2\\.").containsMatchIn(model)) atur.put("thinkingConfig", JSONObject().put("thinkingBudget", 0))
                 else atur.put("thinkingConfig", JSONObject().put("thinkingLevel", "low"))
             }
+            val bagian = JSONArray().put(JSONObject().put("text", perintah))
+            if (gambar != null) bagian.put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", gambar)))
             return JSONObject()
-                .put("contents", JSONArray().put(JSONObject().put("parts", JSONArray()
-                    .put(JSONObject().put("text", perintah))
-                    .put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", gambar))))))
+                .put("contents", JSONArray().put(JSONObject().put("parts", bagian)))
                 .put("generationConfig", atur)
                 .toString()
         }
@@ -264,8 +286,8 @@ object Ai {
         return pilih
     }
 
-    private fun groqGambar(c: Context, k: String, jpeg: ByteArray, perintah: String = PERINTAH): String {
-        val gambar = "data:image/jpeg;base64," + Base64.encodeToString(jpeg, Base64.NO_WRAP)
+    private fun groqGambar(c: Context, k: String, jpeg: ByteArray?, perintah: String = PERINTAH): String {
+        val gambar = jpeg?.let { "data:image/jpeg;base64," + Base64.encodeToString(it, Base64.NO_WRAP) }
         fun badan(model: String, sembunyikanPikir: Boolean): String {
             val b = JSONObject()
                 .put("model", model)
@@ -273,7 +295,7 @@ object Ai {
                 .put("max_completion_tokens", 4096)
                 .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", JSONArray()
                     .put(JSONObject().put("type", "text").put("text", perintah))
-                    .put(JSONObject().put("type", "image_url").put("image_url", JSONObject().put("url", gambar))))))
+                    .also { if (gambar != null) it.put(JSONObject().put("type", "image_url").put("image_url", JSONObject().put("url", gambar))) })))
             // Model Qwen bisa "berpikir" dulu; jalan pikirnya disembunyikan supaya yang kembali hanya tulisan halaman.
             if (sembunyikanPikir) b.put("reasoning_format", "hidden")
             return b.toString()
@@ -361,7 +383,11 @@ object Ai {
     class Hasil(val teks: String, val penyedia: String)
 
     // Membaca satu gambar halaman. Mencoba penyedia sesuai urutan; bila kuota habis, menunggu lalu mencoba lagi.
-    fun bacaGambar(c: Context, jpeg: ByteArray, menunggu: (Int) -> Unit, batal: () -> Boolean, hanya: String? = null, perintah: String = PERINTAH): Hasil {
+    fun bacaGambar(c: Context, jpeg: ByteArray?, menunggu: (Int) -> Unit, batal: () -> Boolean, hanya: String? = null, perintah: String = PERINTAH): Hasil {
+        palsu?.let {
+            Thread.sleep(1500)
+            return Hasil(bersihkan(it(perintah)), GEMINI)
+        }
         // "hanya" bisa GEMINI_TELITI: Gemini dengan mutu teliti untuk sekali ini.
         val paksaTeliti = hanya == GEMINI_TELITI
         val hanyaP = if (paksaTeliti) GEMINI else hanya

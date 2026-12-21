@@ -159,8 +159,19 @@ class LogikaTest {
         assertEquals(2000, Kamera2.nominal("DUA RIBU RUPIAH 2000"))
         assertEquals(null, Kamera2.nominal("ABC 123456 buku tulis"))
         assertEquals(500, Kamera2.nominal("BANK INDONESIA 500 RUPIAH"))
-        assertEquals("IDR" to 100000L, Kamera2.uangDariAi("IDR 100,000"))
+        assertEquals("IDR" to 100000.0, Kamera2.uangDariAi("IDR 100,000"))
+        assertEquals("IDR" to 1000.0, Kamera2.uangDariAi("IDR 1.000"))
+        assertEquals("USD" to 0.25, Kamera2.uangDariAi("USD 0.25"))
+        assertEquals("EUR" to 2.5, Kamera2.uangDariAi("eur 2,50"))
+        assertEquals("MYR" to 50.0, Kamera2.uangDariAi("MYR 50."))
         assertEquals(null, Kamera2.uangDariAi("NONE"))
+        assertEquals(null, Kamera2.uangDariAi("XYZ 100"))
+        assertEquals("seratus ribu rupiah", Kamera2.kalimatUang(100000.0, "IDR", "id"))
+        assertEquals("seratus " + java.util.Currency.getInstance("USD").getDisplayName(java.util.Locale("id", "ID")), Kamera2.kalimatUang(100.0, "USD", "id"))
+        assertTrue(Kamera2.kalimatUang(0.25, "USD", "id").startsWith("0,25 "))
+        assertEquals(null, Kamera2.nominal("BANK OF JAPAN 5000 YEN"))
+        assertEquals(null, Kamera2.nominal("FEDERAL RESERVE NOTE 20 TWENTY DOLLARS"))
+        assertEquals(5000, Kamera2.nominal("BANK INDONESIA LIMA RIBU RUPIAH 5000"))
         assertEquals("dua ratus lima puluh ribu", Kamera2.terbilang(250000))
         assertEquals("seratus ribu", Kamera2.terbilang(100000))
         assertEquals("seribu lima ratus", Kamera2.terbilang(1500))
@@ -192,5 +203,19 @@ class LogikaTest {
         assertFalse(p.fotoBagus(listOf(Kotak(0, 100, 1000, 900)), 1000, 1000, teks1))
         assertFalse(p.fotoBagus(pas, 1000, 1000, "Bab satu saja"))
         assertTrue(p.fotoBagus(pas, 1000, 1000, teks1))
+    }
+
+    @Test
+    fun perluAi() {
+        val baik = "Ilmu adalah cahaya yang menerangi hati manusia dan jalan kehidupan kita setiap hari tanpa henti, maka belajarlah dengan sabar dan tekun selalu agar hidup penuh berkah."
+        assertFalse(Kamera2.perluAi(baik))
+        assertTrue(Kamera2.perluAi("Bab 1"))
+        assertTrue(Kamera2.perluAi("l J! ;y\\ ~ ijl 4l ,i \" (* lJ Ll aJ ys ;JI U ^ & ll J y; ~ Ji ;l jl JJ l! l, j ld li ~J"))
+        assertTrue(Kamera2.perluAi(baik.split(" ").take(5).joinToString(" ") + " ~#@ ^^ |_| {} [] <> ~~ ## ** ^^ @@ ~~ ## ^^"))
+        // HP membaca baik, AI mengarang isi lain: AI ditolak. AI menambah Arab dan gambar: diterima.
+        val panjang = "$baik $baik"
+        assertFalse(Kamera2.aiMasukAkal(panjang, "Resep membuat kue coklat yang lezat dan mudah untuk keluarga di rumah pada akhir pekan yang cerah sekali."))
+        assertTrue(Kamera2.aiMasukAkal(panjang, "بسم الله الرحمن الرحيم\n$baik\n[GAMBAR] lampu"))
+        assertTrue(Kamera2.aiMasukAkal("Bab 1", "apa saja"))
     }
 }
