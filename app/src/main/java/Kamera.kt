@@ -49,6 +49,9 @@ class Kamera(private val akt: Activity) : LifecycleOwner {
     // Jarak minimal antaranalisis gambar, supaya HP tidak panas.
     var jedaAnalisis = 600L
 
+    // Dipanggil bila analisis gambar gagal, supaya kesalahan tidak tersembunyi.
+    var padaGalat: ((Throwable) -> Unit)? = null
+
     init {
         reg.currentState = Lifecycle.State.CREATED
     }
@@ -84,6 +87,7 @@ class Kamera(private val akt: Activity) : LifecycleOwner {
                                 analis(bitmapTegak(img))
                             }
                         } catch (e: Throwable) {
+                            padaGalat?.invoke(e)
                         } finally {
                             img.close()
                         }
@@ -167,10 +171,17 @@ class Kamera(private val akt: Activity) : LifecycleOwner {
     companion object {
         private val pengenal by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
 
+        // Pesan kesalahan terakhir pengenal tulisan (misalnya modul belum terunduh), atau null bila berhasil.
+        @Volatile
+        var galatTulisan: String? = null
+
         // Membaca tulisan (Latin) di gambar langsung di HP, tanpa internet.
         fun bacaTulisan(b: Bitmap): Text? = try {
-            Tasks.await(pengenal.process(InputImage.fromBitmap(b, 0)), 20, TimeUnit.SECONDS)
+            val h = Tasks.await(pengenal.process(InputImage.fromBitmap(b, 0)), 20, TimeUnit.SECONDS)
+            galatTulisan = null
+            h
         } catch (e: Throwable) {
+            galatTulisan = (e.cause ?: e).message ?: e.toString()
             null
         }
 
