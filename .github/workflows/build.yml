@@ -91,7 +91,7 @@ jobs:
           target: google_apis_playstore
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene -virtualscene-poster wall=${{ github.workspace }}/.github/poster.png -virtualscene-poster table=${{ github.workspace }}/.github/poster.png
           script: bash .github/uji-hp.sh
       - name: Simpan hasil uji
         if: always()

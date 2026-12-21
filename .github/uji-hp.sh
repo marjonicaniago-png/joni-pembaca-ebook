@@ -34,6 +34,9 @@ for m in saja langsung uang simpan; do
   adb shell am force-stop $P
   adb shell am start -n $P/.MainActivity --es uji_kamera $m >> ujihp/langkah.txt 2>&1
   sleep 25
+  if [ "$m" = "saja" ] || [ "$m" = "simpan" ]; then
+    sleep 30
+  fi
   if [ "$m" = "saja" ]; then
     tekan "Take Photo Now"
     sleep 20
