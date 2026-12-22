@@ -67,7 +67,7 @@ if [ -d ujigambar ]; then
   U=/sdcard/Download/uji
   jalan sekitarfoto 0 --es uji_kamera sekitar --es uji_ai mati --es uji_gambar $U/ruang.jpg; sleep 25; simpanhasil sekitarfoto
   # 7c. Benda Saya: diajari foto kucing, lalu dikenali; diganti foto ruang tamu, tidak boleh disebut kucing saya
-  jalan bendasaya 0 --es uji_kamera sekitar --es uji_ai mati --es uji_ajari_gambar $U/kucing.jpg --es uji_ajari_nama "kucing saya" --es uji_gambar $U/kucing.jpg --es uji_gambar2 $U/ruang.jpg --ei uji_ganti 25; sleep 45; simpanhasil bendasaya
+  jalan bendasaya 0 --es uji_kamera sekitar --es uji_ai mati --es uji_ajari_gambar $U/kucing.jpg --es uji_ajari_nama KucingSaya --es uji_gambar $U/kucing.jpg --es uji_gambar2 $U/ruang.jpg --ei uji_ganti 25; sleep 45; simpanhasil bendasaya
   # 7d. QRIS: nama toko penerima; lalu tautan
   jalan qris 0 --es uji_kamera sekitar --es uji_ai mati --es uji_gambar $U/qris.png --es uji_gambar2 $U/tautan.png --ei uji_ganti 15; sleep 30; simpanhasil qris
 fi

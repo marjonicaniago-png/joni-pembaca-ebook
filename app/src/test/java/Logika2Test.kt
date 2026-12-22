@@ -21,6 +21,11 @@ class Logika2Test {
         val (urut, dua) = Pindai.susun(baris, 600)
         assertTrue(dua)
         assertEquals(listOf("kiri satu", "kiri dua", "kiri tiga", "kiri empat", "kanan satu", "kanan dua", "kanan tiga", "kanan empat"), urut)
+        // Dengan judul di atas dan nomor halaman di bawah yang melintasi celah (seperti di halaman buku sungguhan).
+        val lengkap = baris + listOf(b("SABAR DAN SYUKUR", 200, 40, 420), b("12", 290, 300, 310))
+        val (u3, d3) = Pindai.susun(lengkap, 600)
+        assertTrue(d3)
+        assertEquals(listOf("SABAR DAN SYUKUR", "kiri satu", "kiri dua", "kiri tiga", "kiri empat", "kanan satu", "kanan dua", "kanan tiga", "kanan empat", "12"), u3)
         // Satu kolom: baris panjang melintasi tengah, tetap urut dari atas.
         val satu = listOf(b("dua", 20, 130, 580), b("satu", 20, 100, 580), b("tiga", 20, 160, 580), b("empat", 20, 190, 580),
             b("lima", 20, 220, 580), b("enam", 20, 250, 580))

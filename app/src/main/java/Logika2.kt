@@ -8,41 +8,51 @@ object Pindai {
     class Baris(val teks: String, val k: Kotak)
 
     // Mencari celah tegak di antara dua kolom (atau dua halaman buku terbuka). Hasil: posisi x celah, atau null.
+    // Beberapa baris boleh melintasi celah (judul di atas atau nomor halaman di bawah), paling banyak 15% baris.
     fun celahKolom(baris: List<Baris>, lebar: Int): Int? {
         if (baris.size < 6 || lebar <= 0) return null
+        val bolehSilang = maxOf(2, (baris.size * 0.15).toInt())
         var terbaik: Int? = null
+        var silangTerbaik = Int.MAX_VALUE
         var nilaiTerbaik = 0
         var x = (lebar * 0.3).toInt()
         val akhir = (lebar * 0.7).toInt()
         val langkah = maxOf(1, lebar / 100)
         while (x <= akhir) {
             val silang = baris.count { it.k.kiri < x && it.k.kanan > x }
-            if (silang == 0) {
+            if (silang <= bolehSilang) {
                 val kiri = baris.count { it.k.kanan <= x }
                 val kanan = baris.count { it.k.kiri >= x }
                 val n = minOf(kiri, kanan)
-                if (n >= 3 && n > nilaiTerbaik) {
+                if (n >= 3 && (silang < silangTerbaik || (silang == silangTerbaik && n > nilaiTerbaik))) {
+                    silangTerbaik = silang
                     nilaiTerbaik = n
                     terbaik = x
                 }
             }
             x += langkah
         }
-        if (terbaik == null) return null
+        val t = terbaik ?: return null
         // Ambil tengah celah yang kosong itu.
-        val kiriMaks = baris.filter { it.k.kanan <= terbaik }.maxOf { it.k.kanan }
-        val kananMin = baris.filter { it.k.kiri >= terbaik }.minOf { it.k.kiri }
+        val kiriMaks = baris.filter { it.k.kanan <= t }.maxOf { it.k.kanan }
+        val kananMin = baris.filter { it.k.kiri >= t }.minOf { it.k.kiri }
         return (kiriMaks + kananMin) / 2
     }
 
-    // Urutan baca: kolom kiri dari atas ke bawah, lalu kolom kanan. Satu kolom: dari atas ke bawah.
+    // Urutan baca: judul di atas dulu, lalu kolom kiri dari atas ke bawah, lalu kolom kanan, lalu baris di bawah (catatan, nomor).
+    // Satu kolom: dari atas ke bawah.
     fun susun(baris: List<Baris>, lebar: Int): Pair<List<String>, Boolean> {
         val celah = celahKolom(baris, lebar)
         fun urut(l: List<Baris>) = l.sortedWith(compareBy({ it.k.atas }, { it.k.kiri })).map { it.teks }
         if (celah == null) return urut(baris) to false
-        val kiri = baris.filter { (it.k.kiri + it.k.kanan) / 2 < celah }
-        val kanan = baris.filter { (it.k.kiri + it.k.kanan) / 2 >= celah }
-        return (urut(kiri) + urut(kanan)) to true
+        val silang = baris.filter { it.k.kiri < celah && it.k.kanan > celah }
+        val sisa = baris - silang.toSet()
+        val kiri = sisa.filter { (it.k.kiri + it.k.kanan) / 2 < celah }
+        val kanan = sisa.filter { (it.k.kiri + it.k.kanan) / 2 >= celah }
+        val atasKolom = sisa.minOf { it.k.atas }
+        val atas = silang.filter { it.k.atas < atasKolom }
+        val bawah = silang - atas.toSet()
+        return (urut(atas) + urut(kiri) + urut(kanan) + urut(bawah)) to true
     }
 
     private val rNomor = Regex("^[\\s\\-–—.·•|]*((halaman|hal\\.?|page|p\\.)\\s*)?([0-9]{1,4}|[ivxlcdm]{1,7})[\\s\\-–—.·•|]*$", RegexOption.IGNORE_CASE)
