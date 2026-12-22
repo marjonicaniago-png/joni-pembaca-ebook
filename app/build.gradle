@@ -44,7 +44,8 @@ android {
         // Berkas data algoritma pasca-kuantum Bouncy Castle tidak dipakai pembaca PDF; dibuang supaya APK lebih kecil.
         resources { excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/*.kotlin_module', 'org/bouncycastle/pqc/**'] }
         // Pustaka mesin (.so) dikemas terkompres supaya ukuran unduhan APK jauh lebih kecil.
-        jniLibs { useLegacyPackaging = true }
+        // Hanya HP ARM (semua HP Android sungguhan); pustaka untuk prosesor komputer (x86) dibuang.
+        jniLibs { useLegacyPackaging = true; excludes += ['lib/x86/**', 'lib/x86_64/**'] }
     }
     lint { abortOnError false; checkReleaseBuilds false }
     compileOptions {
