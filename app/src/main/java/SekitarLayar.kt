@@ -55,10 +55,10 @@ class Amatan(
 ) {
     // Tanda pengenal: bila sama, tidak perlu disebut ulang.
     fun tanda(fokus: String): String = when (fokus) {
-        FOKUS_BENDA -> label.take(2).sorted().joinToString(",") + "|" + letak + "|" + orang
+        FOKUS_BENDA -> label.take(3).sorted().joinToString(",") + "|" + letak + "|" + orang
         FOKUS_WARNA -> warna.joinToString(",")
         FOKUS_TULISAN -> tulisan.lowercase().filter { it.isLetterOrDigit() }.take(40)
-        else -> label.take(2).sorted().joinToString(",") + "|" + warna.firstOrNull() + "|" + orang + "|" + terang + "|" + tulisan.lowercase().filter { it.isLetterOrDigit() }.take(20)
+        else -> label.take(3).sorted().joinToString(",") + "|" + warna.firstOrNull() + "|" + orang + "|" + terang + "|" + tulisan.lowercase().filter { it.isLetterOrDigit() }.take(20)
     }
 }
 
@@ -262,7 +262,9 @@ fun MainActivity.layarSekitar() {
         if (sesi.sedangMembaca) {
             if (kini - sesi.membacaSejak < 2500) return@analis
             sesi.sedangMembaca = false
-            tandaTerakhir = ""
+            // Pemandangan yang baru dijelaskan (AI atau Ulangi) tidak disebut ulang oleh HP; HP bicara lagi bila berubah.
+            tandaTerakhir = a.tanda(fokus)
+            tandaCalon = tandaTerakhir
         }
         // AI Otomatis/Selalu: bila pemandangan berubah dibanding penjelasan AI terakhir dan HP sudah diam.
         if (sesi.aiCara != AI_MATI && Ai.ada(this)) {
@@ -282,7 +284,8 @@ fun MainActivity.layarSekitar() {
         }
         if (calonBerturut >= 2 && tanda != tandaTerakhir && kini - waktuUcap > 2500) {
             val k = kalimat(a)
-            if (k.isNotBlank() && k != terakhirDiucap) {
+            val sama = k.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).toSet() == terakhirDiucap.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).toSet()
+            if (k.isNotBlank() && !sama) {
                 tandaTerakhir = tanda
                 terakhirDiucap = k
                 waktuUcap = kini

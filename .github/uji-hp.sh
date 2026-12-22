@@ -77,7 +77,13 @@ if [ -n "$URL_BENAR" ]; then
   sleep 12; tekan "Download and Install"; sleep 70
   adb exec-out screencap -p > ujihp/layar_pemasang.png
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /sdcard/ui.xml ujihp/ui_pemasang.xml > /dev/null 2>&1
-  tekan "Update"; sleep 25
+  tekan "Update"; sleep 15
+  adb exec-out screencap -p > ujihp/layar_play_protect.png
+  # Google Play Protect di emulator meminta pemindaian aplikasi yang belum dikenalnya: pindai lalu pasang.
+  tekan "Scan app"; sleep 40
+  adb exec-out screencap -p > ujihp/layar_setelah_pindai.png
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /sdcard/ui.xml ujihp/ui_setelah_pindai.xml > /dev/null 2>&1
+  tekan "Install"; tekan "Update"; tekan "Install anyway"; tekan "Update anyway"; sleep 30
   adb exec-out screencap -p > ujihp/layar_setelah_pasang.png
   adb logcat -d -s JONIPEMBARUAN:I AndroidRuntime:E PackageInstaller:I > ujihp/log_pembaruan_benar.txt
   adb shell dumpsys package $P | grep -m1 lastUpdateTime > ujihp/waktu_pasang_sesudah.txt
