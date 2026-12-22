@@ -368,6 +368,8 @@ object Ai {
         val t = s.trim()
         if (t.equals("EMPTY", true) || t.equals("EMPTY.", true)) return ""
         return t.lines().map { b ->
+            // Baris tanda untuk Bantu Tingkatkan Pengenal dibiarkan utuh (pemisahnya tanda |).
+            if (b.trim().trimStart('*', '-', ' ').startsWith("TAG:", true)) return@map b.trim().trimStart('*', '-', ' ').replace("**", "")
             var x = b.replace(Regex("!\\[[^\\]]*]\\([^)]*\\)"), "")
             x = x.replace(Regex("\\[(?:tbl|img)-[^\\]]*]\\([^)]*\\)"), "")
             x = x.replace(Regex("\\[([^\\]]*)]\\([^)]*\\)"), "$1")

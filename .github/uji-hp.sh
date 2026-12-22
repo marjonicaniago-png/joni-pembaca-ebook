@@ -39,8 +39,10 @@ simpanhasil() {
   (adb shell pidof $P || echo MATI) > ujihp/pid_$1.txt
 }
 # 00. Masuk dengan akun uji (token dari GitHub) dan nyalakan Bantu Tingkatkan Pengenal
+jalan layarmasuk 0; sleep 10; simpanhasil layarmasuk
 if [ -s /tmp/token_uji ]; then
   jalan masuk 0 --es uji_masuk "$(cat /tmp/token_uji)" --ez uji_bantu true; sleep 20; simpanhasil masuk
+  tekan "Account and Help"; sleep 4; simpanhasil akun
 fi
 # 0. Pengenal tulisan di dalam APK
 jalan ocr 0 --ez uji_ocr true; sleep 25; simpanhasil ocr

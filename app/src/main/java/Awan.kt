@@ -174,11 +174,17 @@ object Pusat {
         JSONObject()
     }
 
+    @Volatile private var terakhir = 0L
+
     fun segarkan(c: Context): Boolean = try {
+        // Paling sering sekali semenit (aplikasi bisa memanggilnya beberapa kali saat dibuka).
+        if (System.currentTimeMillis() - terakhir < 60000) true else {
         val j = Awan.bacaPengaturan(c)
+        terakhir = System.currentTimeMillis()
         prefs(c).edit().putString("isi", j.toString()).apply()
         android.util.Log.i("JONIAWAN", "pengaturan dari jauh: ${j.length()} isian")
         true
+        }
     } catch (e: Exception) {
         android.util.Log.i("JONIAWAN", "pengaturan dari jauh gagal: ${e.message}")
         false

@@ -34,6 +34,7 @@ class Logika3Test {
         assertEquals("penanak nasi", tag.lokal)
         assertEquals("white", tag.warna)
         assertNull(Awan2.pisahTag("Tanpa tanda sama sekali.").second)
+        assertEquals("kipas angin", Awan2.pisahTag("**TAG:** fan | kipas angin | blue").second!!.lokal)
         // Tanda rusak dibuang dari ucapan, tetapi tidak dipakai.
         val (s2, t2) = Awan2.pisahTag("Halo.\nTAG: rusak")
         assertEquals("Halo.", s2)

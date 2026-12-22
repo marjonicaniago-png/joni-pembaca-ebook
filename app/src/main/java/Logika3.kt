@@ -40,7 +40,7 @@ object Awan2 {
         val sisa = teks.lines().filter { b ->
             val t = b.trim().trimStart('*', '-', ' ')
             if (t.startsWith("TAG:", ignoreCase = true)) {
-                val p = t.substring(4).split("|").map { it.trim().trim('.', '"', '\'').lowercase() }
+                val p = t.substring(4).replace("*", "").split("|").map { it.trim().trim('.', '"', '\'').lowercase() }
                 if (p.size >= 3 && p[0].isNotBlank() && p[0].length <= 40 && p[1].length <= 40 && p[2].length <= 20 && p[0] != "none")
                     tag = Tag(p[0], p[1], p[2])
                 false
