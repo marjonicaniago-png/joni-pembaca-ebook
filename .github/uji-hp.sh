@@ -60,6 +60,19 @@ jalan sekitarai 0 --es uji_kamera sekitar --es uji_ai otomatis --ez uji_ai_palsu
 # 6. Tombol Selesai menutup kamera tanpa mogok
 adb shell input swipe 160 600 160 150 300; sleep 1; adb shell input swipe 160 600 160 150 300; sleep 1
 tekan "Done"; sleep 3; simpanhasil selesai
+# 7b. Jelaskan Sekitar tanpa AI dengan FOTO NYATA ruang tamu: benda, letak, warna, kalimat
+if [ -d ujigambar ]; then
+  adb shell mkdir -p /sdcard/Download/uji
+  adb push ujigambar/. /sdcard/Download/uji/ > /dev/null
+  U=/sdcard/Download/uji
+  jalan sekitarfoto 0 --es uji_kamera sekitar --es uji_ai mati --es uji_gambar $U/ruang.jpg; sleep 25; simpanhasil sekitarfoto
+  # 7c. Benda Saya: diajari foto kucing, lalu dikenali; diganti foto ruang tamu, tidak boleh disebut kucing saya
+  jalan bendasaya 0 --es uji_kamera sekitar --es uji_ai mati --es uji_ajari_gambar $U/kucing.jpg --es uji_ajari_nama "kucing saya" --es uji_gambar $U/kucing.jpg --es uji_gambar2 $U/ruang.jpg --ei uji_ganti 25; sleep 45; simpanhasil bendasaya
+  # 7d. QRIS: nama toko penerima; lalu tautan
+  jalan qris 0 --es uji_kamera sekitar --es uji_ai mati --es uji_gambar $U/qris.png --es uji_gambar2 $U/tautan.png --ei uji_ganti 15; sleep 30; simpanhasil qris
+fi
+# 7e. Buku dua kolom: dibaca kiri lalu kanan, nomor halaman dibuang, kata terpotong disambung
+jalan kolom 0 --es uji_kamera saja --es uji_ai mati --ez uji_buku_kolom true; sleep 45; simpanhasil kolom
 # 8. Pembaruan: catatan rilis dengan sidik jari SALAH harus ditolak
 if [ -n "$URL_SALAH" ]; then
   adb logcat -c; adb shell am force-stop $P

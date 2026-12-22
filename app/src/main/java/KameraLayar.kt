@@ -49,6 +49,11 @@ class SesiKamera(val mode: String, var bukuId: String?) {
     @Volatile var gantiTerakhir = false
     // Berapa kali foto otomatis diulang karena kurang bagus (paling banyak 2 kali).
     @Volatile var ulangOtomatis = 0
+    // Judul halaman sebelumnya (untuk membuang judul yang berulang di atas setiap halaman).
+    var kepalaSebelum: String? = null
+    @Volatile var terangBingkai = -1.0
+    var milikCalon: String? = null
+    var milikBerturut = 0
 
     // Bantuan AI kamera: "mati" (dibaca HP), "otomatis" (AI hanya bila perlu), "selalu".
     @Volatile var aiCara = AI_MATI
@@ -155,7 +160,7 @@ class SuaraKamera(c: android.content.Context) {
 }
 
 private var sesiKamera: SesiKamera? = null
-private var kameraTertunda: (() -> Unit)? = null
+var kameraTertunda: (() -> Unit)? = null
 const val K_IZIN_KAMERA = 77
 
 fun MainActivity.namaModeKamera(m: String): String = t("kamera.mode_$m")
@@ -172,6 +177,7 @@ fun MainActivity.layarKameraMenu(): Unit = tampil(t("kamera.judul")) {
     kartu(namaModeKamera(MODE_SIMPAN), t("kamera.ket_simpan"), R.drawable.ic_simpan) { pilihBukuKamera() }
     kartu(namaModeKamera(MODE_UANG), t("kamera.ket_uang"), R.drawable.ic_uang) { mulaiKamera(MODE_UANG, null) }
     kartu(namaModeKamera(MODE_SEKITAR), t("sekitar.ket"), R.drawable.ic_lihat) { mulaiKamera(MODE_SEKITAR, null) }
+    kartu(t("benda.judul"), t("benda.ket"), R.drawable.ic_centang) { pindah { layarBendaSaya() } }
     tombol(t("kamera.petunjuk"), R.drawable.ic_bantuan) { pesan(t("kamera.petunjuk"), t("kamera.petunjuk_isi")) }
     val daftar = BukuKamera.daftar(this@layarKameraMenu)
     if (daftar.isNotEmpty()) {
@@ -261,6 +267,29 @@ fun MainActivity.getar(ms: Long) {
     }
 }
 
+// Getaran dengan pola (jeda, getar, jeda, getar, ...).
+fun MainActivity.getarPola(pola: LongArray) {
+    try {
+        val v: Vibrator? = if (Build.VERSION.SDK_INT >= 31) getSystemService(VibratorManager::class.java)?.defaultVibrator
+        else @Suppress("DEPRECATION") getSystemService(Vibrator::class.java)
+        v?.vibrate(VibrationEffect.createWaveform(pola, -1))
+    } catch (e: Throwable) {
+    }
+}
+
+// Pola getar setiap arahan: kiri 1 pendek, kanan 2 pendek, atas 1 panjang, bawah 2 panjang, jauh/dekat 3 pendek.
+fun polaArah(kode: String): LongArray? = when (kode) {
+    "kiri" -> longArrayOf(0, 90)
+    "kanan" -> longArrayOf(0, 90, 120, 90)
+    "atas" -> longArrayOf(0, 350)
+    "bawah" -> longArrayOf(0, 350, 150, 350)
+    "jauh", "dekat" -> longArrayOf(0, 70, 90, 70, 90, 70)
+    else -> null
+}
+
+// Tombol volume untuk memotret di layar kamera buku (diatur di MainActivity.dispatchKeyEvent).
+var tombolVolumeKamera: (() -> Unit)? = null
+
 private val nada by lazy {
     try {
         ToneGenerator(AudioManager.STREAM_MUSIC, 80)
@@ -325,6 +354,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
         if (kameraAktif === kamera) kameraAktif = null
         if (sesiKamera === sesi) sesiKamera = null
         ujiTanyaKamera = null
+        tombolVolumeKamera = null
         if (LayananBaca.bicara) LayananBaca.kirim(this, LayananBaca.JEDA)
     }
 
@@ -345,6 +375,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
         sesi.catat("arahan: $kode")
         aturStatus(t("kamera.arah_$kode"))
         if (!LayananBaca.bicara) suara.ucap(t("kamera.arah_$kode"))
+        if (prefs.getBoolean("pandu_getar", true)) polaArah(kode)?.let { getarPola(it) }
     }
 
     // Membacakan sesuatu. Di cara foto, kamera berhenti memberi arahan sampai bacaan selesai (Baca Bergiliran).
@@ -405,9 +436,17 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
             val cek = Kamera.bacaTulisan(bmp)
             val cekTeks = cek?.text ?: ""
             if (modeFoto && !manual && cek != null && !penilai.fotoBagus(Kamera.kotakDari(cek), bmp.width, bmp.height, cekTeks) && percobaan < 2) {
-                sesi.catat("foto kurang bagus (percobaan ${percobaan + 1}), diulang")
+                // Sebab foto kurang bagus: terlalu gelap, buram, atau tulisan terpotong.
+                val kecil = Bitmap.createScaledBitmap(bmp, 120, 160, true)
+                val titik = IntArray(120 * 160)
+                kecil.getPixels(titik, 0, 120, 0, 0, 120, 160)
+                kecil.recycle()
+                val terang = Sekitar2.kecerahan(titik)
+                val tajam = Pindai.ketajaman(Sekitar2.abuAbu(titik), 120, 160)
+                val sebab = if (terang < 45) "kamera.foto_gelap" else if (tajam < 60) "kamera.foto_buram" else "kamera.foto_terpotong"
+                sesi.catat("foto kurang bagus (percobaan ${percobaan + 1}, terang ${terang.toInt()}, tajam ${tajam.toInt()}), diulang")
                 bmp.recycle()
-                bilang(t("kamera.foto_terpotong"))
+                bilang(t(sebab))
                 sesi.sedangProses = false
                 sesi.ulangOtomatis = percobaan + 1
                 return@Thread
@@ -441,7 +480,13 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                 }
             }
             if (baris.isEmpty()) {
-                baris = Kamera.barisDari(cek)
+                // Urutan baca: kolom kiri dulu lalu kanan (juga buku terbuka dua halaman), lalu halaman dibersihkan.
+                val (urut, duaKolom) = Pindai.susun(Kamera.barisKotak(cek), bmp.width)
+                if (duaKolom) sesi.catat("dua kolom atau dua halaman terdeteksi, dibaca kiri lalu kanan")
+                val (bersih, kepala) = Pindai.bersihkan(urut, if (modeFoto) sesi.kepalaSebelum else null)
+                if (bersih.size < urut.size) sesi.catat("dibersihkan: ${urut.size - bersih.size} baris (nomor halaman atau judul berulang) dibuang")
+                if (modeFoto) sesi.kepalaSebelum = kepala
+                baris = bersih
                 oleh = t("kamera.oleh_hp")
             }
             bmp.recycle()
@@ -454,7 +499,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                 return@Thread
             }
             penilai.catatHalaman(if (tulisanBingkai.isNotBlank()) tulisanBingkai else cekTeks)
-            sesi.catat("foto terbaca ${baris.size} baris, dibaca $oleh")
+            sesi.catat("foto terbaca ${baris.size} baris, dibaca $oleh: " + baris.joinToString(" / ").take(200))
             if (mode == MODE_SIMPAN) {
                 val id = sesi.bukuId ?: BukuKamera.baru(this, t("kamera.nama_otomatis", SimpleDateFormat("d MMM yyyy HH.mm", Locale.getDefault()).format(Date()))).id.also { sesi.bukuId = it }
                 val no = BukuKamera.tambah(this, id, baris, sesi.gantiTerakhir)
@@ -607,6 +652,13 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                     bmp.recycle()
                     return@analis
                 }
+                run {
+                    val kecil = Bitmap.createScaledBitmap(bmp, 24, 32, true)
+                    val titik = IntArray(24 * 32)
+                    kecil.getPixels(titik, 0, 24, 0, 0, 24, 32)
+                    kecil.recycle()
+                    sesi.terangBingkai = Sekitar2.kecerahan(titik)
+                }
                 val hasil = Kamera.bacaTulisan(bmp)
                 val w = bmp.width
                 val h = bmp.height
@@ -619,7 +671,14 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                 val kotak = Kamera.kotakDari(hasil)
                 if (kotak.isNotEmpty()) {
                     sesi.bingkaiTulisan++
-                    if (!LayananBaca.bicara) bunyi(ToneGenerator.TONE_PROP_PROMPT, 40)
+                    // Bunyi pemandu: nada makin tinggi bila halaman makin pas.
+                    if (!LayananBaca.bicara) {
+                        if (prefs.getBoolean("pandu_bunyi", true)) Nada.bunyi(Pindai.skor(kotak, w, h))
+                        else bunyi(ToneGenerator.TONE_PROP_PROMPT, 40)
+                    }
+                } else if (sesi.terangBingkai in 0.0..40.0) {
+                    arahkan("gelap")
+                    return@analis
                 }
                 sesi.calon = tulisan
                 val n = penilai.nilai(kotak, w, h, tulisan, System.currentTimeMillis())
@@ -651,6 +710,27 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                     if (kini - sesi.waktuUangTerlihat > 2500) {
                         sesi.uangDisebut = null
                         sesi.uangCalon = null
+                    }
+                    // Uang yang diajarkan sendiri (Benda Saya jenis Uang), misalnya uang logam atau uang terlipat.
+                    if (BendaSaya.daftar(this).any { it.jenis == BendaSaya.JENIS_UANG }) {
+                        val q = Pengenal80.sidik(this, bmp)
+                        val cocok = q?.let { BendaSaya.kenali(this, it, BendaSaya.JENIS_UANG) }
+                        if (cocok != null && cocok.second.pasti) {
+                            val item = cocok.first
+                            if (item.id == sesi.milikCalon) sesi.milikBerturut++ else {
+                                sesi.milikCalon = item.id
+                                sesi.milikBerturut = 1
+                            }
+                            if (sesi.milikBerturut >= 2 && sesi.uangDisebut != item.nilai.toInt()) {
+                                sesi.uangDisebut = item.nilai.toInt()
+                                sesi.waktuUangTerlihat = kini
+                                sesi.catat("uang dari Benda Saya: ${item.nama} skor ${"%.2f".format(cocok.second.skor)}")
+                                sebutUang(item.nilai, item.kode)
+                            }
+                            sesi.waktuTanpaUang = kini
+                            bmp.recycle()
+                            return@analis
+                        }
                     }
                     val tunggu = if (sesi.aiCara == AI_SELALU) 2500L else 5000L
                     val sela = if (sesi.aiCara == AI_SELALU) 8000L else 10000L
@@ -736,6 +816,14 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
             potretSekarang(true)
         }
         isi.addView(tPotret, jarak(8))
+        // Tombol volume (atas atau bawah) juga memotret, bila dinyalakan.
+        tombolVolumeKamera = if (prefs.getBoolean("tombol_volume", true)) {
+            {
+                sesi.catat("tombol volume ditekan: potret")
+                penilai.lupakanFotoTerakhir()
+                potretSekarang(true)
+            }
+        } else null
     }
     var tJeda: Button? = null
     tJeda = buatTombol(t("kamera.jeda"), W.TOMBOL, W.TEKS, R.drawable.ic_jeda) {
@@ -848,6 +936,24 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
             isi.addView(tKurs, jarak(8))
         }
         else -> isi.addView(tLampu, jarak(8))
+    }
+    if (modeFoto) {
+        isi.addView(buatTombol(t("pandu.judul"), W.TOMBOL, W.TEKS, R.drawable.ic_centang) {
+            fun label(k: String, awal: Boolean) = t("pandu.$k") + ": " + (if (prefs.getBoolean(k.let { mapOf("bunyi" to "pandu_bunyi", "getar" to "pandu_getar", "volume" to "tombol_volume")[it]!! }, awal)) t("umum.nyala") else t("umum.mati"))
+            val kunci = listOf("bunyi" to "pandu_bunyi", "getar" to "pandu_getar", "volume" to "tombol_volume")
+            pilih(t("pandu.judul"), kunci.map { label(it.first, true) }) { i ->
+                val (nama, pref) = kunci[i]
+                val baru = !prefs.getBoolean(pref, true)
+                prefs.edit().putBoolean(pref, baru).apply()
+                if (pref == "tombol_volume") tombolVolumeKamera = if (baru) {
+                    {
+                        penilai.lupakanFotoTerakhir()
+                        potretSekarang(true)
+                    }
+                } else null
+                bilang(label(nama, true))
+            }
+        }, jarak(8))
     }
     if (mode != MODE_LANGSUNG) {
         var tAi: Button? = null

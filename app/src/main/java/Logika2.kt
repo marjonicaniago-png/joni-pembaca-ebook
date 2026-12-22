@@ -1,0 +1,274 @@
+package com.bangjoni.pembacaebook
+
+// Logika tanpa Android (bisa diuji): susunan halaman buku, QRIS, penyusun kalimat Jelaskan Sekitar, dan Benda Saya.
+
+// ---------- Memindai buku: urutan kolom, pembersihan halaman, ketajaman foto, skor bunyi pemandu ----------
+
+object Pindai {
+    class Baris(val teks: String, val k: Kotak)
+
+    // Mencari celah tegak di antara dua kolom (atau dua halaman buku terbuka). Hasil: posisi x celah, atau null.
+    fun celahKolom(baris: List<Baris>, lebar: Int): Int? {
+        if (baris.size < 6 || lebar <= 0) return null
+        var terbaik: Int? = null
+        var nilaiTerbaik = 0
+        var x = (lebar * 0.3).toInt()
+        val akhir = (lebar * 0.7).toInt()
+        val langkah = maxOf(1, lebar / 100)
+        while (x <= akhir) {
+            val silang = baris.count { it.k.kiri < x && it.k.kanan > x }
+            if (silang == 0) {
+                val kiri = baris.count { it.k.kanan <= x }
+                val kanan = baris.count { it.k.kiri >= x }
+                val n = minOf(kiri, kanan)
+                if (n >= 3 && n > nilaiTerbaik) {
+                    nilaiTerbaik = n
+                    terbaik = x
+                }
+            }
+            x += langkah
+        }
+        if (terbaik == null) return null
+        // Ambil tengah celah yang kosong itu.
+        val kiriMaks = baris.filter { it.k.kanan <= terbaik }.maxOf { it.k.kanan }
+        val kananMin = baris.filter { it.k.kiri >= terbaik }.minOf { it.k.kiri }
+        return (kiriMaks + kananMin) / 2
+    }
+
+    // Urutan baca: kolom kiri dari atas ke bawah, lalu kolom kanan. Satu kolom: dari atas ke bawah.
+    fun susun(baris: List<Baris>, lebar: Int): Pair<List<String>, Boolean> {
+        val celah = celahKolom(baris, lebar)
+        fun urut(l: List<Baris>) = l.sortedWith(compareBy({ it.k.atas }, { it.k.kiri })).map { it.teks }
+        if (celah == null) return urut(baris) to false
+        val kiri = baris.filter { (it.k.kiri + it.k.kanan) / 2 < celah }
+        val kanan = baris.filter { (it.k.kiri + it.k.kanan) / 2 >= celah }
+        return (urut(kiri) + urut(kanan)) to true
+    }
+
+    private val rNomor = Regex("^[\\s\\-–—.·•|]*((halaman|hal\\.?|page|p\\.)\\s*)?([0-9]{1,4}|[ivxlcdm]{1,7})[\\s\\-–—.·•|]*$", RegexOption.IGNORE_CASE)
+
+    fun nomorHalaman(s: String): Boolean = rNomor.matches(s.trim())
+
+    private fun inti(s: String) = s.lowercase().filter { it.isLetter() }
+
+    // Membersihkan satu halaman: nomor halaman dibuang, judul berulang di atas halaman (sama dengan halaman sebelumnya) dibuang,
+    // kata yang terpotong tanda hubung di akhir baris disambung. Hasil: baris bersih dan "kepala" halaman ini untuk halaman berikutnya.
+    fun bersihkan(baris: List<String>, kepalaSebelum: String?): Pair<List<String>, String?> {
+        val b = baris.map { it.trim() }.filter { it.isNotEmpty() }.toMutableList()
+        val kepala = b.firstOrNull { !nomorHalaman(it) }
+        b.removeAll { nomorHalaman(it) }
+        if (b.size > 2 && kepalaSebelum != null) {
+            val k = inti(kepalaSebelum)
+            val pertama = b.first()
+            if (pertama.length <= 70 && k.length >= 4 && inti(pertama) == k) b.removeAt(0)
+        }
+        val hasil = ArrayList<String>()
+        var i = 0
+        while (i < b.size) {
+            var s = b[i]
+            while (i + 1 < b.size && s.length > 2 && (s.endsWith("-") || s.endsWith("¬")) && s[s.length - 2].isLetter() &&
+                b[i + 1].firstOrNull()?.isLowerCase() == true
+            ) {
+                val sisa = b[i + 1]
+                val kataSambung = sisa.substringBefore(' ')
+                s = s.dropLast(1) + kataSambung
+                val lanjut = sisa.substringAfter(' ', "")
+                i++
+                if (lanjut.isNotEmpty()) {
+                    hasil.add(s)
+                    s = lanjut
+                }
+            }
+            hasil.add(s)
+            i++
+        }
+        return hasil to kepala
+    }
+
+    // Ketajaman foto: ragam (variance) operator Laplace pada gambar kecil hitam-putih. Kecil berarti buram.
+    fun ketajaman(abu: IntArray, lebar: Int, tinggi: Int): Double {
+        if (lebar < 3 || tinggi < 3 || abu.size < lebar * tinggi) return 0.0
+        var jumlah = 0.0
+        var kuadrat = 0.0
+        var n = 0
+        for (y in 1 until tinggi - 1) for (x in 1 until lebar - 1) {
+            val i = y * lebar + x
+            val l = (abu[i - 1] + abu[i + 1] + abu[i - lebar] + abu[i + lebar] - 4 * abu[i]).toDouble()
+            jumlah += l
+            kuadrat += l * l
+            n++
+        }
+        val rata = jumlah / n
+        return kuadrat / n - rata * rata
+    }
+
+    // Skor bunyi pemandu 0..1: makin tinggi makin pas (tulisan utuh di dalam bingkai, cukup besar, di tengah).
+    fun skor(kotak: List<Kotak>, lebar: Int, tinggi: Int): Double {
+        if (kotak.isEmpty() || lebar <= 0 || tinggi <= 0) return 0.0
+        val l = kotak.minOf { it.kiri }.toDouble() / lebar
+        val t = kotak.minOf { it.atas }.toDouble() / tinggi
+        val r = kotak.maxOf { it.kanan }.toDouble() / lebar
+        val b = kotak.maxOf { it.bawah }.toDouble() / tinggi
+        // Tepi: tulisan yang menempel tepi bingkai kemungkinan terpotong.
+        val tepi = minOf(l, t, 1 - r, 1 - b)
+        val sTepi = (tepi / 0.05).coerceIn(0.0, 1.0)
+        val luas = (r - l) * (b - t)
+        val sLuas = when {
+            luas < 0.2 -> luas / 0.2
+            luas > 0.9 -> 0.5
+            else -> 1.0
+        }
+        val tengah = 1 - (Math.abs((l + r) / 2 - 0.5) + Math.abs((t + b) / 2 - 0.5))
+        return (0.45 * sTepi + 0.35 * sLuas + 0.2 * tengah.coerceIn(0.0, 1.0)).coerceIn(0.0, 1.0)
+    }
+}
+
+// ---------- QRIS: membaca nama toko penerima dari kode QR pembayaran ----------
+
+object Qris {
+    class Info(val nama: String, val kota: String, val nominal: String?, val crcSah: Boolean)
+
+    // Isi QRIS berbentuk tag (2 angka), panjang (2 angka), nilai.
+    fun urai(s: String): Map<String, String>? {
+        val m = LinkedHashMap<String, String>()
+        var i = 0
+        while (i + 4 <= s.length) {
+            val tag = s.substring(i, i + 2)
+            val p = s.substring(i + 2, i + 4).toIntOrNull() ?: return null
+            if (!tag.all { it.isDigit() } || i + 4 + p > s.length) return null
+            m[tag] = s.substring(i + 4, i + 4 + p)
+            i += 4 + p
+        }
+        return if (i == s.length) m else null
+    }
+
+    fun crc16(s: String): Int {
+        var crc = 0xFFFF
+        for (b in s.toByteArray(Charsets.UTF_8)) {
+            crc = crc xor ((b.toInt() and 0xFF) shl 8)
+            repeat(8) { crc = if (crc and 0x8000 != 0) (crc shl 1) xor 0x1021 else crc shl 1 }
+            crc = crc and 0xFFFF
+        }
+        return crc
+    }
+
+    fun baca(s: String): Info? {
+        if (!s.startsWith("000201")) return null
+        val m = urai(s) ?: return null
+        val nama = m["59"]?.trim() ?: return null
+        val kota = m["60"]?.trim() ?: ""
+        val crc = m["63"]
+        val sah = crc != null && s.length >= 4 && crc.equals("%04X".format(crc16(s.dropLast(4))), ignoreCase = true)
+        return Info(nama, kota, m["54"]?.trim(), sah)
+    }
+}
+
+// ---------- Penyusun Kalimat Jelaskan Sekitar ----------
+
+object Susun {
+    class Benda(val nama: String, val k: Kotak, val warna: String?)
+
+    // Arah jam dari letak mendatar di gambar (0 = tepi kiri, 1 = tepi kanan), dengan sudut pandang kamera sekitar 60 derajat.
+    fun jam(cx: Double, sudut: Double = 60.0): Int {
+        val derajat = (cx - 0.5) * sudut
+        var j = 12 + Math.round(derajat / 30.0).toInt()
+        if (j > 12) j -= 12
+        return j
+    }
+
+    fun jarak(k: Kotak, lebar: Int, tinggi: Int): String {
+        val luas = (k.kanan - k.kiri).toDouble() * (k.bawah - k.atas) / (lebar.toDouble() * tinggi)
+        val tinggiRelatif = (k.bawah - k.atas).toDouble() / tinggi
+        return when {
+            luas > 0.3 || tinggiRelatif > 0.75 -> "dekat"
+            luas < 0.03 -> "jauh"
+            else -> ""
+        }
+    }
+
+    private val hewan = setOf("bird", "cat", "dog", "horse", "sheep", "cow", "elephant", "bear", "zebra", "giraffe")
+
+    // Kalimat bahasa Indonesia: benda terbesar/terdekat disebut lebih dulu, paling banyak "maks" jenis.
+    fun kalimat(
+        benda: List<Benda>, lebar: Int, tinggi: Int, maks: Int,
+        nama: (String) -> String, warna: (String) -> String, indonesia: Boolean
+    ): String {
+        if (benda.isEmpty()) return ""
+        val urut = benda.sortedByDescending { (it.k.kanan - it.k.kiri).toLong() * (it.k.bawah - it.k.atas) }
+        val kelompok = LinkedHashMap<String, MutableList<Benda>>()
+        for (b in urut) kelompok.getOrPut(b.nama) { ArrayList() }.add(b)
+        val bagian = ArrayList<String>()
+        for ((n, daftar) in kelompok.entries.take(maks)) {
+            val nm = nama(n)
+            if (nm.isBlank()) continue
+            val jamList = daftar.map { jam((it.k.kiri + it.k.kanan) / 2.0 / lebar) }
+            val warnaList = daftar.mapNotNull { it.warna }.distinct().map { warna(it) }
+            val sb = StringBuilder()
+            if (indonesia) {
+                if (daftar.size == 1) {
+                    val satu = daftar[0]
+                    sb.append(if (n == "person") "seorang" else if (n in hewan) "seekor" else "sebuah").append(' ').append(nm)
+                    if (warnaList.isNotEmpty() && n != "person") sb.append(' ').append(warnaList[0])
+                    sb.append(" di arah jam ").append(jamList[0])
+                    val j = jarak(satu.k, lebar, tinggi)
+                    if (j != "") sb.append(", ").append(j)
+                } else {
+                    sb.append(daftar.size).append(' ').append(nm)
+                    if (warnaList.isNotEmpty() && n != "person") sb.append(" (").append(warnaList.joinToString(" dan ")).append(')')
+                    sb.append(" di arah jam ").append(jamList.sorted().distinct().joinToString(", "))
+                }
+            } else {
+                if (daftar.size == 1) {
+                    sb.append("a ")
+                    if (warnaList.isNotEmpty() && n != "person") sb.append(warnaList[0]).append(' ')
+                    sb.append(nm).append(" at ").append(jamList[0]).append(" o'clock")
+                    val j = jarak(daftar[0].k, lebar, tinggi)
+                    if (j == "dekat") sb.append(", near") else if (j == "jauh") sb.append(", far")
+                } else {
+                    sb.append(daftar.size).append(' ').append(nm)
+                    if (warnaList.isNotEmpty() && n != "person") sb.append(" (").append(warnaList.joinToString(" and ")).append(')')
+                    sb.append(" at ").append(jamList.sorted().distinct().joinToString(", ")).append(" o'clock")
+                }
+            }
+            bagian.add(sb.toString())
+        }
+        if (bagian.isEmpty()) return ""
+        return (if (indonesia) "Di depan ada " else "In front: ") + bagian.joinToString("; ") + "."
+    }
+}
+
+// ---------- Benda Saya: mencocokkan sidik gambar (embedding) ----------
+
+object Cocok {
+    fun kosinus(a: FloatArray, b: FloatArray): Double {
+        if (a.size != b.size || a.isEmpty()) return 0.0
+        var d = 0.0
+        var na = 0.0
+        var nb = 0.0
+        for (i in a.indices) {
+            d += a[i] * b[i]
+            na += a[i] * a[i]
+            nb += b[i] * b[i]
+        }
+        return if (na == 0.0 || nb == 0.0) 0.0 else d / Math.sqrt(na * nb)
+    }
+
+    // Skor satu benda: rata-rata dua kemiripan tertinggi dari contoh-contohnya.
+    fun skor(q: FloatArray, contoh: List<FloatArray>): Double {
+        if (contoh.isEmpty()) return 0.0
+        val s = contoh.map { kosinus(q, it) }.sortedDescending()
+        return if (s.size == 1) s[0] else (s[0] + s[1]) / 2
+    }
+
+    // Keputusan: "pasti" bila skor tinggi dan jelas lebih tinggi dari benda lain; "mirip" bila cukup tinggi; null bila tidak ada.
+    class Hasil(val indeks: Int, val skor: Double, val pasti: Boolean)
+
+    fun putuskan(skor: List<Double>, ambangPasti: Double = 0.82, ambangMirip: Double = 0.74, selisih: Double = 0.04): Hasil? {
+        if (skor.isEmpty()) return null
+        val i = skor.indices.maxByOrNull { skor[it] } ?: return null
+        val kedua = skor.filterIndexed { j, _ -> j != i }.maxOrNull() ?: 0.0
+        val s = skor[i]
+        if (s < ambangMirip || s - kedua < selisih) return null
+        return Hasil(i, s, s >= ambangPasti)
+    }
+}

@@ -10,12 +10,10 @@ import android.widget.TextView
 import androidx.camera.view.PreviewView
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.face.FaceDetection
-import com.google.mlkit.vision.face.FaceDetectorOptions
+import com.google.mlkit.vision.barcode.BarcodeScanning
+import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.label.ImageLabeling
 import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
-import com.google.mlkit.vision.objects.ObjectDetection
-import com.google.mlkit.vision.objects.defaults.ObjectDetectorOptions
 import java.util.concurrent.TimeUnit
 
 // Jelaskan Sekitar: HP menyebut benda, letak, warna, orang, terang-gelap, dan tulisan, terus-menerus tanpa internet.
@@ -25,40 +23,41 @@ const val FOKUS_SEMUA = "semua"
 const val FOKUS_BENDA = "benda"
 const val FOKUS_WARNA = "warna"
 const val FOKUS_TULISAN = "tulisan"
-val FOKUS_SEKITAR = listOf(FOKUS_SEMUA, FOKUS_BENDA, FOKUS_WARNA, FOKUS_TULISAN)
+const val FOKUS_RINGKAS = "ringkas"
+val FOKUS_SEKITAR = listOf(FOKUS_SEMUA, FOKUS_RINGKAS, FOKUS_BENDA, FOKUS_WARNA, FOKUS_TULISAN)
 
 // Hanya di emulator uji: gambar pemandangan pengganti isi kamera, dan pemicu Tanya.
 var ujiTanyaSekitar: (() -> Unit)? = null
 
 private object PengenalSekitar {
     val label by lazy { ImageLabeling.getClient(ImageLabelerOptions.Builder().setConfidenceThreshold(0.6f).build()) }
-    val benda by lazy {
-        ObjectDetection.getClient(
-            ObjectDetectorOptions.Builder().setDetectorMode(ObjectDetectorOptions.SINGLE_IMAGE_MODE)
-                .enableMultipleObjects().enableClassification().build()
-        )
-    }
-    val wajah by lazy {
-        FaceDetection.getClient(FaceDetectorOptions.Builder().setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST).build())
-    }
+    val kode by lazy { BarcodeScanning.getClient() }
 }
 
 // Satu hasil pengamatan tanpa internet.
 class Amatan(
     val label: List<String>,
-    val letak: String,
+    val benda: List<Susun.Benda>,
     val warna: List<String>,
     val orang: Int,
     val terang: String,
     val cahaya: String,
     val tulisan: String,
+    val qr: String?,
+    val qrJenis: Int,
+    val milik: String?,
+    val milikPasti: Boolean,
 ) {
+    private fun ringkasBenda(n: Int) = benda.groupingBy { it.nama }.eachCount().entries.sortedBy { it.key }.take(n).joinToString(",") { it.key + it.value }
+
     // Tanda pengenal: bila sama, tidak perlu disebut ulang.
     fun tanda(fokus: String): String = when (fokus) {
-        FOKUS_BENDA -> label.take(3).sorted().joinToString(",") + "|" + letak + "|" + orang
-        FOKUS_WARNA -> warna.joinToString(",")
+        FOKUS_BENDA -> ringkasBenda(6) + "|" + label.take(2).sorted() + "|" + milik
+        FOKUS_RINGKAS -> ringkasBenda(2) + "|" + milik
+        FOKUS_WARNA -> warna.joinToString(",") + "|" + benda.mapNotNull { it.warna }.sorted().joinToString(",")
         FOKUS_TULISAN -> tulisan.lowercase().filter { it.isLetterOrDigit() }.take(40)
-        else -> label.take(3).sorted().joinToString(",") + "|" + warna.firstOrNull() + "|" + orang + "|" + terang + "|" + tulisan.lowercase().filter { it.isLetterOrDigit() }.take(20)
+        else -> ringkasBenda(6) + "|" + (if (benda.isEmpty()) warna.firstOrNull() else "") + "|" + terang + "|" + milik + "|" +
+            tulisan.lowercase().filter { it.isLetterOrDigit() }.take(20)
     }
 }
 
@@ -117,17 +116,40 @@ fun MainActivity.layarSekitar() {
         if (!LayananBaca.bicara) suara.ucap(s)
     }
 
-    // Nama benda dalam bahasa tampilan (Indonesia/Melayu memakai kamus; bahasa lain memakai nama asli).
-    fun namaBenda(en: String): String = if (Teks.kode == "id" || Teks.kode == "ms") KamusBenda.id(en) else en
+    // Nama benda dalam bahasa tampilan (Indonesia/Melayu memakai kamus; bahasa lain memakai nama asli), lalu Kamus Saya.
+    val indonesia = Teks.kode == "id" || Teks.kode == "ms"
+    fun namaLabel(en: String): String {
+        val n = if (indonesia) KamusBenda.id(en) else en
+        KamusSaya.catat(n)
+        return KamusSaya.terapkan(this, n)
+    }
+    fun nama80(en: String): String {
+        val n = if (indonesia) KamusBenda.id80(en) else en
+        KamusSaya.catat(n)
+        return KamusSaya.terapkan(this, n)
+    }
 
     fun kalimat(a: Amatan): String {
         val bagian = ArrayList<String>()
-        if (fokus == FOKUS_SEMUA || fokus == FOKUS_BENDA) {
-            if (a.label.isNotEmpty()) bagian.add(a.label.take(3).joinToString(", ") { namaBenda(it) } + (if (a.letak != "") ", " + a.letak else ""))
-            if (a.orang == 1) bagian.add(t("sekitar.orang_satu")) else if (a.orang > 1) bagian.add(t("sekitar.orang_banyak", a.orang))
+        if (a.milik != null && fokus != FOKUS_WARNA && fokus != FOKUS_TULISAN)
+            bagian.add(if (a.milikPasti) t("benda.ini", a.milik) else t("benda.mirip", a.milik))
+        if (fokus == FOKUS_SEMUA || fokus == FOKUS_BENDA || fokus == FOKUS_RINGKAS) {
+            val maks = if (fokus == FOKUS_RINGKAS) 2 else 4
+            val k = Susun.kalimat(a.benda, 480, 640, maks, { nama80(it) }, { t("warna.$it") }, indonesia).trimEnd('.')
+            if (k.isNotBlank()) bagian.add(k)
+            if (fokus != FOKUS_RINGKAS) {
+                // Suasana dari pengenal kasar: hanya yang belum disebut.
+                val sudah = a.benda.map { nama80(it.nama).lowercase() }.toSet()
+                val lain = a.label.map { namaLabel(it) }.filter { it.isNotBlank() && it.lowercase() !in sudah }.distinct().take(2)
+                if (lain.isNotEmpty()) bagian.add(t("sekitar.juga", lain.joinToString(", ")))
+            }
         }
-        if ((fokus == FOKUS_SEMUA || fokus == FOKUS_WARNA) && a.warna.isNotEmpty())
+        if ((fokus == FOKUS_SEMUA && a.benda.isEmpty() || fokus == FOKUS_WARNA) && a.warna.isNotEmpty())
             bagian.add(t("sekitar.warna", a.warna.joinToString(" " + t("uang.dan") + " ") { t("warna.$it") }))
+        if (fokus == FOKUS_WARNA && a.benda.isNotEmpty()) {
+            val k = Susun.kalimat(a.benda, 480, 640, 4, { nama80(it) }, { t("warna.$it") }, indonesia).trimEnd('.')
+            if (k.isNotBlank()) bagian.add(k)
+        }
         if (fokus == FOKUS_SEMUA || fokus == FOKUS_BENDA) {
             if (a.terang == "gelap") bagian.add(t("sekitar.gelap")) else if (a.terang == "redup") bagian.add(t("sekitar.redup"))
             if (a.cahaya != "") bagian.add(t("sekitar.cahaya", t("sekitar.di_" + a.cahaya)))
@@ -135,6 +157,21 @@ fun MainActivity.layarSekitar() {
         if ((fokus == FOKUS_SEMUA || fokus == FOKUS_TULISAN) && a.tulisan.isNotBlank()) bagian.add(t("sekitar.tulisan", a.tulisan))
         if (bagian.isEmpty()) return if (fokus == FOKUS_TULISAN) t("sekitar.tanpa_tulisan") else ""
         return bagian.joinToString(". ") + "."
+    }
+
+    // Warna benda: titik-titik di bagian tengah kotaknya.
+    fun warnaKotak(bmp: Bitmap, k: Kotak): String? {
+        val l = k.kiri.coerceIn(0, bmp.width - 1)
+        val r = k.kanan.coerceIn(l + 1, bmp.width)
+        val a = k.atas.coerceIn(0, bmp.height - 1)
+        val b = k.bawah.coerceIn(a + 1, bmp.height)
+        val titik = ArrayList<Int>()
+        for (yi in 1..6) for (xi in 1..6) {
+            val x = l + (r - l) * (0.25 + 0.5 * xi / 7.0)
+            val y = a + (b - a) * (0.25 + 0.5 * yi / 7.0)
+            titik.add(bmp.getPixel(x.toInt().coerceIn(0, bmp.width - 1), y.toInt().coerceIn(0, bmp.height - 1)))
+        }
+        return Sekitar2.warnaTerbanyak(titik.toIntArray()).firstOrNull()
     }
 
     // Pengamatan satu bingkai, tanpa internet.
@@ -145,30 +182,45 @@ fun MainActivity.layarSekitar() {
         val label = try {
             Tasks.await(PengenalSekitar.label.process(img), 5, TimeUnit.SECONDS).sortedByDescending { it.confidence }.map { it.text }
                 .filter { it !in KamusBenda.lewati }
-                // "Person" dan "Human" sama artinya: cukup sekali.
                 .let { l -> if ("Person" in l) l.filter { it != "Human" } else l }
         } catch (e: Throwable) {
-            sesi.catat("pengenal benda gagal: " + (e.message ?: e.toString()))
+            sesi.catat("pengenal suasana gagal: " + (e.message ?: e.toString()))
             emptyList()
         }
-        var letak = ""
-        val benda = try {
-            Tasks.await(PengenalSekitar.benda.process(img), 5, TimeUnit.SECONDS)
-        } catch (e: Throwable) {
-            sesi.catat("pengenal letak gagal: " + (e.message ?: e.toString()))
-            emptyList()
+        // Benda dengan letak (80 jenis), dalam ukuran gambar 480x640 supaya letak dan jarak seragam.
+        val sx = 480.0 / w
+        val sy = 640.0 / h
+        val benda = Pengenal80.kenali(this, bmp).map { x ->
+            Susun.Benda(x.nama, Kotak((x.k.kiri * sx).toInt(), (x.k.atas * sy).toInt(), (x.k.kanan * sx).toInt(), (x.k.bawah * sy).toInt()),
+                if (x.nama == "person") null else warnaKotak(bmp, x.k))
         }
-        val utama = benda.maxByOrNull { it.boundingBox.width() * it.boundingBox.height() }
-        if (utama != null) {
-            val b = utama.boundingBox
-            val (sisi, jauh) = Sekitar2.letak(Kotak(b.left, b.top, b.right, b.bottom), w, h)
-            letak = t("sekitar.di_$sisi") + (if (jauh != "") ", " + t("sekitar.$jauh") else "")
+        Pengenal80.galat?.let { g ->
+            sesi.catat(g)
+            Pengenal80.galat = null
         }
-        val orang = try {
-            Tasks.await(PengenalSekitar.wajah.process(img), 5, TimeUnit.SECONDS).size
+        val orang = benda.count { it.nama == "person" }
+        // Kode QR atau barcode.
+        var qr: String? = null
+        var qrJenis = 0
+        try {
+            val kode = Tasks.await(PengenalSekitar.kode.process(img), 5, TimeUnit.SECONDS).firstOrNull()
+            if (kode != null && !kode.rawValue.isNullOrBlank()) {
+                qr = kode.rawValue
+                qrJenis = if (kode.format == Barcode.FORMAT_QR_CODE) 1 else 2
+            }
         } catch (e: Throwable) {
-            sesi.catat("pengenal orang gagal: " + (e.message ?: e.toString()))
-            0
+            sesi.catat("pembaca kode gagal: " + (e.message ?: e.toString()))
+        }
+        // Benda Saya.
+        var milik: String? = null
+        var milikPasti = false
+        if (BendaSaya.daftar(this).isNotEmpty()) {
+            val q = Pengenal80.sidik(this, bmp)
+            if (q != null) BendaSaya.kenali(this, q)?.let { (item, hasil) ->
+                milik = item.nama
+                milikPasti = hasil.pasti
+                if (sesi.bingkai % 5 == 0) sesi.catat("benda saya: ${item.nama} skor ${"%.2f".format(hasil.skor)}")
+            }
         }
         // Warna: titik-titik di tengah gambar (sepertiga tengah).
         val kecil = Bitmap.createScaledBitmap(bmp, 24, 32, true)
@@ -190,7 +242,38 @@ fun MainActivity.layarSekitar() {
         val kini = System.currentTimeMillis()
         if (berubahKecil > 8) diamSejak = kini
         thumbSebelum = thumb
-        return Amatan(label, letak, warna, orang, terangnya, cahaya, tulisan)
+        return Amatan(label, benda, warna, orang, terangnya, cahaya, tulisan, qr, qrJenis, milik, milikPasti)
+    }
+
+    // Kode QR dan barcode disebut segera, sekali untuk setiap kode (diulang bila 20 detik kemudian masih terlihat).
+    var qrTerakhir = ""
+    var waktuQr = 0L
+    var tautanTerakhir: String? = null
+    fun sebutKode(a: Amatan): Boolean {
+        val q = a.qr ?: return false
+        val kini = System.currentTimeMillis()
+        if (q == qrTerakhir && kini - waktuQr < 20000) return false
+        qrTerakhir = q
+        waktuQr = kini
+        val qris = Qris.baca(q)
+        val k = when {
+            qris != null -> t("sekitar.qris", qris.nama, qris.kota) + (qris.nominal?.let { " " + t("sekitar.qris_nominal", it) } ?: "") +
+                (if (!qris.crcSah) " " + t("sekitar.qris_rusak") else "")
+            q.startsWith("http://", true) || q.startsWith("https://", true) -> {
+                tautanTerakhir = q
+                t("sekitar.tautan", android.net.Uri.parse(q).host ?: q.take(60))
+            }
+            a.qrJenis == 2 -> t("sekitar.barcode", q.take(40))
+            else -> t("sekitar.kode_qr", q.take(120))
+        }
+        sesi.catat("kode: " + q.take(160))
+        sesi.catat("sebut: $k")
+        bunyi(ToneGenerator.TONE_PROP_ACK, 100)
+        sesi.barisTerakhir = listOf(k)
+        aturStatus(k)
+        suara.ucap(k)
+        waktuUcap = kini
+        return true
     }
 
     // Penjelasan lengkap dari AI memakai foto sungguhan (lebih tajam dari gambar pratinjau).
@@ -255,7 +338,7 @@ fun MainActivity.layarSekitar() {
             return@analis
         }
         bmp.recycle()
-        if (sesi.bingkai % 20 == 0) sesi.catat("bingkai ke-${sesi.bingkai}: benda=${a.label.take(3)} warna=${a.warna} orang=${a.orang} ${a.terang}")
+        if (sesi.bingkai % 20 == 0) sesi.catat("bingkai ke-${sesi.bingkai}: benda=${a.benda.map { it.nama }} suasana=${a.label.take(3)} warna=${a.warna} orang=${a.orang} ${a.terang}")
         val kini = System.currentTimeMillis()
         // Selama AI menjelaskan atau bacaan berjalan, HP tidak ikut bicara (bergiliran).
         if (LayananBaca.bicara || aiBerjalan) return@analis
@@ -276,6 +359,7 @@ fun MainActivity.layarSekitar() {
                 return@analis
             }
         }
+        if (sebutKode(a)) return@analis
         // Tanpa internet: sebut bila berbeda dan sudah sama dua kali berturut-turut (supaya tidak kacau saat HP bergerak).
         val tanda = a.tanda(fokus)
         if (tanda == tandaCalon) calonBerturut++ else {
@@ -377,6 +461,17 @@ fun MainActivity.layarSekitar() {
         }
     }
     isi.addView(tAi, jarak(8))
+    val tBenda = buatTombol(t("benda.judul"), W.TOMBOL, W.TEKS, R.drawable.ic_lihat) { pindah { layarBendaSaya() } }
+    val tTautan = buatTombol(t("sekitar.buka_tautan"), W.TOMBOL, W.TEKS, R.drawable.ic_cari) {
+        val u = tautanTerakhir
+        if (u == null) bilang(t("sekitar.belum_tautan"))
+        else try {
+            startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u)))
+        } catch (e: Exception) {
+            bilang(t("sekitar.belum_tautan"))
+        }
+    }
+    baris(tBenda, tTautan)
     isi.addView(buatTombol(t("kamera.salin_laporan"), W.TOMBOL, W.TEKS, R.drawable.ic_salin) {
         val cm = getSystemService(android.content.ClipboardManager::class.java)
         cm?.setPrimaryClip(android.content.ClipData.newPlainText("Laporan Kamera", sesi.teksLaporan()))

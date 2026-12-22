@@ -183,6 +183,21 @@ class Kamera(private val akt: Activity) : LifecycleOwner {
         @Volatile
         var gambarUji: Bitmap? = null
 
+        // Hanya untuk uji: halaman dua kolom dengan judul berulang di atas, nomor halaman di bawah, dan kata terpotong.
+        fun halamanDuaKolom(): Bitmap {
+            val b = Bitmap.createBitmap(480, 640, Bitmap.Config.ARGB_8888)
+            val c = android.graphics.Canvas(b)
+            c.drawColor(android.graphics.Color.WHITE)
+            val p = android.graphics.Paint().apply { color = android.graphics.Color.BLACK; textSize = 20f; isAntiAlias = true }
+            c.drawText("SABAR DAN SYUKUR", 160f, 90f, p)
+            val kiri = listOf("Kolom kiri satu.", "Orang yang sabar", "akan mendapat ke-", "mudahan dalam", "segala urusan", "hidupnya kelak.")
+            val kanan = listOf("Kolom kanan satu.", "Orang yang syukur", "akan ditambah", "nikmatnya oleh", "Allah setiap", "hari tanpa henti.")
+            kiri.forEachIndexed { i, s -> c.drawText(s, 40f, 150f + i * 34f, p) }
+            kanan.forEachIndexed { i, s -> c.drawText(s, 260f, 150f + i * 34f, p) }
+            c.drawText("12", 230f, 560f, p)
+            return b
+        }
+
         fun halamanUji(judul: String, isi: List<String>): Bitmap {
             val b = Bitmap.createBitmap(480, 640, Bitmap.Config.ARGB_8888)
             val c = android.graphics.Canvas(b)
@@ -231,6 +246,18 @@ class Kamera(private val akt: Activity) : LifecycleOwner {
         fun barisDari(t: Text?): List<String> {
             val hasil = ArrayList<String>()
             t?.textBlocks?.forEach { blok -> blok.lines.forEach { hasil.add(it.text) } }
+            return hasil
+        }
+
+        // Baris tulisan beserta kotak letaknya, untuk menyusun urutan kolom.
+        fun barisKotak(t: Text?): List<Pindai.Baris> {
+            val hasil = ArrayList<Pindai.Baris>()
+            t?.textBlocks?.forEach { blok ->
+                blok.lines.forEach { l ->
+                    val b = l.boundingBox
+                    hasil.add(Pindai.Baris(l.text, if (b != null) Kotak(b.left, b.top, b.right, b.bottom) else Kotak(0, hasil.size * 30, 1, hasil.size * 30 + 20)))
+                }
+            }
             return hasil
         }
 

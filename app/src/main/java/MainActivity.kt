@@ -46,6 +46,8 @@ class MainActivity : DasarActivity() {
         const val K_BACA_CADANGAN = 6
         const val K_IZIN = 7
         const val K_VOLUME = 8
+        const val K_BENDA_SIMPAN = 9
+        const val K_BENDA_BACA = 10
         const val BATAS_UKURAN = 100L * 1024 * 1024
         val JENIS_SAMBUNG = setOf("txt", "text", "pdf", "rtf", "doc", "")
     }
@@ -149,6 +151,33 @@ class MainActivity : DasarActivity() {
                 Kamera.gambarUji = h1
                 Thread { Thread.sleep(40000); android.util.Log.i("JONIKAMERA", "uji: halaman dibalik"); Kamera.gambarUji = h2 }.start()
             }
+            fun muatUji(p: String): android.graphics.Bitmap? = try {
+                val b = android.graphics.BitmapFactory.decodeFile(p)
+                val sk = minOf(1f, 640f / maxOf(b.width, b.height))
+                if (sk < 1f) android.graphics.Bitmap.createScaledBitmap(b, (b.width * sk).toInt(), (b.height * sk).toInt(), true) else b
+            } catch (e: Throwable) {
+                android.util.Log.i("JONIKAMERA", "uji: gambar gagal dibuka $p: $e")
+                null
+            }
+            i.getStringExtra("uji_ajari_gambar")?.let { p ->
+                muatUji(p)?.let { b ->
+                    val nama = i.getStringExtra("uji_ajari_nama") ?: "benda uji"
+                    BendaSaya.daftar(this).clear()
+                    android.util.Log.i("JONIKAMERA", "uji: ajari $nama, ${ajariDariGambar(nama, b)} sidik")
+                }
+            }
+            i.getStringExtra("uji_gambar")?.let { p -> muatUji(p)?.let { Kamera.gambarUji = it } }
+            i.getStringExtra("uji_gambar2")?.let { p ->
+                val detik = i.getIntExtra("uji_ganti", 25)
+                Thread {
+                    Thread.sleep(detik * 1000L)
+                    muatUji(p)?.let {
+                        android.util.Log.i("JONIKAMERA", "uji: gambar diganti $p")
+                        Kamera.gambarUji = it
+                    }
+                }.start()
+            }
+            if (i.getBooleanExtra("uji_buku_kolom", false)) Kamera.gambarUji = Kamera.halamanDuaKolom()
             if (i.getBooleanExtra("uji_uang", false)) Kamera.gambarUji = Kamera.halamanUji("THE UNITED STATES OF AMERICA", listOf("FEDERAL RESERVE NOTE", "ONE HUNDRED DOLLARS", "100"))
             i.getStringExtra("uji_ai")?.let { prefs.edit().putString("kamera_ai", it).apply() }
             prefs.edit().putBoolean("kamera_gambar", i.getBooleanExtra("uji_gambar", false)).apply()
@@ -260,6 +289,16 @@ class MainActivity : DasarActivity() {
     }
 
     @Deprecated("Cara lama tanpa pustaka tambahan")
+    // Di layar kamera buku: tombol volume memotret (bila dinyalakan di Pengaturan Arahan).
+    override fun dispatchKeyEvent(e: android.view.KeyEvent): Boolean {
+        val aksi = tombolVolumeKamera
+        if (aksi != null && (e.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP || e.keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN)) {
+            if (e.action == android.view.KeyEvent.ACTION_DOWN && e.repeatCount == 0) aksi()
+            return true
+        }
+        return super.dispatchKeyEvent(e)
+    }
+
     override fun onActivityResult(kode: Int, hasil: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(kode, hasil, data)
@@ -291,6 +330,13 @@ class MainActivity : DasarActivity() {
                 berkasUntukDisimpan = null
             }
             K_SIMPAN_CADANGAN -> tulisKe(u, Simpan.cadangan(this), t("cadangan.berhasil"))
+            K_BENDA_SIMPAN -> tulisBytesKe(u, BendaSaya.keJson(BendaSaya.daftar(this)).toByteArray(Charsets.UTF_8), t("benda.cadangan_berhasil"))
+            K_BENDA_BACA -> try {
+                val n = BendaSaya.pulihkan(this, String(bacaByte(u), Charsets.UTF_8))
+                pesan(t("benda.judul"), t("benda.dipulihkan", n))
+            } catch (e: Throwable) {
+                pesan(t("umum.gagal"), t("benda.pulihkan_gagal"))
+            }
             K_BACA_CADANGAN -> try {
                 val n = Simpan.pulihkan(this, Logika.dekodeTeks(bacaByte(u)))
                 pesan(t("cadangan.dipulihkan"), t("cadangan.dipulihkan_isi", n))
