@@ -2,7 +2,7 @@ name: Buat APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['firebase/**', '.github/workflows/firebase.yml']
+    paths-ignore: ['firebase/**', '.github/workflows/firebase.yml', '.github/workflows/latih.yml']
   workflow_dispatch:
     inputs:
       otomatis:
