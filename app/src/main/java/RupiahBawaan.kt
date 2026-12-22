@@ -29,6 +29,24 @@ object RupiahBawaan {
                 }
                 sidik = l
             }
+            // Tambahan dari bantuan pengguna (uang sungguhan yang lusuh dan kusut), bila sudah ada.
+            try {
+                DataInputStream(c.assets.open("model/otak/rupiah_tambahan.bin").buffered()).use { d ->
+                    val n = d.readInt()
+                    val dim = d.readInt()
+                    if (sidik.isNotEmpty() && dim == sidik[0].second.size) {
+                        val buf = ByteArray(dim)
+                        val l = ArrayList(sidik)
+                        repeat(n) {
+                            val nominal = d.readInt()
+                            d.readFully(buf)
+                            l.add(nominal to FloatArray(dim) { i -> buf[i] / 127f })
+                        }
+                        sidik = l
+                    }
+                }
+            } catch (e: Exception) {
+            }
             val j = JSONObject(c.assets.open("model/rupiah.json").bufferedReader().readText())
             val a = j.getJSONArray("profil_warna")
             val p = ArrayList<Pair<Int, Map<String, Double>>>()

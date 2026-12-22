@@ -35,9 +35,13 @@ simpanhasil() {
   adb exec-out screencap -p > ujihp/layar_$1.png
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
   adb pull /sdcard/ui.xml ujihp/ui_$1.xml > /dev/null 2>&1
-  adb logcat -d -s JONIKAMERA:I AndroidRuntime:E > ujihp/log_$1.txt
+  adb logcat -d -s JONIKAMERA:I JONIAWAN:I AndroidRuntime:E > ujihp/log_$1.txt
   (adb shell pidof $P || echo MATI) > ujihp/pid_$1.txt
 }
+# 00. Masuk dengan akun uji (token dari GitHub) dan nyalakan Bantu Tingkatkan Pengenal
+if [ -s /tmp/token_uji ]; then
+  jalan masuk 0 --es uji_masuk "$(cat /tmp/token_uji)" --ez uji_bantu true; sleep 20; simpanhasil masuk
+fi
 # 0. Pengenal tulisan di dalam APK
 jalan ocr 0 --ez uji_ocr true; sleep 25; simpanhasil ocr
 # 1. Setiap cara kamera terbuka (tanpa AI)
@@ -78,6 +82,13 @@ if [ -d ujigambar ]; then
 fi
 # 7e. Buku dua kolom: dibaca kiri lalu kanan, nomor halaman dibuang, kata terpotong disambung
 jalan kolom 0 --es uji_kamera saja --es uji_ai mati --ez uji_buku_kolom true; sleep 45; simpanhasil kolom
+# 7g. Firebase: pengaturan dari jauh, laporan masalah, dan laporan mogok otomatis (dikirim saat dibuka lagi)
+if [ -s /tmp/token_uji ]; then
+  jalan pusat 0 --ez uji_pusat true; sleep 12; simpanhasil pusat
+  jalan masalah 0 --es uji_masalah "Uji laporan masalah dari emulator"; sleep 25; simpanhasil masalah
+  jalan mogok 0 --ez uji_mogok true; sleep 12; simpanhasil mogok
+  adb logcat -c; adb shell am start -n $P/.MainActivity >> ujihp/langkah.txt 2>&1; sleep 30; simpanhasil mogok_lapor
+fi
 # 8. Pembaruan: catatan rilis dengan sidik jari SALAH harus ditolak
 if [ -n "$URL_SALAH" ]; then
   adb logcat -c; adb shell am force-stop $P

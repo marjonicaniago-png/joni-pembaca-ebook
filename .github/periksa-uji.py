@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Menilai hasil uji emulator secara otomatis (dipakai sebelum rilis otomatis).
+
+GAGAL bila: aplikasi mogok (selain uji mogok yang disengaja), Kenali Uang menyebut nominal yang salah,
+atau data uji tidak sampai di Firebase (bila akun uji dipakai).
+"""
+import glob, os, re, sys
+
+d = sys.argv[1] if len(sys.argv) > 1 else "ujihp"
+hasil = []
+
+
+def cek(nama, ok):
+    hasil.append(("LULUS " if ok else "GAGAL ") + nama)
+
+
+mogok = []
+for f in sorted(glob.glob(os.path.join(d, "log_*.txt"))):
+    nama = os.path.basename(f)[4:-4]
+    if nama.startswith("mogok") or nama.startswith("pembaruan"):
+        continue
+    if "FATAL EXCEPTION" in open(f, encoding="utf-8", errors="replace").read():
+        mogok.append(nama)
+cek("tidak ada mogok" + (": " + ", ".join(mogok) if mogok else ""), not mogok)
+
+salah = []
+jumlah_uang = 0
+for f in sorted(glob.glob(os.path.join(d, "log_uang_*.txt"))):
+    m = re.match(r"log_uang_(\d+)_", os.path.basename(f))
+    if not m:
+        continue
+    benar = int(m.group(1))
+    jumlah_uang += 1
+    for baris in open(f, encoding="utf-8", errors="replace"):
+        m2 = re.search(r"JONIKAMERA: uang: (.*)", baris)
+        if m2:
+            teks = m2.group(1)
+            angka = [int(x.replace(",", "").replace(".", "")) for x in re.findall(r"\d[\d.,]*", teks)]
+            if angka and angka[0] != benar:
+                salah.append(f"{os.path.basename(f)}: {teks.strip()[:80]}")
+cek(f"Kenali Uang tidak salah sebut ({jumlah_uang} gambar)" + (": " + "; ".join(salah) if salah else ""), not salah)
+
+if os.path.exists(os.path.join(d, "log_masuk.txt")):
+    masuk = open(os.path.join(d, "log_masuk.txt"), encoding="utf-8", errors="replace").read()
+    cek("masuk akun uji", "masuk akun uji uid=" in masuk)
+    fb = os.path.join(d, "firebase_uji.txt")
+    isi = open(fb, encoding="utf-8").read() if os.path.exists(fb) else ""
+    cek("laporan masalah sampai di Firebase", "laporan masalah" in isi)
+    cek("laporan mogok otomatis sampai di Firebase", "laporan mogok" in isi and "Uji mogok JONI" in isi)
+    cek("contoh uang dari AI sampai di Firebase", "contoh uang label='USD 100'" in isi)
+    cek("contoh benda dan warna dari AI sampai di Firebase", "contoh benda label='wooden table'" in isi and "contoh warna label='cokelat'" in isi)
+    pusat = open(os.path.join(d, "log_pusat.txt"), encoding="utf-8", errors="replace").read() if os.path.exists(os.path.join(d, "log_pusat.txt")) else ""
+    cek("pengaturan dari jauh terbaca", "pengaturan terbaca" in pusat)
+
+teks = "\n".join(hasil)
+print(teks)
+open(os.path.join(d, "penilaian.txt"), "w", encoding="utf-8").write(teks + "\n")
+sys.exit(1 if any(h.startswith("GAGAL") for h in hasil) else 0)

@@ -331,6 +331,7 @@ class LayananBaca : Service(), AudioManager.OnAudioFocusChangeListener {
 
     override fun onCreate() {
         super.onCreate()
+        Laporan.pasang(this)
         Teks.muat(this)
         berjalan = true
         am = getSystemService(AudioManager::class.java)

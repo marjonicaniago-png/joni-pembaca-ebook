@@ -1,0 +1,45 @@
+name: Latih Pengenal
+# Setiap minggu: contoh bantuan pengguna diambil dari Firebase, pengenal dilatih dan diuji.
+# Bila lolos ujian dan berubah, APK baru dirakit, diuji di emulator, lalu dirilis otomatis.
+on:
+  schedule:
+    - cron: '17 20 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: latih
+  cancel-in-progress: false
+jobs:
+  latih:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FIREBASE_KUNCI: ${{ secrets.FIREBASE_KUNCI }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Ambil contoh dan latih
+        run: |
+          pip install google-auth requests cryptography numpy > /dev/null
+          python3 firebase/alat.py ekspor /tmp/data
+          mkdir -p /tmp/lama
+          if git ls-remote --exit-code origin otak > /dev/null 2>&1; then git clone -q --depth 1 -b otak "https://github.com/${{ github.repository }}.git" /tmp/lama; fi
+          python3 firebase/latih.py /tmp/data/contoh.json /tmp/lama /tmp/baru
+          # Data pengguna tidak pernah disimpan atau dipublikasikan; hanya pengenal hasil latihan dan laporan jumlah.
+          rm -rf /tmp/data
+      - name: Simpan pengenal dan rakit APK bila berubah
+        run: |
+          cd /tmp/baru
+          BERUBAH=$(cat berubah.txt); rm berubah.txt
+          git init -q; git checkout -q -b otak
+          git config user.name github-actions; git config user.email github-actions@github.com
+          git add -A; git commit -qm "Pengenal hasil belajar ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" otak
+          if [ "$BERUBAH" = "1" ]; then
+            gh workflow run build.yml --repo ${{ github.repository }} -f otomatis=true -f catatan="Pengenal tanpa internet makin pintar dari bantuan pengguna: $(grep -h 'LOLOS\|Rupiah tambahan\|Uang asing\|masuk kamus' laporan_otak.txt | tr '\n' ' ' | cut -c1-300)"
+          fi

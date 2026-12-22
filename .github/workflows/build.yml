@@ -4,6 +4,15 @@ on:
     branches: [main]
     paths-ignore: ['firebase/**', '.github/workflows/firebase.yml']
   workflow_dispatch:
+    inputs:
+      otomatis:
+        description: 'Rilis otomatis bila semua uji lulus (dipakai pelatihan mingguan)'
+        type: boolean
+        default: false
+      catatan:
+        description: 'Catatan rilis otomatis'
+        type: string
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -33,6 +42,14 @@ jobs:
           curl -fsSL -o app/src/main/assets/model/efficientdet_lite0.tflite https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/latest/efficientdet_lite0.tflite
           curl -fsSL -o app/src/main/assets/model/mobilenet_v3_small.tflite https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_small/float32/latest/mobilenet_v3_small.tflite
           ls -la app/src/main/assets/model
+      - name: Ambil pengenal hasil belajar (bila sudah ada)
+        run: |
+          mkdir -p app/src/main/assets/model/otak
+          if git ls-remote --exit-code origin otak > /dev/null 2>&1; then
+            git clone -q --depth 1 -b otak "https://github.com/${{ github.repository }}.git" /tmp/otak
+            cp /tmp/otak/model/* app/src/main/assets/model/otak/ 2>/dev/null || true
+          fi
+          ls -la app/src/main/assets/model/otak
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -119,6 +136,12 @@ jobs:
           python3 .github/buat_qr.py ujigambar
           python3 .github/rupiah/buat_rupiah.py uji ujigambar /tmp/rupiah || echo "gambar uji uang gagal dibuat"
           ls -la ujigambar
+      - name: Siapkan akun uji Firebase
+        env:
+          FIREBASE_KUNCI: ${{ secrets.FIREBASE_KUNCI }}
+        run: |
+          pip install google-auth requests cryptography > /dev/null
+          python3 firebase/alat.py token /tmp/token_uji || echo "token akun uji tidak dibuat"
       - name: Izinkan KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -133,6 +156,15 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene -virtualscene-poster wall=${{ github.workspace }}/.github/poster.png -virtualscene-poster table=${{ github.workspace }}/.github/poster.png
           script: bash .github/uji-hp.sh
+      - name: Periksa data uji yang sampai di Firebase
+        if: always()
+        env:
+          FIREBASE_KUNCI: ${{ secrets.FIREBASE_KUNCI }}
+        run: python3 firebase/alat.py periksa ujihp || echo "pemeriksaan Firebase gagal"
+      - name: Nilai hasil uji
+        id: nilai
+        continue-on-error: true
+        run: python3 .github/periksa-uji.py ujihp
       - name: Simpan hasil uji
         if: always()
         run: |
@@ -145,3 +177,19 @@ jobs:
           git add -A
           git commit -q -m "Hasil uji emulator ${GITHUB_SHA}" || true
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" uji-hp
+      - name: Gagalkan bila penilaian tidak lulus
+        if: steps.nilai.outcome == 'failure'
+        run: exit 1
+  rilis:
+    # Rilis otomatis (dari pelatihan mingguan): hanya bila APK lolos semua uji emulator.
+    needs: [apk, uji-hp]
+    if: github.event_name == 'workflow_dispatch' && inputs.otomatis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rilis ke saluran pembaruan
+        run: |
+          git config user.name "Rilis JONI"; git config user.email rilis@joni
+          printf '%s\n' "${{ inputs.catatan }}" > /tmp/catatan.txt
+          [ -s /tmp/catatan.txt ] && grep -q . /tmp/catatan.txt || echo "Pengenal diperbarui dari bantuan pengguna." > /tmp/catatan.txt
+          bash .github/rilis.sh rilis /tmp/catatan.txt

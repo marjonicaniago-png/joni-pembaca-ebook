@@ -747,11 +747,14 @@ object Sekitar2 {
     }
 
     // Warna yang paling banyak di sekumpulan titik (warna ARGB): satu atau dua warna.
-    fun warnaTerbanyak(titik: IntArray): List<String> {
+    fun warnaTerbanyak(titik: IntArray, belajar: ((Int, Int, Int) -> String?)? = null): List<String> {
         if (titik.isEmpty()) return emptyList()
         val hitung = HashMap<String, Int>()
         for (p in titik) {
-            val k = namaWarna((p shr 16) and 255, (p shr 8) and 255, p and 255)
+            val r = (p shr 16) and 255
+            val g = (p shr 8) and 255
+            val b = p and 255
+            val k = belajar?.invoke(r, g, b) ?: namaWarna(r, g, b)
             hitung[k] = (hitung[k] ?: 0) + 1
         }
         val urut = hitung.entries.sortedByDescending { it.value }

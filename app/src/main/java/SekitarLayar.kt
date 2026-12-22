@@ -171,7 +171,7 @@ fun MainActivity.layarSekitar() {
             val y = a + (b - a) * (0.25 + 0.5 * yi / 7.0)
             titik.add(bmp.getPixel(x.toInt().coerceIn(0, bmp.width - 1), y.toInt().coerceIn(0, bmp.height - 1)))
         }
-        return Sekitar2.warnaTerbanyak(titik.toIntArray()).firstOrNull()
+        return Sekitar2.warnaTerbanyak(titik.toIntArray()) { r, g, b -> Otak.warna(this, r, g, b) }.firstOrNull()
     }
 
     // Pengamatan satu bingkai, tanpa internet.
@@ -214,12 +214,19 @@ fun MainActivity.layarSekitar() {
         // Benda Saya.
         var milik: String? = null
         var milikPasti = false
-        if (BendaSaya.daftar(this).isNotEmpty()) {
+        val adaMilik = BendaSaya.daftar(this).isNotEmpty()
+        if (adaMilik || Otak.adaBenda(this)) {
             val q = Pengenal80.sidik(this, bmp)
-            if (q != null) BendaSaya.kenali(this, q)?.let { (item, hasil) ->
+            if (q != null && adaMilik) BendaSaya.kenali(this, q)?.let { (item, hasil) ->
                 milik = item.nama
                 milikPasti = hasil.pasti
                 if (sesi.bingkai % 5 == 0) sesi.catat("benda saya: ${item.nama} skor ${"%.2f".format(hasil.skor)}")
+            }
+            // Benda yang dipelajari dari bantuan pengguna (misalnya benda khas Indonesia), tanpa internet.
+            if (q != null && milik == null) Otak.benda(this, q, Teks.kode)?.let { (nama, p) ->
+                milik = nama
+                milikPasti = p >= 0.95f
+                if (sesi.bingkai % 5 == 0) sesi.catat("pengenal belajar: $nama peluang ${"%.2f".format(p)}")
             }
         }
         // Warna: titik-titik di tengah gambar (sepertiga tengah).
@@ -229,7 +236,7 @@ fun MainActivity.layarSekitar() {
         val tengah = ArrayList<Int>()
         for (y in 11 until 21) for (x in 8 until 16) tengah.add(semua[y * 24 + x])
         kecil.recycle()
-        val warna = Sekitar2.warnaTerbanyak(tengah.toIntArray())
+        val warna = Sekitar2.warnaTerbanyak(tengah.toIntArray()) { r, g, b -> Otak.warna(this, r, g, b) }
         val terangnya = Sekitar2.terang(Sekitar2.kecerahan(semua))
         val cahaya = Sekitar2.cahaya(semua, 24)
         var tulisan = ""
@@ -294,11 +301,22 @@ fun MainActivity.layarSekitar() {
                 }
                 Thread {
                     try {
+                        // Bantu Tingkatkan Pengenal: sidik gambar dan warna tengah foto (bukan fotonya) untuk contoh.
+                        val bantu = pertanyaan == null && Bantu.aktif(this)
+                        val sidikBantu = if (bantu) Pengenal80.sidik(this, b) else null
+                        val warnaTengah = if (bantu) rataTengahGambar(b) else null
                         val jpeg = Kamera.jpeg(b, 1280)
                         b.recycle()
                         val h = Ai.bacaGambar(this, jpeg, { d -> aturStatus(t("ai.menunggu_kuota", d)) }, { !kamera.aktif },
-                            perintah = Ai.perintahSekitar(pertanyaan, Teks.kode))
-                        val jawab = Logika.pecahBaris(Format.normalkan(h.teks)).filter { it.isNotBlank() }
+                            perintah = Ai.perintahSekitar(pertanyaan, Teks.kode, bantu))
+                        val (bersihAi, tag) = Awan2.pisahTag(h.teks)
+                        if (tag != null) {
+                            sesi.catat("tanda AI: ${tag.benda} / ${tag.lokal} / ${tag.warna}")
+                            if (sidikBantu != null) Bantu.kirim(this, "benda", tag.benda, "ai", Awan2.kodeSidik(sidikBantu) + "|" + tag.lokal)
+                            val kw = Awan2.kunciWarna(tag.warna)
+                            if (warnaTengah != null && kw != null) Bantu.kirim(this, "warna", kw, "ai", warnaTengah.joinToString(","))
+                        }
+                        val jawab = Logika.pecahBaris(Format.normalkan(bersihAi)).filter { it.isNotBlank() }
                         sesi.catat("jawaban AI ${jawab.size} baris dari ${Ai.nama(h.penyedia)}")
                         if (kamera.aktif && !sesi.dijeda && jawab.isNotEmpty()) {
                             sesi.barisTerakhir = jawab
@@ -476,6 +494,9 @@ fun MainActivity.layarSekitar() {
         val cm = getSystemService(android.content.ClipboardManager::class.java)
         cm?.setPrimaryClip(android.content.ClipData.newPlainText("Laporan Kamera", sesi.teksLaporan()))
         bilang(t("kamera.laporan_disalin"))
+    }, jarak(8))
+    if (Awan.masuk(this)) isi.addView(buatTombol(t("laporan.kirim_kamera"), W.TOMBOL, W.TEKS, R.drawable.ic_email) {
+        kirimLaporanKamera(sesi.teksLaporan())
     }, jarak(8))
     isi.addView(buatTombol(t("kamera.selesai"), W.TOMBOL, W.TEKS, R.drawable.ic_tutup) { kembali() }, jarak(14))
     val pratinjau = PreviewView(this)

@@ -238,6 +238,8 @@ fun MainActivity.mulaiKamera(mode: String, bukuId: String?, tanyaAi: Boolean = t
         requestPermissions(arrayOf(Manifest.permission.CAMERA), K_IZIN_KAMERA)
         return
     }
+    if (mode == MODE_UANG && !fiturBoleh("uang")) return
+    if (mode == MODE_SEKITAR && !fiturBoleh("sekitar")) return
     prefs.edit().putString("mode_kamera", mode).apply()
     // Sebelum kamera mulai: pilih apakah AI ikut bekerja. Pilihan terakhir diletakkan paling atas.
     if (tanyaAi && mode != MODE_LANGSUNG && Ai.ada(this)) {
@@ -475,6 +477,11 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                     else {
                         baris = b
                         oleh = Ai.nama(h.penyedia)
+                        // Bantu Tingkatkan Pengenal: kata yang salah dibaca HP dibanding bacaan AI (hanya kata yang berbeda).
+                        if (Bantu.aktif(this) && cekTeks.isNotBlank()) {
+                            val pasangan = Awan2.pasanganKata(cekTeks, h.teks)
+                            if (pasangan.isNotEmpty()) Bantu.kirim(this, "tulisan", "pasangan", "ai", pasangan.joinToString("\n") { it.first + "\t" + it.second })
+                        }
                     }
                 } catch (e: Throwable) {
                     sesi.catat("AI gagal: " + (e.message ?: e.toString()) + ", memakai hasil HP")
@@ -487,7 +494,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                 val (bersih, kepala) = Pindai.bersihkan(urut, if (modeFoto) sesi.kepalaSebelum else null)
                 if (bersih.size < urut.size) sesi.catat("dibersihkan: ${urut.size - bersih.size} baris (nomor halaman atau judul berulang) dibuang")
                 if (modeFoto) sesi.kepalaSebelum = kepala
-                baris = bersih
+                baris = if (Otak.jumlahKamus(this) > 0) bersih.map { Otak.perbaiki(this, it) } else bersih
                 oleh = t("kamera.oleh_hp")
             }
             bmp.recycle()
@@ -567,7 +574,8 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
         aturStatus(kalimat)
         suara.ucap(kalimat)
     }
-    fun tanyaAiUang(bmp: Bitmap, teksHp: String) {
+    fun tanyaAiUang(bmp: Bitmap, teksHp: String, buktiHp: Int?) {
+        val sidikBantu = if (Bantu.aktif(this)) Pengenal80.sidik(this, bmp) else null
         sesi.teksUangAi = teksHp
         sesi.tanyaAiBerjalan = true
         sesi.waktuTanyaAi = System.currentTimeMillis()
@@ -590,6 +598,9 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                         sesi.uangAiTerakhir = kunci
                         sesi.waktuUangAiTerakhir = kini
                         sebutUang(u.second, u.first)
+                        // Bantu Tingkatkan Pengenal: jawaban AI dipakai sebagai contoh bila tidak bertentangan dengan tulisan uang.
+                        val bertentangan = u.first == "IDR" && buktiHp != null && buktiHp != u.second.toInt()
+                        if (sidikBantu != null && !bertentangan) Bantu.kirim(this, "uang", u.first + " " + Awan2.angkaPolos(u.second), "ai", Awan2.kodeSidik(sidikBantu))
                     }
                 }
             } catch (e: Throwable) {
@@ -699,6 +710,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                 var warnaN: Int? = null
                 var sidikN: Int? = null
                 var sidikYakin = false
+                var q: FloatArray? = null
                 if (!tl.logam) {
                     val kecil = Bitmap.createScaledBitmap(bmp, 48, 64, true)
                     val semua = IntArray(48 * 64)
@@ -709,7 +721,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                     RupiahBawaan.muat(this)
                     warnaN = Rupiah.warna(tengah.toIntArray(), RupiahBawaan.profil)
                     // Bukti 4: sidik gambar uang (pengenal bawaan dari gambar resmi, ditambah uang yang diajarkan di Benda Saya).
-                    val q = Pengenal80.sidik(this, bmp)
+                    q = Pengenal80.sidik(this, bmp)
                     if (q != null) {
                         val bawaan = RupiahBawaan.kenali(this, q)
                         val milik = BendaSaya.kenali(this, q, BendaSaya.JENIS_UANG)?.takeIf { it.first.kode == "IDR" }
@@ -738,6 +750,9 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                     if (sesi.uangBerturut >= 2 && n != sesi.uangDisebut) {
                         sesi.uangDisebut = n
                         sebutUang(n.toDouble(), "IDR")
+                        // Bantu Tingkatkan Pengenal: tulisan dan angka sama-sama jelas, tetapi sidik gambar belum yakin
+                        // (biasanya uang lusuh atau kusut): contoh ini membuat pengenal gambar lebih pintar.
+                        if (tl.kata == n && tl.angka == n && !sidikYakin && q != null) Bantu.kirim(this, "uang", "IDR $n", "hp", Awan2.kodeSidik(q))
                     }
                     bmp.recycle()
                 } else {
@@ -771,6 +786,30 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                             return@analis
                         }
                     }
+                    // Uang negara lain yang sudah dipelajari dari bantuan pengguna (tanpa internet).
+                    val qa = q ?: if (!tl.logam) null else Pengenal80.sidik(this, bmp)
+                    val asing = qa?.let { Otak.uangAsing(this, it) }
+                    if (asing != null && asing.second.pasti) {
+                        val u = Awan2.uangDariLabel(asing.first)
+                        if (u != null) {
+                            val id = "otak:" + asing.first
+                            if (id == sesi.milikCalon) sesi.milikBerturut++ else {
+                                sesi.milikCalon = id
+                                sesi.milikBerturut = 1
+                            }
+                            val kunciUang = u.first + " " + u.second
+                            if (sesi.milikBerturut >= 2 && (sesi.uangAiTerakhir != kunciUang || kini - sesi.waktuUangAiTerakhir > 60000)) {
+                                sesi.uangAiTerakhir = kunciUang
+                                sesi.waktuUangAiTerakhir = kini
+                                sesi.waktuUangTerlihat = kini
+                                sesi.catat("uang dari pengenal belajar: ${asing.first} skor ${"%.2f".format(asing.second.skor)}")
+                                sebutUang(u.second, u.first)
+                            }
+                            sesi.waktuTanpaUang = kini
+                            bmp.recycle()
+                            return@analis
+                        }
+                    }
                     val tunggu = if (sesi.aiCara == AI_SELALU) 2500L else 5000L
                     val sela = if (sesi.aiCara == AI_SELALU) 8000L else 10000L
                     // AI hanya ditanya bila kamera melihat sesuatu bertulisan (uang asing, logam), bukan dinding kosong.
@@ -780,7 +819,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                     val berubah = Kamera2.mirip(teksHp, sesi.teksUangAi) < 0.5 || kini - sesi.waktuTanyaAi > 30000
                     if (sesi.aiCara != AI_MATI && Ai.ada(this) && adaSesuatu && berubah && kini - sesi.waktuTanpaUang > tunggu && !sesi.tanyaAiBerjalan && kini - sesi.waktuTanyaAi > sela) {
                         sesi.waktuTanpaUang = kini
-                        tanyaAiUang(bmp, teksHp)
+                        tanyaAiUang(bmp, teksHp, tl.kata ?: tl.angka)
                     } else bmp.recycle()
                 }
             }
@@ -1041,6 +1080,9 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
         val cm = getSystemService(android.content.ClipboardManager::class.java)
         cm?.setPrimaryClip(android.content.ClipData.newPlainText("Laporan Kamera", sesi.teksLaporan()))
         bilang(t("kamera.laporan_disalin"))
+    }, jarak(8))
+    if (Awan.masuk(this)) isi.addView(buatTombol(t("laporan.kirim_kamera"), W.TOMBOL, W.TEKS, R.drawable.ic_email) {
+        kirimLaporanKamera(sesi.teksLaporan())
     }, jarak(8))
     isi.addView(buatTombol(t("kamera.selesai"), W.TOMBOL, W.TEKS, R.drawable.ic_tutup) { kembali() }, jarak(14))
 

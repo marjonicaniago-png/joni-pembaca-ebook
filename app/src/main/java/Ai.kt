@@ -43,13 +43,15 @@ object Ai {
     }
 
     // Perintah Jelaskan Sekitar: menjadi mata bagi orang tunanetra. Tanpa pertanyaan: penjelasan singkat pemandangan.
-    fun perintahSekitar(pertanyaan: String?, bahasa: String): String {
+    fun perintahSekitar(pertanyaan: String?, bahasa: String, tanda: Boolean = false): String {
         val b = java.util.Locale(bahasa).getDisplayLanguage(java.util.Locale.ENGLISH).ifBlank { "Indonesian" }
         val dasar = "You are the eyes of a blind person. This photo was just taken with their phone camera. Answer in $b, " +
             "as plain text for a screen reader (no Markdown, no symbols). Be accurate; if you are not sure, say so. "
         return if (pertanyaan == null) dasar + "Describe what is in front of them in 2 to 4 short sentences: the main things, " +
             "their colors, where they are (left, center, right, near, far), and any people. Read any important visible text. " +
-            "Do not begin with 'The image shows' or 'This photo'."
+            "Do not begin with 'The image shows' or 'This photo'." +
+            (if (tanda) " Then add one last line exactly in this form: TAG: <the main object, 1 to 3 English words> | " +
+                "<the same object in $b> | <one English color word for what is at the exact center of the photo>" else "")
         else dasar + "Their request: " + pertanyaan
     }
 
@@ -399,6 +401,8 @@ object Ai {
             Thread.sleep(1500)
             return Hasil(bersihkan(it(perintah)), GEMINI)
         }
+        // Saklar dari jauh: AI bisa dimatikan sementara oleh pembuat bila ada masalah.
+        if (!Pusat.boleh(c, "ai")) throw GalatAi("mati", Pusat.pesanMati(c))
         // "hanya" bisa GEMINI_TELITI: Gemini dengan mutu teliti untuk sekali ini.
         val paksaTeliti = hanya == GEMINI_TELITI
         val hanyaP = if (paksaTeliti) GEMINI else hanya

@@ -64,6 +64,8 @@ class MainActivity : DasarActivity() {
     var teksUntukDisimpan = ""
     // Isi berkas (Word, PDF, EPUB, dan lainnya) yang menunggu tempat simpan dipilih.
     var berkasUntukDisimpan: ByteArray? = null
+    // Berkas yang dibuka dari aplikasi lain sebelum pengguna masuk: dibuka setelah masuk.
+    var niatTertunda: Intent? = null
 
     private val pantauSimpan = object : BroadcastReceiver() {
         override fun onReceive(c: Context?, i: Intent?) {
@@ -75,6 +77,7 @@ class MainActivity : DasarActivity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
+        Laporan.pasang(this)
         val f = IntentFilter()
         listOf(Intent.ACTION_MEDIA_MOUNTED, Intent.ACTION_MEDIA_UNMOUNTED, Intent.ACTION_MEDIA_REMOVED, Intent.ACTION_MEDIA_BAD_REMOVAL, Intent.ACTION_MEDIA_EJECT)
             .forEach { f.addAction(it) }
@@ -87,6 +90,7 @@ class MainActivity : DasarActivity() {
         tanganiNiat(intent)
         // Pemeriksaan pembaruan otomatis, paling sering sekali sehari, diam-diam bila sudah terbaru.
         if (Pembaruan.perluPeriksa(this) && Pembaruan.alamatUji == null) tangan.postDelayed({ periksaPembaruan(true) }, 3000)
+        setelahMasuk(false)
     }
 
     override fun onNewIntent(i: Intent) {
@@ -118,6 +122,44 @@ class MainActivity : DasarActivity() {
     }
 
     private fun tanganiUji(i: Intent): Boolean {
+        // Masuk dengan akun uji buatan GitHub (token dibuat dengan kunci admin, hanya berlaku di emulator uji).
+        var adaUji = false
+        i.getStringExtra("uji_masuk")?.let { segar ->
+            i.removeExtra("uji_masuk")
+            adaUji = true
+            Thread {
+                try {
+                    Awan.masukUji(this, segar)
+                    android.util.Log.i("JONIAWAN", "uji: masuk akun uji uid=${Awan.uid(this)}")
+                    runOnUiThread { setelahMasuk(true) }
+                } catch (e: Exception) {
+                    android.util.Log.i("JONIAWAN", "uji: masuk gagal ${e.message}")
+                }
+            }.start()
+        }
+        if (i.getBooleanExtra("uji_bantu", false)) {
+            i.removeExtra("uji_bantu")
+            Bantu.atur(this, true)
+            android.util.Log.i("JONIAWAN", "uji: bantu dinyalakan, aktif=${Bantu.aktif(this)}")
+        }
+        if (i.getBooleanExtra("uji_mogok", false)) {
+            i.removeExtra("uji_mogok")
+            Thread {
+                Thread.sleep(4000)
+                throw IllegalStateException("Uji mogok JONI: laporan mogok otomatis")
+            }.start()
+            return true
+        }
+        i.getStringExtra("uji_masalah")?.let { m ->
+            i.removeExtra("uji_masalah")
+            tangan.postDelayed({ kirimLaporanMasalah(m, "uji: baris laporan kamera") {} }, 6000)
+            return true
+        }
+        if (i.getBooleanExtra("uji_pusat", false)) {
+            i.removeExtra("uji_pusat")
+            Thread { android.util.Log.i("JONIAWAN", "uji: pengaturan " + (if (Pusat.segarkan(this)) "terbaca ai=${Pusat.boleh(this, "ai")} bantu=${Pusat.boleh(this, "bantu")}" else "gagal")) }.start()
+            return true
+        }
         i.getStringExtra("uji_pembaruan_url")?.let { u ->
             i.removeExtra("uji_pembaruan_url")
             Pembaruan.alamatUji = u
@@ -186,7 +228,8 @@ class MainActivity : DasarActivity() {
                     when {
                         p == Ai.PERINTAH_UANG -> "USD 100"
                         p.startsWith("Here is the text") -> "Ringkasan: halaman ini mengajak kita belajar dengan sabar."
-                        p.startsWith("You are the eyes") -> "Di depan ada meja kayu cokelat, di atasnya piring putih. Dinding di belakang berwarna krem."
+                        p.startsWith("You are the eyes") -> "Di depan ada meja kayu cokelat, di atasnya piring putih. Dinding di belakang berwarna krem." +
+                            (if (p.contains("TAG:")) "\nTAG: wooden table | meja kayu | brown" else "")
                         else -> "Halaman satu\nIlmu adalah cahaya yang\nmenerangi hati manusia\ndan jalan kehidupan kita\nsetiap hari tanpa henti\nmaka belajarlah dengan\nsabar dan tekun selalu\nagar hidup penuh berkah\n[GAMBAR] Lampu minyak yang menyala"
                     }
                 }
@@ -200,7 +243,7 @@ class MainActivity : DasarActivity() {
             if (m in MODE_KAMERA) tangan.postDelayed({ mulaiKamera(m, null, false) }, 1500)
             return true
         }
-        return false
+        return adaUji
     }
 
     private fun tanganiNiat(i: Intent?) {
@@ -215,7 +258,16 @@ class MainActivity : DasarActivity() {
             if (layarBacaAktif) segarkan() else bukaLayarBuku()
             return
         }
+        tanganiNiatLuar(i)
+    }
+
+    fun tanganiNiatLuar(i: Intent) {
         if (i.action == Intent.ACTION_VIEW) {
+            if (!Awan.masuk(this)) {
+                niatTertunda = Intent(i)
+                i.action = Intent.ACTION_MAIN
+                return
+            }
             val u = i.data ?: return
             i.action = Intent.ACTION_MAIN
             try {
@@ -245,7 +297,10 @@ class MainActivity : DasarActivity() {
     // Beranda
     // =====================================================================
 
-    fun beranda(): Unit = tampil("JONI Pembaca Ebook") {
+    // Wajib masuk dengan akun Google sekali; sesudah itu aplikasi tetap bisa dipakai tanpa internet.
+    fun beranda() = if (Awan.masuk(this)) berandaUtama() else layarMasuk()
+
+    fun berandaUtama(): Unit = tampil("JONI Pembaca Ebook") {
         val r = Simpan.riwayat(this@MainActivity).firstOrNull()
         if (r != null) {
             val pos = Simpan.posisi(this@MainActivity, r.kunci)
@@ -263,6 +318,7 @@ class MainActivity : DasarActivity() {
         tombol(t("beranda.bookmark"), R.drawable.ic_bookmark) { pindah { layarSemuaTanda() } }
         tombol(t("beranda.cari_folder"), R.drawable.ic_cari) { mulaiCariFolder() }
         tombol(t("beranda.pengaturan"), R.drawable.ic_pengaturan) { pindah { layarPengaturan() } }
+        tombol(t("akun.judul"), R.drawable.ic_kartu) { pindah { layarAkun() } }
         tombol(t("beranda.petunjuk"), R.drawable.ic_bantuan) { pindah { layarPetunjuk() } }
         tombol(t("beranda.tentang"), R.drawable.ic_info) { pindah { layarTentang() } }
     }
@@ -967,7 +1023,7 @@ class MainActivity : DasarActivity() {
         }.start()
     }
 
-    private fun pesanGalatAi(e: Throwable): String = when ((e as? GalatAi)?.jenis) {
+    private fun pesanGalatAi(e: Throwable): String = if ((e as? GalatAi)?.jenis == "mati") e.message ?: "" else when ((e as? GalatAi)?.jenis) {
         "kunci" -> t("ai.galat_kunci")
         "kuota" -> t("ai.galat_kuota")
         "bayar" -> t("ai.galat_bayar")
@@ -2416,6 +2472,7 @@ class MainActivity : DasarActivity() {
     fun layarTentang(): Unit = tampil(t("beranda.tentang")) {
         kartu("JONI Pembaca Ebook", t("tentang.versi", BuildConfig.VERSION_NAME), R.drawable.ic_buku)
         tombol(t("pembaruan.periksa"), R.drawable.ic_unduh) { periksaPembaruan(false) }
+        if (Awan.masuk(this@MainActivity)) tombol(t("laporan.kirim_masalah"), R.drawable.ic_email) { pindah { layarKirimMasalah(null) } }
         teks(t("tentang.isi"))
         teks(t("tentang.pembuat"))
         teks(t("tentang.saran"))
