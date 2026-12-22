@@ -207,6 +207,8 @@ jobs:
         with:
           python-version: '3.11'
       - name: Rilis ke saluran pembaruan
+        env:
+          URL_DORONG: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
         run: |
           sudo apt-get install -y -qq bsdiff > /dev/null
           pip install numpy > /dev/null

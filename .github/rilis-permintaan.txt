@@ -6,3 +6,4 @@ Versi 2.0.46:
 - Bantu Tingkatkan Pengenal (pilihan, bawaannya mati): pengenal tanpa internet makin pintar dari bantuan pengguna.
 - Kenali Uang: jawaban AI untuk Rupiah dicocokkan dulu dengan bukti dari HP. Ada tombol Jawaban Salah.
 - Pembaruan berikutnya lebih kecil: ukuran unduhan disebut, hanya perbedaannya yang diunduh, dan HP 64-bit mendapat APK yang lebih kecil.
+

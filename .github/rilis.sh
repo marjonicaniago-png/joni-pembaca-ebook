@@ -6,7 +6,8 @@
 set -e
 SALURAN=$1; CATATAN=$(readlink -f "$2")
 [ "$SALURAN" = "uji" ] || [ "$SALURAN" = "rilis" ] || { echo "saluran harus uji atau rilis"; exit 1; }
-REPO=$(git config --get remote.origin.url)
+# Di GitHub, URL_DORONG berisi alamat dengan token (folder baru tidak membawa izin dari checkout).
+REPO=${URL_DORONG:-$(git config --get remote.origin.url)}
 DIR=$(cd "$(dirname "$0")" && pwd)
 T=$(mktemp -d)
 git clone -q --depth 1 -b apk "$REPO" "$T/apk"

@@ -20,10 +20,21 @@ jobs:
         with:
           python-version: '3.11'
       - name: Rilis
+        env:
+          URL_DORONG: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
         run: |
           sudo apt-get install -y -qq bsdiff > /dev/null
           pip install numpy > /dev/null
           git config user.name "Rilis JONI"; git config user.email rilis@joni
           SALURAN=$(head -1 .github/rilis-permintaan.txt | tr -d '[:space:]')
           tail -n +2 .github/rilis-permintaan.txt > /tmp/catatan.txt
-          bash .github/rilis.sh "$SALURAN" /tmp/catatan.txt | tee /tmp/rilis.txt
+          set -o pipefail
+          bash .github/rilis.sh "$SALURAN" /tmp/catatan.txt 2>&1 | tee /tmp/rilis.txt
+      - name: Simpan catatan rilis
+        if: always()
+        run: |
+          mkdir -p /tmp/rh && cp /tmp/rilis.txt /tmp/rh/ 2>/dev/null || echo "tidak ada keluaran" > /tmp/rh/rilis.txt
+          cd /tmp/rh && git init -q && git checkout -q -b rilis-hasil
+          git config user.name github-actions; git config user.email github-actions@github.com
+          git add -A; git commit -qm "Hasil rilis ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" rilis-hasil
