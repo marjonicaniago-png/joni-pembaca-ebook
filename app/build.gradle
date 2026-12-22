@@ -52,18 +52,18 @@ dependencies {
     // Pengenal tulisan Latin dibawa langsung di dalam APK: langsung bisa dipakai tanpa menunggu unduhan Google Play
     implementation 'com.google.mlkit:text-recognition:16.0.1'
     // Tulisan Cina, Hindi, Jepang, Korea: komponennya diunduh Google Play Services saat pertama dipakai
-    implementation 'com.google.android.gms:play-services-mlkit-text-recognition-chinese:16.0.1'
-    implementation 'com.google.android.gms:play-services-mlkit-text-recognition-devanagari:16.0.1'
-    implementation 'com.google.android.gms:play-services-mlkit-text-recognition-japanese:16.0.1'
-    implementation 'com.google.android.gms:play-services-mlkit-text-recognition-korean:16.0.1'
+    implementation 'com.google.android.gms:play-services-mlkit-text-recognition-chinese:16.0.2'
+    implementation 'com.google.android.gms:play-services-mlkit-text-recognition-devanagari:16.0.2'
+    implementation 'com.google.android.gms:play-services-mlkit-text-recognition-japanese:16.0.2'
+    implementation 'com.google.android.gms:play-services-mlkit-text-recognition-korean:16.0.2'
     // Jelaskan Sekitar tanpa internet: nama benda, letak benda, dan orang (dibawa di dalam APK)
     implementation 'com.google.mlkit:image-labeling:17.0.9'
     // Kode QR dan barcode (termasuk QRIS), dibawa di dalam APK
     implementation 'com.google.mlkit:barcode-scanning:17.3.0'
     // Pengenal 80 benda dengan letaknya dan sidik gambar Benda Saya (berkas model diunduh saat GitHub merakit APK)
-    implementation 'com.google.mediapipe:tasks-vision:0.10.21'
+    implementation 'com.google.mediapipe:tasks-vision:1.5.0'
     // Kamera untuk membaca buku, tulisan, dan uang (sama dengan versi yang dipakai Pelita Massage)
-    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.core:core:1.20.0'
     implementation 'androidx.camera:camera-core:1.4.2'
     implementation 'androidx.camera:camera-camera2:1.4.2'
     implementation 'androidx.camera:camera-lifecycle:1.4.2'
