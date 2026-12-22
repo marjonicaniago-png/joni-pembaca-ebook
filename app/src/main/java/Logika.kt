@@ -687,3 +687,132 @@ class PenilaiHalaman(private val lamaDiam: Long = 1500L) {
         diamSejak = 0L
     }
 }
+
+// ---------- Jelaskan Sekitar: warna, terang, letak, perubahan pemandangan (tanpa Android, bisa diuji) ----------
+
+object Sekitar2 {
+    // Nama warna satu titik (kunci teks warna.*).
+    fun namaWarna(r: Int, g: Int, b: Int): String {
+        val maks = maxOf(r, g, b)
+        val min = minOf(r, g, b)
+        val v = maks / 255.0
+        val s = if (maks == 0) 0.0 else (maks - min).toDouble() / maks
+        if (v < 0.16) return "hitam"
+        if (s < 0.14 || (s < 0.22 && v < 0.35)) return when {
+            v > 0.86 -> "putih"
+            v > 0.62 -> "abu_muda"
+            v > 0.36 -> "abu"
+            else -> "abu_tua"
+        }
+        val d = (maks - min).toDouble()
+        var h = when (maks) {
+            r -> 60 * (((g - b) / d) % 6)
+            g -> 60 * ((b - r) / d + 2)
+            else -> 60 * ((r - g) / d + 4)
+        }
+        if (h < 0) h += 360
+        return when {
+            h < 14 || h >= 345 -> when {
+                v < 0.45 -> if (s > 0.5) "merah_tua" else "cokelat_tua"
+                s < 0.45 && v > 0.7 -> "merah_muda"
+                else -> "merah"
+            }
+            h < 45 -> when {
+                s < 0.4 && v > 0.72 -> "krem"
+                v < 0.4 -> "cokelat_tua"
+                v < 0.68 -> "cokelat"
+                h < 30 -> "oranye"
+                else -> if (s < 0.6) "cokelat_muda" else "oranye"
+            }
+            h < 70 -> when {
+                v < 0.5 -> "cokelat"
+                s < 0.4 && v > 0.75 -> "krem"
+                s < 0.55 -> "kuning_muda"
+                else -> "kuning"
+            }
+            h < 160 -> when {
+                v < 0.4 -> "hijau_tua"
+                s < 0.4 && v > 0.7 -> "hijau_muda"
+                else -> "hijau"
+            }
+            h < 200 -> "tosca"
+            h < 255 -> when {
+                v < 0.4 -> "biru_tua"
+                s < 0.45 && v > 0.7 -> "biru_muda"
+                else -> "biru"
+            }
+            h < 290 -> if (s < 0.45 && v > 0.7) "ungu_muda" else "ungu"
+            else -> if (v > 0.6 && s < 0.7) "merah_muda" else if (v < 0.45) "ungu" else "merah_muda"
+        }
+    }
+
+    // Warna yang paling banyak di sekumpulan titik (warna ARGB): satu atau dua warna.
+    fun warnaTerbanyak(titik: IntArray): List<String> {
+        if (titik.isEmpty()) return emptyList()
+        val hitung = HashMap<String, Int>()
+        for (p in titik) {
+            val k = namaWarna((p shr 16) and 255, (p shr 8) and 255, p and 255)
+            hitung[k] = (hitung[k] ?: 0) + 1
+        }
+        val urut = hitung.entries.sortedByDescending { it.value }
+        val hasil = arrayListOf(urut[0].key)
+        if (urut.size > 1 && urut[1].value >= titik.size * 0.3) hasil.add(urut[1].key)
+        return hasil
+    }
+
+    // Kecerahan rata-rata 0..255.
+    fun kecerahan(titik: IntArray): Double {
+        if (titik.isEmpty()) return 0.0
+        var j = 0.0
+        for (p in titik) j += 0.299 * ((p shr 16) and 255) + 0.587 * ((p shr 8) and 255) + 0.114 * (p and 255)
+        return j / titik.size
+    }
+
+    fun terang(k: Double): String = when {
+        k < 40 -> "gelap"
+        k < 85 -> "redup"
+        else -> "terang"
+    }
+
+    // Letak sumber cahaya: "kiri", "tengah", "kanan", atau "" bila cahaya rata. titik: lebar x tinggi, berurutan per baris.
+    fun cahaya(titik: IntArray, lebar: Int): String {
+        if (titik.isEmpty() || lebar < 3) return ""
+        val tinggi = titik.size / lebar
+        val jumlah = DoubleArray(3)
+        val banyak = IntArray(3)
+        for (y in 0 until tinggi) for (x in 0 until lebar) {
+            val p = titik[y * lebar + x]
+            val l = 0.299 * ((p shr 16) and 255) + 0.587 * ((p shr 8) and 255) + 0.114 * (p and 255)
+            val i = minOf(2, x * 3 / lebar)
+            jumlah[i] += l
+            banyak[i]++
+        }
+        val rata = (0..2).map { if (banyak[it] == 0) 0.0 else jumlah[it] / banyak[it] }
+        val semua = rata.average()
+        val i = rata.indices.maxByOrNull { rata[it] } ?: return ""
+        return if (rata[i] > 200 && rata[i] > semua * 1.35) listOf("kiri", "tengah", "kanan")[i] else ""
+    }
+
+    // Letak benda dari kotaknya: kiri/tengah/kanan dan dekat/jauh.
+    fun letak(kotak: Kotak, lebar: Int, tinggi: Int): Pair<String, String> {
+        val cx = (kotak.kiri + kotak.kanan) / 2.0 / lebar
+        val sisi = if (cx < 0.36) "kiri" else if (cx > 0.64) "kanan" else "tengah"
+        val luas = (kotak.kanan - kotak.kiri).toDouble() * (kotak.bawah - kotak.atas) / (lebar.toDouble() * tinggi)
+        val jarak = if (luas > 0.35) "dekat" else if (luas < 0.04) "jauh" else ""
+        return sisi to jarak
+    }
+
+    // Seberapa berubah dua gambar kecil hitam-putih (0..255). Dipakai untuk tahu pemandangan berganti dan HP sudah diam.
+    fun beda(a: IntArray?, b: IntArray?): Double {
+        if (a == null || b == null || a.size != b.size || a.isEmpty()) return 255.0
+        var j = 0L
+        for (i in a.indices) j += Math.abs(a[i] - b[i])
+        return j.toDouble() / a.size
+    }
+
+    // Gambar kecil hitam-putih dari titik warna.
+    fun abuAbu(titik: IntArray): IntArray = IntArray(titik.size) { i ->
+        val p = titik[i]
+        ((299 * ((p shr 16) and 255) + 587 * ((p shr 8) and 255) + 114 * (p and 255)) / 1000)
+    }
+}

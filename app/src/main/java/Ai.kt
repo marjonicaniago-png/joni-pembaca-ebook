@@ -42,6 +42,17 @@ object Ai {
         return p
     }
 
+    // Perintah Jelaskan Sekitar: menjadi mata bagi orang tunanetra. Tanpa pertanyaan: penjelasan singkat pemandangan.
+    fun perintahSekitar(pertanyaan: String?, bahasa: String): String {
+        val b = java.util.Locale(bahasa).getDisplayLanguage(java.util.Locale.ENGLISH).ifBlank { "Indonesian" }
+        val dasar = "You are the eyes of a blind person. This photo was just taken with their phone camera. Answer in $b, " +
+            "as plain text for a screen reader (no Markdown, no symbols). Be accurate; if you are not sure, say so. "
+        return if (pertanyaan == null) dasar + "Describe what is in front of them in 2 to 4 short sentences: the main things, " +
+            "their colors, where they are (left, center, right, near, far), and any people. Read any important visible text. " +
+            "Do not begin with 'The image shows' or 'This photo'."
+        else dasar + "Their request: " + pertanyaan
+    }
+
     // Perintah bertanya tentang tulisan halaman (tanpa gambar, jadi hemat kuota).
     fun perintahTanya(halaman: String, pertanyaan: String, bahasa: String): String {
         val b = java.util.Locale(bahasa).getDisplayLanguage(java.util.Locale.ENGLISH).ifBlank { "Indonesian" }

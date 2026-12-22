@@ -27,7 +27,8 @@ const val MODE_LANGSUNG = "langsung"
 const val MODE_SAJA = "saja"
 const val MODE_SIMPAN = "simpan"
 const val MODE_UANG = "uang"
-val MODE_KAMERA = listOf(MODE_LANGSUNG, MODE_SAJA, MODE_SIMPAN, MODE_UANG)
+const val MODE_SEKITAR = "sekitar"
+val MODE_KAMERA = listOf(MODE_LANGSUNG, MODE_SAJA, MODE_SIMPAN, MODE_UANG, MODE_SEKITAR)
 
 const val AI_MATI = "mati"
 const val AI_OTOMATIS = "otomatis"
@@ -170,6 +171,7 @@ fun MainActivity.layarKameraMenu(): Unit = tampil(t("kamera.judul")) {
     kartu(namaModeKamera(MODE_SAJA), t("kamera.ket_saja"), R.drawable.ic_kamera) { mulaiKamera(MODE_SAJA, null) }
     kartu(namaModeKamera(MODE_SIMPAN), t("kamera.ket_simpan"), R.drawable.ic_simpan) { pilihBukuKamera() }
     kartu(namaModeKamera(MODE_UANG), t("kamera.ket_uang"), R.drawable.ic_uang) { mulaiKamera(MODE_UANG, null) }
+    kartu(namaModeKamera(MODE_SEKITAR), t("sekitar.ket"), R.drawable.ic_lihat) { mulaiKamera(MODE_SEKITAR, null) }
     tombol(t("kamera.petunjuk"), R.drawable.ic_bantuan) { pesan(t("kamera.petunjuk"), t("kamera.petunjuk_isi")) }
     val daftar = BukuKamera.daftar(this@layarKameraMenu)
     if (daftar.isNotEmpty()) {
@@ -236,11 +238,11 @@ fun MainActivity.mulaiKamera(mode: String, bukuId: String?, tanyaAi: Boolean = t
         val urut = listOf(akhir) + AI_CARA.filter { it != akhir }
         pilih(t("kamera.tanya_ai"), urut.map { namaAiCara(it) }) { i ->
             prefs.edit().putString("kamera_ai", urut[i]).apply()
-            pindah { layarKamera(mode, bukuId) }
+            pindah { if (mode == MODE_SEKITAR) layarSekitar() else layarKamera(mode, bukuId) }
         }
         return
     }
-    pindah { layarKamera(mode, bukuId) }
+    pindah { if (mode == MODE_SEKITAR) layarSekitar() else layarKamera(mode, bukuId) }
 }
 
 // Dipanggil MainActivity setelah pengguna menjawab izin kamera.
@@ -250,7 +252,7 @@ fun MainActivity.hasilIzinKamera(diberi: Boolean) {
     if (diberi) f?.invoke() else pesan(t("kamera.judul"), t("kamera.izin_ditolak"))
 }
 
-private fun MainActivity.getar(ms: Long) {
+fun MainActivity.getar(ms: Long) {
     try {
         val v: Vibrator? = if (Build.VERSION.SDK_INT >= 31) getSystemService(VibratorManager::class.java)?.defaultVibrator
         else @Suppress("DEPRECATION") getSystemService(Vibrator::class.java)
@@ -267,7 +269,7 @@ private val nada by lazy {
     }
 }
 
-private fun bunyi(jenis: Int, ms: Int) {
+fun bunyi(jenis: Int, ms: Int) {
     try {
         nada?.startTone(jenis, ms)
     } catch (e: Throwable) {

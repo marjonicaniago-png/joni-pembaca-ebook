@@ -53,7 +53,33 @@ tekan "Turn Page"; sleep 40; simpanhasil otomatis
 jalan selalu 0 --es uji_kamera simpan --ez uji_buku true --es uji_ai selalu --ez uji_ai_palsu true --ez uji_gambar true --ei uji_tanya 75; sleep 110; simpanhasil selalu
 # 5. Uang asing lewat AI tiruan (USD 100) + perkiraan Rupiah dari internet
 jalan uangai 0 --es uji_kamera uang --ez uji_uang true --es uji_ai selalu --ez uji_ai_palsu true; sleep 45; simpanhasil uangai
+# 6. Jelaskan Sekitar tanpa AI: benda, warna, terang
+jalan sekitar 0 --es uji_kamera sekitar --es uji_ai mati; sleep 30; simpanhasil sekitar
+# 7. Jelaskan Sekitar dengan AI tiruan: AI dipanggil sendiri saat pemandangan baru, lalu Tanya
+jalan sekitarai 0 --es uji_kamera sekitar --es uji_ai otomatis --ez uji_ai_palsu true --ei uji_tanya 30; sleep 50; simpanhasil sekitarai
 # 6. Tombol Selesai menutup kamera tanpa mogok
 adb shell input swipe 160 600 160 150 300; sleep 1; adb shell input swipe 160 600 160 150 300; sleep 1
 tekan "Done"; sleep 3; simpanhasil selesai
+# 8. Pembaruan: catatan rilis dengan sidik jari SALAH harus ditolak
+if [ -n "$URL_SALAH" ]; then
+  adb logcat -c; adb shell am force-stop $P
+  adb shell am start -n $P/.MainActivity --es uji_pembaruan_url "$URL_SALAH" >> ujihp/langkah.txt 2>&1
+  sleep 12; tekan "Download and Install"; sleep 60
+  adb logcat -d -s JONIPEMBARUAN:I AndroidRuntime:E > ujihp/log_pembaruan_salah.txt
+  adb exec-out screencap -p > ujihp/layar_pembaruan_salah.png
+fi
+# 9. Pembaruan benar: diunduh, diperiksa, layar pemasang Android terbuka, lalu Update ditekan
+if [ -n "$URL_BENAR" ]; then
+  adb shell appops set $P REQUEST_INSTALL_PACKAGES allow
+  adb shell dumpsys package $P | grep -m1 lastUpdateTime > ujihp/waktu_pasang_sebelum.txt
+  adb logcat -c; adb shell am force-stop $P
+  adb shell am start -n $P/.MainActivity --es uji_pembaruan_url "$URL_BENAR" >> ujihp/langkah.txt 2>&1
+  sleep 12; tekan "Download and Install"; sleep 70
+  adb exec-out screencap -p > ujihp/layar_pemasang.png
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /sdcard/ui.xml ujihp/ui_pemasang.xml > /dev/null 2>&1
+  tekan "Update"; sleep 25
+  adb exec-out screencap -p > ujihp/layar_setelah_pasang.png
+  adb logcat -d -s JONIPEMBARUAN:I AndroidRuntime:E PackageInstaller:I > ujihp/log_pembaruan_benar.txt
+  adb shell dumpsys package $P | grep -m1 lastUpdateTime > ujihp/waktu_pasang_sesudah.txt
+fi
 exit 0

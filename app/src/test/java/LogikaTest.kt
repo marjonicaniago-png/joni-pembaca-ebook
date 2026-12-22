@@ -218,4 +218,36 @@ class LogikaTest {
         assertTrue(Kamera2.aiMasukAkal(panjang, "بسم الله الرحمن الرحيم\n$baik\n[GAMBAR] lampu"))
         assertTrue(Kamera2.aiMasukAkal("Bab 1", "apa saja"))
     }
+
+    @Test
+    fun warnaSekitar() {
+        assertEquals("merah", Sekitar2.namaWarna(220, 30, 30))
+        assertEquals("merah_tua", Sekitar2.namaWarna(110, 10, 15))
+        assertEquals("putih", Sekitar2.namaWarna(245, 245, 240))
+        assertEquals("hitam", Sekitar2.namaWarna(20, 20, 25))
+        assertEquals("abu", Sekitar2.namaWarna(128, 128, 128))
+        assertEquals("hijau", Sekitar2.namaWarna(40, 180, 60))
+        assertEquals("biru", Sekitar2.namaWarna(30, 80, 220))
+        assertEquals("biru_tua", Sekitar2.namaWarna(10, 20, 90))
+        assertEquals("kuning", Sekitar2.namaWarna(240, 220, 30))
+        assertEquals("oranye", Sekitar2.namaWarna(250, 130, 20))
+        assertEquals("cokelat", Sekitar2.namaWarna(140, 80, 30))
+        assertEquals("cokelat_tua", Sekitar2.namaWarna(80, 45, 20))
+        assertEquals("ungu", Sekitar2.namaWarna(120, 40, 170))
+        assertEquals("merah_muda", Sekitar2.namaWarna(250, 150, 190))
+        assertEquals("krem", Sekitar2.namaWarna(240, 225, 190))
+        assertEquals("tosca", Sekitar2.namaWarna(30, 190, 180))
+        val putih = 0xFFF5F5F5.toInt()
+        val coklat = 0xFF8C501E.toInt()
+        assertEquals(listOf("cokelat", "putih"), Sekitar2.warnaTerbanyak(IntArray(10) { if (it < 6) coklat else putih }))
+        assertEquals(listOf("cokelat"), Sekitar2.warnaTerbanyak(IntArray(10) { if (it < 8) coklat else putih }))
+        assertEquals("gelap", Sekitar2.terang(Sekitar2.kecerahan(IntArray(4) { 0xFF101010.toInt() })))
+        // Cahaya terang di kanan: 6x2 titik, kolom kanan putih.
+        val c = IntArray(12) { i -> if (i % 6 >= 4) 0xFFFFFFFF.toInt() else 0xFF404040.toInt() }
+        assertEquals("kanan", Sekitar2.cahaya(c, 6))
+        assertEquals("", Sekitar2.cahaya(IntArray(12) { 0xFF808080.toInt() }, 6))
+        assertEquals("kiri" to "dekat", Sekitar2.letak(Kotak(0, 0, 60, 80), 100, 100))
+        assertEquals("tengah" to "jauh", Sekitar2.letak(Kotak(45, 45, 55, 55), 100, 100))
+        assertEquals(0.0, Sekitar2.beda(intArrayOf(1, 2), intArrayOf(1, 2)), 0.001)
+    }
 }

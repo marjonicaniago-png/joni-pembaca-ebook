@@ -25,12 +25,16 @@ android {
         }
     }
     buildTypes {
-        debug { signingConfig signingConfigs.tetap }
+        // Tanpa sandi kunci (misalnya usulan pembaruan dari Dependabot), APK uji memakai kunci debug biasa.
+        debug { if (System.getenv('KUNCI_SANDI')) signingConfig signingConfigs.tetap }
         release { signingConfig signingConfigs.tetap; minifyEnabled false }
     }
     buildFeatures { buildConfig = true }
     packaging {
-        resources { excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/*.kotlin_module'] }
+        // Berkas data algoritma pasca-kuantum Bouncy Castle tidak dipakai pembaca PDF; dibuang supaya APK lebih kecil.
+        resources { excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/*.kotlin_module', 'org/bouncycastle/pqc/**'] }
+        // Pustaka mesin (.so) dikemas terkompres supaya ukuran unduhan APK jauh lebih kecil.
+        jniLibs { useLegacyPackaging = true }
     }
     lint { abortOnError false; checkReleaseBuilds false }
     compileOptions {
@@ -55,6 +59,7 @@ dependencies {
     implementation 'com.google.mlkit:object-detection:17.0.2'
     implementation 'com.google.mlkit:face-detection:16.1.7'
     // Kamera untuk membaca buku, tulisan, dan uang (sama dengan versi yang dipakai Pelita Massage)
+    implementation 'androidx.core:core:1.13.1'
     implementation 'androidx.camera:camera-core:1.4.2'
     implementation 'androidx.camera:camera-camera2:1.4.2'
     implementation 'androidx.camera:camera-lifecycle:1.4.2'

@@ -83,6 +83,8 @@ class MainActivity : DasarActivity() {
         }
         keAwal { beranda() }
         tanganiNiat(intent)
+        // Pemeriksaan pembaruan otomatis, paling sering sekali sehari, diam-diam bila sudah terbaru.
+        if (Pembaruan.perluPeriksa(this) && Pembaruan.alamatUji == null) tangan.postDelayed({ periksaPembaruan(true) }, 3000)
     }
 
     override fun onNewIntent(i: Intent) {
@@ -94,6 +96,7 @@ class MainActivity : DasarActivity() {
     override fun onResume() {
         super.onResume()
         kameraAktif?.lanjut()
+        lanjutPembaruanSetelahIzin()
         if (menungguIzin && Penyimpanan.izinSemua(this)) {
             menungguIzin = false
             ganti { layarPenyimpanan() }
@@ -113,6 +116,12 @@ class MainActivity : DasarActivity() {
     }
 
     private fun tanganiUji(i: Intent): Boolean {
+        i.getStringExtra("uji_pembaruan_url")?.let { u ->
+            i.removeExtra("uji_pembaruan_url")
+            Pembaruan.alamatUji = u
+            tangan.postDelayed({ periksaPembaruan(false) }, 1500)
+            return true
+        }
         if (i.getBooleanExtra("uji_ocr", false)) {
             i.removeExtra("uji_ocr")
             Kamera.siapkanPengenal(this) { android.util.Log.i("JONIKAMERA", "uji: $it") }
@@ -148,6 +157,7 @@ class MainActivity : DasarActivity() {
                     when {
                         p == Ai.PERINTAH_UANG -> "USD 100"
                         p.startsWith("Here is the text") -> "Ringkasan: halaman ini mengajak kita belajar dengan sabar."
+                        p.startsWith("You are the eyes") -> "Di depan ada meja kayu cokelat, di atasnya piring putih. Dinding di belakang berwarna krem."
                         else -> "Halaman satu\nIlmu adalah cahaya yang\nmenerangi hati manusia\ndan jalan kehidupan kita\nsetiap hari tanpa henti\nmaka belajarlah dengan\nsabar dan tekun selalu\nagar hidup penuh berkah\n[GAMBAR] Lampu minyak yang menyala"
                     }
                 }
@@ -156,7 +166,7 @@ class MainActivity : DasarActivity() {
             if (tanyaSetelah > 0) Thread {
                 Thread.sleep(tanyaSetelah * 1000L)
                 android.util.Log.i("JONIKAMERA", "uji: memicu Tanya AI")
-                runOnUiThread { ujiTanyaKamera?.invoke() }
+                runOnUiThread { ujiTanyaKamera?.invoke(); ujiTanyaSekitar?.invoke() }
             }.start()
             if (m in MODE_KAMERA) tangan.postDelayed({ mulaiKamera(m, null, false) }, 1500)
             return true
@@ -2116,6 +2126,15 @@ class MainActivity : DasarActivity() {
         tombol(t("atur.uji"), R.drawable.ic_suara) { ujiSuara() }
         tombol(t("sb.judul"), R.drawable.ic_bahasa) { pindah { layarSuaraBacaan() } }
         tombol(t("ai.judul"), R.drawable.ic_ai) { pindah { layarAi() } }
+        tombol(t("pembaruan.periksa"), R.drawable.ic_unduh) { periksaPembaruan(false) }
+        var tUji: Button? = null
+        fun labelUji() = t("pembaruan.ikut_uji") + ": " + (if (Pembaruan.ikutUji(this@MainActivity)) t("umum.nyala") else t("umum.mati"))
+        tUji = tombol(labelUji(), R.drawable.ic_centang) {
+            val baru = !Pembaruan.ikutUji(this@MainActivity)
+            Pembaruan.aturIkutUji(this@MainActivity, baru)
+            tUji?.let { beriTeks(it, labelUji()) }
+            if (baru) pesan(t("pembaruan.ikut_uji"), t("pembaruan.ikut_uji_isi")) else umumkan(labelUji())
+        }
         var tRapi: Button? = null
         fun labelRapi() = t("atur.rapikan") + ": " + (if (prefs.getBoolean("rapikan", true)) t("umum.nyala") else t("umum.mati"))
         tRapi = tombol(labelRapi(), R.drawable.ic_rapikan) {
@@ -2350,6 +2369,7 @@ class MainActivity : DasarActivity() {
 
     fun layarTentang(): Unit = tampil(t("beranda.tentang")) {
         kartu("JONI Pembaca Ebook", t("tentang.versi", BuildConfig.VERSION_NAME), R.drawable.ic_buku)
+        tombol(t("pembaruan.periksa"), R.drawable.ic_unduh) { periksaPembaruan(false) }
         teks(t("tentang.isi"))
         teks(t("tentang.pembuat"))
         teks(t("tentang.saran"))
@@ -2357,6 +2377,7 @@ class MainActivity : DasarActivity() {
         tombolUtama(t("tentang.email"), R.drawable.ic_email) {
             val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:marjoni.rizki@gmail.com"))
                 .putExtra(Intent.EXTRA_SUBJECT, "JONI Pembaca Ebook " + BuildConfig.VERSION_NAME)
+                .putExtra(Intent.EXTRA_TEXT, "\n\n---\nJONI Pembaca Ebook " + BuildConfig.VERSION_NAME + ", Android " + Build.VERSION.RELEASE + ", " + Build.MANUFACTURER + " " + Build.MODEL)
             try {
                 startActivity(i)
             } catch (e: Exception) {

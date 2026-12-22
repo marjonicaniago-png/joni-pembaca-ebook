@@ -1,0 +1,55 @@
+name: Uji Usulan Pembaruan
+# Menguji setiap usulan perubahan (misalnya dari Dependabot) tanpa menyentuh APK rilis dan tanpa kunci tanda tangan.
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Pasang Android SDK 37
+        run: |
+          S=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          yes | $S --licenses > /dev/null || true
+          $S "platforms;android-37.0" > /dev/null || $S "platforms;android-37" > /dev/null || true
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.0'
+      - name: Uji unit dan buat APK uji
+        run: gradle :app:testDebugUnitTest :app:assembleDebug --console=plain
+      - name: Siapkan APK uji
+        run: |
+          mkdir -p hasil
+          cp $(ls app/build/outputs/apk/debug/*.apk | head -1) hasil/JONI-Pembaca-Ebook.apk
+      - name: Izinkan KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Jalankan di emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis_playstore
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene -virtualscene-poster wall=${{ github.workspace }}/.github/poster.png -virtualscene-poster table=${{ github.workspace }}/.github/poster.png
+          script: bash .github/uji-hp.sh
+      - name: Periksa hasil emulator (tidak boleh ada aplikasi mogok)
+        if: always()
+        run: |
+          ls ujihp
+          if grep -l "FATAL EXCEPTION" ujihp/log_*.txt; then echo "::error::Aplikasi mogok di emulator"; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hasil-uji-usulan
+          path: ujihp/

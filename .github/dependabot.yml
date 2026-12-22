@@ -1,0 +1,18 @@
+# Penjaga pembaruan: seminggu sekali memeriksa versi baru komponen Google (ML Kit, kamera, dan lainnya).
+# Ia hanya mengusulkan perubahan; usulan diuji otomatis, lalu baru digabung dan dirilis setelah disetujui.
+version: 2
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      komponen-google:
+        patterns:
+          - "com.google.*"
+          - "androidx.*"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"

@@ -1,0 +1,112 @@
+package com.bangjoni.pembacaebook
+
+import android.app.AlertDialog
+import java.io.File
+
+// Tampilan Periksa Pembaruan: menawarkan versi baru, mengunduh, memeriksa, lalu membuka layar pemasangan Android.
+
+private var menungguIzinPasang: File? = null
+@Volatile private var sedangMemeriksa = false
+
+private fun MainActivity.pesanGagalPembaruan(e: Throwable): String = when ((e as? Pembaruan.GagalPembaruan)?.jenis) {
+    "jaringan" -> t("pembaruan.gagal_jaringan")
+    "sidik_jari" -> t("pembaruan.gagal_sidik")
+    "tanda_tangan" -> t("pembaruan.gagal_tanda")
+    "rusak" -> t("pembaruan.gagal_rusak")
+    "batal" -> t("pembaruan.dibatalkan")
+    else -> t("pembaruan.gagal_jaringan")
+}
+
+private fun catat(s: String) = android.util.Log.i("JONIPEMBARUAN", s)
+
+// diam = true: pemeriksaan otomatis saat aplikasi dibuka; tidak ada pesan bila sudah terbaru atau gagal.
+fun MainActivity.periksaPembaruan(diam: Boolean) {
+    if (sedangMemeriksa) return
+    sedangMemeriksa = true
+    if (!diam) umumkan(t("pembaruan.memeriksa"))
+    Thread {
+        try {
+            val i = Pembaruan.periksa(this)
+            catat("periksa: " + (i?.let { "versi ${it.nama} (${it.kode}) saluran ${it.saluran}" } ?: "sudah terbaru"))
+            runOnUiThread {
+                if (i != null) tawarkanPembaruan(i)
+                else if (!diam) pesan(t("pembaruan.judul"), t("pembaruan.terbaru", BuildConfig.VERSION_NAME))
+            }
+        } catch (e: Throwable) {
+            catat("periksa gagal: " + (e.message ?: e.toString()))
+            if (!diam) runOnUiThread { pesan(t("pembaruan.judul"), pesanGagalPembaruan(e)) }
+        } finally {
+            sedangMemeriksa = false
+        }
+    }.start()
+}
+
+fun MainActivity.tawarkanPembaruan(i: Pembaruan.Info) {
+    val isi = t("pembaruan.tersedia", i.nama, BuildConfig.VERSION_NAME) +
+        (if (i.saluran == "uji") "\n" + t("pembaruan.versi_uji") else "") +
+        (if (i.catatan.isNotBlank()) "\n\n" + t("pembaruan.apa_baru") + "\n" + i.catatan else "")
+    AlertDialog.Builder(this).setTitle(t("pembaruan.judul")).setMessage(isi)
+        .setPositiveButton(t("pembaruan.unduh_pasang")) { _, _ -> unduhPembaruan(i) }
+        .setNegativeButton(t("pembaruan.nanti"), null).show()
+}
+
+private fun MainActivity.unduhPembaruan(i: Pembaruan.Info) {
+    var batal = false
+    val tampil = android.widget.TextView(this)
+    tampil.setPadding(dp(24), dp(12), dp(24), dp(12))
+    tampil.textSize = 17f
+    tampil.text = t("pembaruan.mengunduh", 0)
+    val dialog = AlertDialog.Builder(this).setTitle(t("pembaruan.judul")).setView(tampil)
+        .setNegativeButton(t("umum.batal")) { _, _ -> batal = true }.setCancelable(false).show()
+    var diumumkan = -1
+    Thread {
+        try {
+            catat("unduh ${i.apk}")
+            val f = Pembaruan.unduh(this, i, { p ->
+                runOnUiThread { tampil.text = t("pembaruan.mengunduh", p) }
+                // Pembaca layar diberi tahu setiap 25 persen.
+                if (p / 25 != diumumkan) {
+                    diumumkan = p / 25
+                    if (p in 1..99) runOnUiThread { umumkan(t("pembaruan.mengunduh", p)) }
+                }
+            }, { batal })
+            catat("sidik jari cocok, tanda tangan cocok")
+            runOnUiThread {
+                dialog.dismiss()
+                lanjutPasang(f)
+            }
+        } catch (e: Throwable) {
+            catat("unduh gagal: " + (e.message ?: e.toString()) + " jenis=" + (e as? Pembaruan.GagalPembaruan)?.jenis)
+            runOnUiThread {
+                dialog.dismiss()
+                pesan(t("pembaruan.judul"), pesanGagalPembaruan(e))
+            }
+        }
+    }.start()
+}
+
+private fun MainActivity.lanjutPasang(f: File) {
+    if (!Pembaruan.bolehPasang(this)) {
+        menungguIzinPasang = f
+        catat("perlu izin pasang dari sumber ini")
+        AlertDialog.Builder(this).setTitle(t("pembaruan.judul")).setMessage(t("pembaruan.izin_isi"))
+            .setPositiveButton(t("pembaruan.buka_izin")) { _, _ -> Pembaruan.bukaIzinPasang(this) }
+            .setNegativeButton(t("umum.batal")) { _, _ -> menungguIzinPasang = null }.show()
+        return
+    }
+    catat("membuka pemasang Android")
+    try {
+        Pembaruan.pasang(this, f)
+    } catch (e: Throwable) {
+        catat("pemasang gagal dibuka: " + (e.message ?: e.toString()))
+        pesan(t("pembaruan.judul"), t("pembaruan.gagal_pasang"))
+    }
+}
+
+// Dipanggil saat aplikasi kembali ke depan: bila izin pasang baru saja diberikan, lanjutkan pemasangan.
+fun MainActivity.lanjutPembaruanSetelahIzin() {
+    val f = menungguIzinPasang ?: return
+    if (!Pembaruan.bolehPasang(this)) return
+    menungguIzinPasang = null
+    if (f.exists()) lanjutPasang(f)
+}

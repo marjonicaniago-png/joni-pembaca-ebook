@@ -72,13 +72,27 @@ jobs:
     # Menguji APK di emulator Android sungguhan: layar kamera tampil, kamera menyala, gambar diterima, tidak mogok.
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
           ref: apk
           path: hasil
+      - name: Siapkan catatan rilis tiruan untuk uji pembaruan
+        run: |
+          KOMIT_APK=$(git -C hasil rev-parse HEAD)
+          SHA=$(sha256sum hasil/JONI-Pembaca-Ebook.apk | cut -d' ' -f1)
+          D=https://raw.githubusercontent.com/${{ github.repository }}
+          mkdir -p /tmp/tes && cd /tmp/tes
+          echo "{\"versionCode\":99999,\"versionName\":\"9.9.9\",\"sha256\":\"$SHA\",\"catatan\":\"Uji pembaruan.\",\"apk\":\"$D/$KOMIT_APK/JONI-Pembaca-Ebook.apk\"}" > benar.json
+          echo "{\"versionCode\":99999,\"versionName\":\"9.9.9\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"catatan\":\"Uji salah.\",\"apk\":\"$D/$KOMIT_APK/JONI-Pembaca-Ebook.apk\"}" > salah.json
+          git init -q; git config user.email bot@joni; git config user.name bot; git checkout -q -b uji-pembaruan-tes
+          git add -A; git commit -qm "Catatan rilis tiruan"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" uji-pembaruan-tes
+          K=$(git rev-parse HEAD)
+          echo "URL_BENAR=$D/$K/benar.json" >> $GITHUB_ENV
+          echo "URL_SALAH=$D/$K/salah.json" >> $GITHUB_ENV
       - name: Izinkan KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
