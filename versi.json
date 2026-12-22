@@ -1,0 +1,7 @@
+{
+ "versionCode": 44,
+ "versionName": "2.0.44",
+ "sha256": "6e72e5ce4bdc7a0243b366ee7eeb8f3e3e618737c659bd497a4e01242bd4d44a",
+ "catatan": "Versi 2.0.44:\n- Masuk dengan akun Google (cukup sekali, sesudah itu tetap bisa tanpa internet).\n- Laporan mogok otomatis, dan tombol Kirim Laporan Masalah serta Kirim Laporan Kamera ke pembuat.\n- Pengumuman dan saklar fitur dari pembuat.\n- Bantu Tingkatkan Pengenal (pilihan, bawaannya mati): pengenal tanpa internet makin pintar dari bantuan pengguna.",
+ "apk": "JONI-Pembaca-Ebook.apk"
+}
