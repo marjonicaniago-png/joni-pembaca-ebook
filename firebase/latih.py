@@ -10,7 +10,7 @@ diuji dengan contoh dari pengguna yang tidak ikut dilatih, dan harus lebih baik 
 import base64, collections, hashlib, json, math, os, shutil, struct, sys
 import numpy as np
 
-UID_UJI = "ujiemulator"
+UID_UJI = "ujiemulator"  # akun uji emulator, tidak ikut dilatih
 MIN_CONTOH, MIN_ORANG = 20, 3
 laporan = []
 
