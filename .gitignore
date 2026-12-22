@@ -4,3 +4,4 @@ local.properties
 *.apk
 app/src/main/assets/model/
 app/google-services.json
+__pycache__/
