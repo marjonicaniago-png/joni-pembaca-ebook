@@ -282,3 +282,107 @@ object Cocok {
         return Hasil(i, s, s >= ambangPasti)
     }
 }
+
+// ---------- Kenali Uang Rupiah: beberapa bukti harus cocok sebelum nominal disebut ----------
+
+object Rupiah {
+    val KERTAS = listOf(100000, 50000, 20000, 10000, 5000, 2000, 1000)
+    private val kata = listOf(
+        "SERATUS RIBU" to 100000, "LIMA PULUH RIBU" to 50000, "DUA PULUH RIBU" to 20000, "SEPULUH RIBU" to 10000,
+        "LIMA RIBU" to 5000, "DUA RIBU" to 2000, "SATU RIBU" to 1000, "SERIBU" to 1000,
+        "LIMA RATUS RUPIAH" to 500, "DUA RATUS RUPIAH" to 200, "SERATUS RUPIAH" to 100
+    )
+    private val rKertas = Regex("(?<![0-9.,])(100[.,]?000|50[.,]?000|20[.,]?000|10[.,]?000|5[.,]?000|2[.,]?000|1[.,]?000)(?![0-9])")
+    private val rLogam = Regex("(?<![0-9.,])(500|200|100)(?![0-9.,])")
+
+    // Bukti dari tulisan: nominal dari kata ("SERATUS RIBU"), dari angka ("100000"), dan apakah uang logam.
+    class Tulisan(val kata: Int?, val angka: Int?, val logam: Boolean)
+
+    fun bacaTulisan(teks: String): Tulisan {
+        if (Kamera2.asing(teks)) return Tulisan(null, null, false)
+        var u = teks.uppercase().replace('\n', ' ').replace(Regex("\\s+"), " ")
+        val sKata = HashMap<Int, Int>()
+        for ((k, n) in kata) {
+            while (u.contains(k)) {
+                sKata[n] = (sKata[n] ?: 0) + 1
+                u = u.replaceFirst(k, " ")
+            }
+        }
+        val sAngka = HashMap<Int, Int>()
+        for (m in rKertas.findAll(u)) {
+            val n = m.value.replace(".", "").replace(",", "").toInt()
+            sAngka[n] = (sAngka[n] ?: 0) + 1
+        }
+        var logam = false
+        if (u.contains("RUPIAH") || u.contains("BANK INDONESIA")) {
+            for (m in rLogam.findAll(u)) {
+                val n = m.value.toInt()
+                sAngka[n] = (sAngka[n] ?: 0) + 1
+            }
+        }
+        val k = sKata.maxByOrNull { it.value }?.key
+        // Angka: hanya bila satu nominal jelas paling sering (angka berbeda-beda berarti ada yang terpotong).
+        val urutAngka = sAngka.entries.sortedByDescending { it.value }
+        val a = if (urutAngka.isEmpty()) null else if (urutAngka.size == 1 || urutAngka[0].value > urutAngka[1].value) urutAngka[0].key else null
+        if ((k != null && k < 1000) || (a != null && a < 1000)) logam = true
+        return Tulisan(k, a, logam)
+    }
+
+    // Bukti warna: titik warna bagian tengah dibandingkan dengan profil warna gambar resmi setiap nominal.
+    // profil: (nominal, sebaran warna). Hasil: nominal paling cocok, atau null bila tidak jelas.
+    private val netral = setOf("putih", "abu_muda", "abu", "abu_tua", "hitam")
+
+    fun sebaranWarna(titik: IntArray): Pair<Map<String, Double>, Double> {
+        val hit = HashMap<String, Int>()
+        var berwarna = 0
+        for (p in titik) {
+            val k = Sekitar2.namaWarna((p shr 16) and 255, (p shr 8) and 255, p and 255)
+            if (k in netral) continue
+            hit[k] = (hit[k] ?: 0) + 1
+            berwarna++
+        }
+        val t = maxOf(1, berwarna).toDouble()
+        return hit.mapValues { it.value / t } to (berwarna.toDouble() / maxOf(1, titik.size))
+    }
+
+    fun warna(titik: IntArray, profil: List<Pair<Int, Map<String, Double>>>): Int? {
+        if (profil.isEmpty()) return null
+        val (sebaran, bagianBerwarna) = sebaranWarna(titik)
+        if (bagianBerwarna < 0.25) return null
+        val skor = HashMap<Int, Double>()
+        for ((n, p) in profil) {
+            var s = 0.0
+            for ((k, v) in sebaran) s += minOf(v, p[k] ?: 0.0)
+            if (s > (skor[n] ?: 0.0)) skor[n] = s
+        }
+        val urut = skor.entries.sortedByDescending { it.value }
+        val terbaik = urut.firstOrNull() ?: return null
+        val kedua = urut.getOrNull(1)?.value ?: 0.0
+        return if (terbaik.value >= 0.45 && terbaik.value - kedua >= 0.1) terbaik.key else null
+    }
+
+    // Semua bukti satu bingkai.
+    class Bukti(val kata: Int?, val angka: Int?, val warna: Int?, val sidik: Int?, val sidikYakin: Boolean, val logam: Boolean = false)
+
+    // Keputusan: nominal yang disebut, atau null bila belum yakin. Lebih baik "belum yakin" daripada salah sebut.
+    fun putuskan(b: Bukti): Int? {
+        // Uang logam: hanya dari tulisan (kata, atau angka bersama tulisan RUPIAH).
+        if (b.logam) return b.kata ?: b.angka
+        // Tulisan nominal ("SERATUS RIBU") paling dipercaya, kecuali warna dan sidik sama-sama menunjuk nominal lain.
+        if (b.kata != null) {
+            if (b.warna != null && b.sidik != null && b.warna == b.sidik && b.warna != b.kata) return null
+            if (b.sidik != null && b.sidikYakin && b.sidik != b.kata) return null
+            return b.kata
+        }
+        val dukung = HashMap<Int, Int>()
+        b.angka?.let { dukung[it] = (dukung[it] ?: 0) + 1 }
+        b.warna?.let { dukung[it] = (dukung[it] ?: 0) + 1 }
+        b.sidik?.let { dukung[it] = (dukung[it] ?: 0) + 1 }
+        val cocok = dukung.filter { it.value >= 2 }
+        if (cocok.size != 1) return null
+        val n = cocok.keys.first()
+        // Sidik yang yakin menunjuk nominal lain: jangan disebut.
+        if (b.sidik != null && b.sidikYakin && b.sidik != n) return null
+        return n
+    }
+}

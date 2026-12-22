@@ -686,3 +686,4 @@ sekitar.kode_qr=Kod QR: {0}
 sekitar.buka_tautan=Buka Pautan daripada QR
 sekitar.belum_tautan=Belum ada pautan daripada kod QR.
 sekitar.fokus_ringkas=Ringkas (benda utama sahaja)
+uang.belum_yakin=Belum pasti. Tunjukkan seluruh wang, jangan tutup angkanya.

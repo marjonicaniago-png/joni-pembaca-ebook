@@ -70,6 +70,11 @@ if [ -d ujigambar ]; then
   jalan bendasaya 0 --es uji_kamera sekitar --es uji_ai mati --es uji_ajari_gambar $U/kucing.jpg --es uji_ajari_nama KucingSaya --es uji_gambar $U/kucing.jpg --es uji_gambar2 $U/ruang.jpg --ei uji_ganti 25; sleep 45; simpanhasil bendasaya
   # 7d. QRIS: nama toko penerima; lalu tautan
   jalan qris 0 --es uji_kamera sekitar --es uji_ai mati --es uji_gambar $U/qris.png --es uji_gambar2 $U/tautan.png --ei uji_ganti 15; sleep 30; simpanhasil qris
+  # 7f. Kenali Uang dengan gambar uang (bersih dan tertutup jari): harus benar atau "belum yakin", tidak boleh salah sebut
+  for f in $(ls ujigambar | grep '^uang_'); do
+    nama=$(basename $f .png)
+    jalan $nama 0 --es uji_kamera uang --es uji_ai mati --es uji_gambar $U/$f; sleep 16; simpanhasil $nama
+  done
 fi
 # 7e. Buku dua kolom: dibaca kiri lalu kanan, nomor halaman dibuang, kata terpotong disambung
 jalan kolom 0 --es uji_kamera saja --es uji_ai mati --ez uji_buku_kolom true; sleep 45; simpanhasil kolom

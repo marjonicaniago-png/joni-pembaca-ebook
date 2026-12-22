@@ -686,3 +686,4 @@ sekitar.kode_qr=QR code: {0}
 sekitar.buka_tautan=Open Link from QR
 sekitar.belum_tautan=No link from a QR code yet.
 sekitar.fokus_ringkas=Brief (main objects only)
+uang.belum_yakin=Not sure yet. Show the whole note, don't cover the numbers.

@@ -686,3 +686,4 @@ sekitar.kode_qr=رمز QR: {0}
 sekitar.buka_tautan=فتح رابط QR
 sekitar.belum_tautan=لا يوجد رابط من رمز QR بعد.
 sekitar.fokus_ringkas=موجز (الأشياء الرئيسية)
+uang.belum_yakin=لست متأكدًا بعد. أظهر الورقة كاملة ولا تغطِّ الأرقام.

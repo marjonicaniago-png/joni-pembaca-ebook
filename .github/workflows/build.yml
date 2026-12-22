@@ -32,6 +32,14 @@ jobs:
           curl -fsSL -o app/src/main/assets/model/efficientdet_lite0.tflite https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/latest/efficientdet_lite0.tflite
           curl -fsSL -o app/src/main/assets/model/mobilenet_v3_small.tflite https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_small/float32/latest/mobilenet_v3_small.tflite
           ls -la app/src/main/assets/model
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Siapkan pengenal Rupiah dari gambar resmi Bank Indonesia
+        run: |
+          pip install mediapipe pillow numpy > /dev/null
+          python3 .github/rupiah/buat_rupiah.py model app/src/main/assets/model /tmp/rupiah || echo "::warning::Pengenal Rupiah bawaan gagal dibuat"
+          ls -la app/src/main/assets/model
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.5.0'
@@ -61,6 +69,7 @@ jobs:
           grep -E -A4 '^e: |FAILED|error:|What went wrong|Exception' build.log | head -300 > /tmp/hasil/galat.txt || true
           find app/build/test-results -name '*.xml' -exec cat {} + > /tmp/hasil/hasil-uji.xml 2>/dev/null || true
           tail -n 400 build.log > /tmp/hasil/build-akhir.log || true
+          cp /tmp/rupiah/laporan_rupiah.txt /tmp/hasil/ 2>/dev/null || true
           cd /tmp/hasil
           git init -q
           git checkout -q -b apk
@@ -106,6 +115,7 @@ jobs:
           curl -fsSL -o ujigambar/ruang.jpg http://images.cocodataset.org/val2017/000000000139.jpg
           pip install qrcode pillow > /dev/null
           python3 .github/buat_qr.py ujigambar
+          python3 .github/rupiah/buat_rupiah.py uji ujigambar /tmp/rupiah || echo "gambar uji uang gagal dibuat"
           ls -la ujigambar
       - name: Izinkan KVM
         run: |

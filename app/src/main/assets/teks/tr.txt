@@ -686,3 +686,4 @@ sekitar.kode_qr=QR kod: {0}
 sekitar.buka_tautan=QR bağlantısını aç
 sekitar.belum_tautan=Henüz QR bağlantısı yok.
 sekitar.fokus_ringkas=Kısa (ana eşyalar)
+uang.belum_yakin=Henüz emin değilim. Paranın tamamını gösterin, rakamları kapatmayın.

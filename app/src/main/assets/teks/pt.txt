@@ -686,3 +686,4 @@ sekitar.kode_qr=Código QR: {0}
 sekitar.buka_tautan=Abrir link do QR
 sekitar.belum_tautan=Ainda sem link de QR.
 sekitar.fokus_ringkas=Breve (objetos principais)
+uang.belum_yakin=Ainda não tenho certeza. Mostre a nota inteira sem cobrir os números.

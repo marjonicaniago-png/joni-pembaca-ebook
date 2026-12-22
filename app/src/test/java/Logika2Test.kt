@@ -129,4 +129,49 @@ class Logika2Test {
         val m = Cocok.putuskan(listOf(0.78, 0.2))
         assertFalse(m!!.pasti)
     }
+
+    @Test
+    fun rupiahTigaBukti() {
+        // Tulisan.
+        val t1 = Rupiah.bacaTulisan("BANK INDONESIA SERATUS RIBU RUPIAH 100000")
+        assertEquals(100000, t1.kata)
+        assertEquals(100000, t1.angka)
+        val t2 = Rupiah.bacaTulisan("10000")
+        assertNull(t2.kata)
+        assertEquals(10000, t2.angka)
+        // Angka berbeda-beda (ada yang terpotong): angka tidak dipakai.
+        assertNull(Rupiah.bacaTulisan("100000 10000").angka)
+        assertTrue(Rupiah.bacaTulisan("500 RUPIAH").logam)
+        // Kasus Joni: angka 0 tertutup jari, terbaca 10000, tetapi warna dan sidik menunjuk 100000: yang disebut 100000.
+        assertEquals(100000, Rupiah.putuskan(Rupiah.Bukti(null, 10000, 100000, 100000, false)))
+        // Angka saja tanpa bukti lain: belum yakin.
+        assertNull(Rupiah.putuskan(Rupiah.Bukti(null, 10000, null, null, false)))
+        assertNull(Rupiah.putuskan(Rupiah.Bukti(null, 1000, null, null, false)))
+        // Angka dan warna cocok: disebut.
+        assertEquals(10000, Rupiah.putuskan(Rupiah.Bukti(null, 10000, 10000, null, false)))
+        // Angka dan warna cocok, tetapi sidik yakin menunjuk nominal lain: belum yakin.
+        assertNull(Rupiah.putuskan(Rupiah.Bukti(null, 10000, 10000, 100000, true)))
+        // Tiga bukti berbeda semua: belum yakin.
+        assertNull(Rupiah.putuskan(Rupiah.Bukti(null, 10000, 50000, 100000, false)))
+        // Tulisan nominal dipercaya.
+        assertEquals(100000, Rupiah.putuskan(Rupiah.Bukti(100000, 10000, null, null, false)))
+        // Tulisan nominal dilawan warna dan sidik yang sama: belum yakin.
+        assertNull(Rupiah.putuskan(Rupiah.Bukti(10000, null, 100000, 100000, false)))
+        // Logam.
+        assertEquals(500, Rupiah.putuskan(Rupiah.Bukti(null, 500, null, null, false, logam = true)))
+    }
+
+    @Test
+    fun rupiahWarna() {
+        val merah = 0xFFC81E28.toInt()
+        val biru = 0xFF1E50DC.toInt()
+        val putih = 0xFFF5F5F5.toInt()
+        val profil = listOf(100000 to mapOf("merah" to 0.8, "merah_muda" to 0.2), 50000 to mapOf("biru" to 0.9, "biru_muda" to 0.1))
+        assertEquals(100000, Rupiah.warna(IntArray(100) { if (it < 70) merah else putih }, profil))
+        assertEquals(50000, Rupiah.warna(IntArray(100) { if (it < 70) biru else putih }, profil))
+        // Hampir semua putih (bukan uang berwarna): tidak dipakai.
+        assertNull(Rupiah.warna(IntArray(100) { if (it < 10) merah else putih }, profil))
+        // Setengah merah setengah biru: tidak jelas.
+        assertNull(Rupiah.warna(IntArray(100) { if (it < 50) merah else biru }, profil))
+    }
 }

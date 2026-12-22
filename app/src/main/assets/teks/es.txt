@@ -686,3 +686,4 @@ sekitar.kode_qr=Código QR: {0}
 sekitar.buka_tautan=Abrir enlace del QR
 sekitar.belum_tautan=Aún no hay enlace de un QR.
 sekitar.fokus_ringkas=Breve (objetos principales)
+uang.belum_yakin=Aún no estoy seguro. Muestra todo el billete sin tapar los números.

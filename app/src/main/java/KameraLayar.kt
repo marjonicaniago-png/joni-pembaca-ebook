@@ -51,6 +51,7 @@ class SesiKamera(val mode: String, var bukuId: String?) {
     @Volatile var ulangOtomatis = 0
     // Judul halaman sebelumnya (untuk membuang judul yang berulang di atas setiap halaman).
     var kepalaSebelum: String? = null
+    var waktuBelumYakin = 0L
     @Volatile var terangBingkai = -1.0
     var milikCalon: String? = null
     var milikBerturut = 0
@@ -691,8 +692,40 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
             MODE_UANG -> {
                 val hasil = Kamera.bacaTulisan(bmp)
                 if (hasil == null) periksaGalatTulisan()
-                val n = Kamera2.nominal(hasil?.text ?: "")
                 val kini = System.currentTimeMillis()
+                // Bukti 1 dan 2: tulisan nominal dan angka.
+                val tl = Rupiah.bacaTulisan(hasil?.text ?: "")
+                // Bukti 3: warna uang (bagian tengah bingkai) dibanding profil warna gambar resmi.
+                var warnaN: Int? = null
+                var sidikN: Int? = null
+                var sidikYakin = false
+                if (!tl.logam) {
+                    val kecil = Bitmap.createScaledBitmap(bmp, 48, 64, true)
+                    val semua = IntArray(48 * 64)
+                    kecil.getPixels(semua, 0, 48, 0, 0, 48, 64)
+                    kecil.recycle()
+                    val tengah = ArrayList<Int>()
+                    for (y in 10 until 54) for (x in 7 until 41) tengah.add(semua[y * 48 + x])
+                    RupiahBawaan.muat(this)
+                    warnaN = Rupiah.warna(tengah.toIntArray(), RupiahBawaan.profil)
+                    // Bukti 4: sidik gambar uang (pengenal bawaan dari gambar resmi, ditambah uang yang diajarkan di Benda Saya).
+                    val q = Pengenal80.sidik(this, bmp)
+                    if (q != null) {
+                        val bawaan = RupiahBawaan.kenali(this, q)
+                        val milik = BendaSaya.kenali(this, q, BendaSaya.JENIS_UANG)?.takeIf { it.first.kode == "IDR" }
+                        if (milik != null && milik.second.pasti) {
+                            sidikN = milik.first.nilai.toInt()
+                            sidikYakin = true
+                        } else if (bawaan != null) {
+                            sidikN = bawaan.first
+                            sidikYakin = bawaan.second.pasti
+                        }
+                    }
+                }
+                val n = Rupiah.putuskan(Rupiah.Bukti(tl.kata, tl.angka, warnaN, sidikN, sidikYakin, tl.logam))
+                val adaBukti = tl.kata != null || tl.angka != null || sidikN != null
+                if (adaBukti && (sesi.bingkai % 3 == 0 || n != sesi.uangCalon))
+                    sesi.catat("bukti uang: kata=${tl.kata} angka=${tl.angka} warna=$warnaN sidik=$sidikN${if (sidikYakin) "(yakin)" else ""} -> ${n ?: "belum yakin"}")
                 if (n != null) {
                     sesi.bingkaiTulisan++
                     sesi.waktuUangTerlihat = kini
@@ -701,6 +734,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                         sesi.uangCalon = n
                         sesi.uangBerturut = 1
                     }
+                    // Harus sama dua kali berturut-turut sebelum disebut.
                     if (sesi.uangBerturut >= 2 && n != sesi.uangDisebut) {
                         sesi.uangDisebut = n
                         sebutUang(n.toDouble(), "IDR")
@@ -711,11 +745,16 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                         sesi.uangDisebut = null
                         sesi.uangCalon = null
                     }
-                    // Uang yang diajarkan sendiri (Benda Saya jenis Uang), misalnya uang logam atau uang terlipat.
-                    if (BendaSaya.daftar(this).any { it.jenis == BendaSaya.JENIS_UANG }) {
+                    // Ada tanda uang tetapi bukti tidak cocok: beri tahu "belum yakin" (paling sering tiap 8 detik).
+                    if (adaBukti && !tl.logam && kini - sesi.waktuBelumYakin > 8000 && kini - sesi.waktuUangTerlihat > 3000) {
+                        sesi.waktuBelumYakin = kini
+                        bilang(t("uang.belum_yakin"))
+                    }
+                    // Uang logam yang diajarkan sendiri di Benda Saya (uang kertas Rupiah sudah ikut aturan bukti di atas).
+                    if (BendaSaya.daftar(this).any { it.jenis == BendaSaya.JENIS_UANG && (it.nilai < 1000 || it.kode != "IDR") }) {
                         val q = Pengenal80.sidik(this, bmp)
                         val cocok = q?.let { BendaSaya.kenali(this, it, BendaSaya.JENIS_UANG) }
-                        if (cocok != null && cocok.second.pasti) {
+                        if (cocok != null && cocok.second.pasti && (cocok.first.nilai < 1000 || cocok.first.kode != "IDR")) {
                             val item = cocok.first
                             if (item.id == sesi.milikCalon) sesi.milikBerturut++ else {
                                 sesi.milikCalon = item.id

@@ -686,3 +686,4 @@ sekitar.kode_qr=QR कोड: {0}
 sekitar.buka_tautan=QR से लिंक खोलें
 sekitar.belum_tautan=अभी QR से कोई लिंक नहीं।
 sekitar.fokus_ringkas=संक्षिप्त (मुख्य चीज़ें)
+uang.belum_yakin=अभी पक्का नहीं। पूरा नोट दिखाएँ, अंक न ढकें।
