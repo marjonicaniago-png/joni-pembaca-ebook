@@ -40,7 +40,7 @@ jobs:
           pip install mediapipe pillow numpy > /dev/null
           python3 .github/rupiah/buat_rupiah.py model app/src/main/assets/model /tmp/rupiah || echo "::warning::Pengenal Rupiah bawaan gagal dibuat"
           ls -la app/src/main/assets/model
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '9.5.0'
       - name: Uji dan buat APK
