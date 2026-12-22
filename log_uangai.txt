@@ -1,0 +1,21 @@
+--------- beginning of main
+12-22 23:03:58.645 10141 10141 I JONIKAMERA: buka layar kamera, cara uang, Android 34, Google sdk_gphone64_x86_64
+12-22 23:03:58.645 10141 10141 I JONIKAMERA: Bantuan AI kamera: selalu, penyedia utama Gemini
+12-22 23:03:58.652 10141 10141 I JONIKAMERA: memulai kamera
+12-22 23:03:58.685 10141 10141 I JONIKAMERA: suara arahan siap
+12-22 23:03:58.686 10141 10141 I JONIKAMERA: pengenal tulisan sudah ada di HP
+12-22 23:03:59.055 10141 10174 I JONIAWAN: pengaturan dari jauh: 8 isian
+12-22 23:04:04.258 10141 10141 I JONIKAMERA: kamera terpasang, lampu tersedia: false
+12-22 23:04:04.258 10141 10141 I JONIKAMERA: ucap: This phone has no flashlight.
+12-22 23:04:04.266 10141 10141 I JONIKAMERA: ucap: Camera ready. Point at the money.
+12-22 23:04:04.402 10141 10223 I JONIKAMERA: bingkai kamera pertama diterima 480x640
+12-22 23:04:06.478 10141 10223 I JONIKAMERA: menanyakan uang ke AI
+12-22 23:04:07.992 10141 10246 I JONIKAMERA: jawaban AI uang: USD 100
+12-22 23:04:07.993 10141 10246 I JONIKAMERA: jawaban AI USD 100.0 dicocokkan dengan bukti HP []: pasti
+12-22 23:04:08.726 10141 10246 I JONIKAMERA: uang: 100 US Dollar, about 1,841,000 rupiah
+12-22 23:04:08.728 10141 10246 I JONIAWAN: bantu: contoh uang 'USD 100' dari ai masuk antrean
+12-22 23:04:09.014 10141 10253 I JONIAWAN: bantu: contoh terkirim (uang 'USD 100')
+12-22 23:04:29.162 10141 10223 I JONIKAMERA: bingkai ke-30, ada tulisan di 0 bingkai
+12-22 23:04:37.176 10141 10223 I JONIKAMERA: menanyakan uang ke AI
+12-22 23:04:38.684 10141 10259 I JONIKAMERA: jawaban AI uang: USD 100
+12-22 23:04:38.685 10141 10259 I JONIKAMERA: uang sama, tidak diulang

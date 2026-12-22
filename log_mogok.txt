@@ -1,0 +1,9 @@
+--------- beginning of main
+12-22 23:12:42.732 13238 13270 I JONIAWAN: pengaturan dari jauh: 8 isian
+--------- beginning of crash
+12-22 23:12:45.966 13238 13268 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+12-22 23:12:45.966 13238 13268 E AndroidRuntime: Process: com.bangjoni.pembacaebook, PID: 13238
+12-22 23:12:45.966 13238 13268 E AndroidRuntime: java.lang.IllegalStateException: Uji mogok JONI: laporan mogok otomatis
+12-22 23:12:45.966 13238 13268 E AndroidRuntime: 	at com.bangjoni.pembacaebook.MainActivity.tanganiUji$lambda$8(MainActivity.kt:149)
+12-22 23:12:45.966 13238 13268 E AndroidRuntime: 	at com.bangjoni.pembacaebook.MainActivity$$ExternalSyntheticLambda75.run(D8$$SyntheticClass:0)
+12-22 23:12:45.966 13238 13268 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)

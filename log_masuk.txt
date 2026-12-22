@@ -1,0 +1,5 @@
+--------- beginning of main
+12-22 22:56:42.608  4761  4761 I JONIAWAN: uji: bantu dinyalakan, aktif=true
+12-22 22:56:42.747  4761  4810 I JONIAWAN: uji: masuk akun uji uid=ujiemulator
+12-22 22:56:44.453  4761  4816 I JONIAWAN: pengaturan dari jauh: 8 isian
+12-22 22:56:44.966  4761  4847 I JONIAWAN: pengaturan dari jauh: 8 isian

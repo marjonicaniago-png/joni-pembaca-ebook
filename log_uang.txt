@@ -1,0 +1,11 @@
+--------- beginning of main
+12-22 22:58:58.875  8390  8416 I JONIAWAN: pengaturan dari jauh: 8 isian
+12-22 22:58:59.869  8390  8390 I JONIKAMERA: buka layar kamera, cara uang, Android 34, Google sdk_gphone64_x86_64
+12-22 22:58:59.869  8390  8390 I JONIKAMERA: Bantuan AI kamera: mati, kunci AI belum dipasang
+12-22 22:58:59.876  8390  8390 I JONIKAMERA: memulai kamera
+12-22 22:58:59.894  8390  8390 I JONIKAMERA: pengenal tulisan sudah ada di HP
+12-22 22:58:59.925  8390  8390 I JONIKAMERA: suara arahan siap
+12-22 22:59:05.538  8390  8390 I JONIKAMERA: kamera terpasang, lampu tersedia: false
+12-22 22:59:05.538  8390  8390 I JONIKAMERA: ucap: This phone has no flashlight.
+12-22 22:59:05.549  8390  8390 I JONIKAMERA: ucap: Camera ready. Point at the money. AI is not set up, the phone reads.
+12-22 22:59:05.766  8390  8550 I JONIKAMERA: bingkai kamera pertama diterima 480x640

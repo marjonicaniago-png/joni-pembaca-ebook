@@ -1,0 +1,10 @@
+contoh tulisan label='pasangan' sumber=ai bahasa=en data=9 huruf versi=47
+contoh uang label='USD 100' sumber=ai bahasa=en data=1368 huruf versi=47
+contoh benda label='wooden table' sumber=ai bahasa=en data=1378 huruf versi=47
+contoh warna label='cokelat' sumber=ai bahasa=en data=9 huruf versi=47
+contoh uang label='IDR 100000' sumber=hp bahasa=en data=1368 huruf versi=47
+contoh uang label='IDR 100000' sumber=hp bahasa=en data=1368 huruf versi=47
+contoh uang label='IDR 100000' sumber=hp bahasa=en data=1368 huruf versi=47
+contoh uang label='IDR 2000' sumber=hp bahasa=en data=1368 huruf versi=47
+laporan masalah versi=47 android=34: JONI Pembaca Ebook 2.0.47 (47), Android 14 (34), Google sdk_gphone64_x86_64 /  / Uji /  / --- Laporan Kamera --- / uji: baris laporan kamera
+laporan mogok versi=47 android=34: JONI Pembaca Ebook 2.0.47 (47), Android 14 (34), Google sdk_gphone64_x86_64 / Utas: Thread-2 /  / java.lang.IllegalStateException: Uji mogok JONI: laporan mogok otomatis / 	at com.bangjoni.pembacaebook.MainActivity.tanganiUji$lambda$8(MainActivity.kt:149) / 	at com.bangjoni.pembacaebook.MainActivity$$ExternalSyntheticLambda75.run(D8$$SyntheticClass:0) / 	at java.lang.Thread.run(Thread.java:1012) /

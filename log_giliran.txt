@@ -1,0 +1,35 @@
+--------- beginning of main
+12-22 22:59:23.454  8650  8677 I JONIAWAN: pengaturan dari jauh: 8 isian
+12-22 22:59:24.461  8650  8650 I JONIKAMERA: buka layar kamera, cara saja, Android 34, Google sdk_gphone64_x86_64
+12-22 22:59:24.462  8650  8650 I JONIKAMERA: Bantuan AI kamera: mati, kunci AI belum dipasang
+12-22 22:59:24.470  8650  8650 I JONIKAMERA: memulai kamera
+12-22 22:59:24.508  8650  8650 I JONIKAMERA: suara arahan siap
+12-22 22:59:24.519  8650  8650 I JONIKAMERA: pengenal tulisan sudah ada di HP
+12-22 22:59:30.091  8650  8650 I JONIKAMERA: kamera terpasang, lampu tersedia: false
+12-22 22:59:30.091  8650  8650 I JONIKAMERA: ucap: This phone has no flashlight.
+12-22 22:59:30.101  8650  8650 I JONIKAMERA: ucap: Camera ready. Point at the page. AI is not set up, the phone reads.
+12-22 22:59:30.200  8650  8730 I JONIKAMERA: bingkai kamera pertama diterima 480x640
+12-22 22:59:32.185  8650  8730 I JONIKAMERA: arahan: pas
+12-22 22:59:34.187  8650  8730 I JONIKAMERA: memotret
+12-22 22:59:34.881  8650  8730 I JONIKAMERA: foto diterima 480x640
+12-22 22:59:35.684  8650  8764 I JONIKAMERA: foto terbaca 8 baris, dibaca the phone: Halaman satu / llmu adalah cahaya yang / menerangi hati manusia / dan jalan kehidupan kita / setiap hari tanpa henti / maka belajarlah dengan / sabar dan tekun selalu / agar hidup penuh berkah
+12-22 22:59:35.745  8650  8650 I JONIKAMERA: membacakan 9 baris
+12-22 22:59:50.026  8650  8730 I JONIKAMERA: bingkai ke-30, ada tulisan di 3 bingkai
+12-22 22:59:53.955  8650  8650 I JONIKAMERA: bacaan selesai, giliran arahan kamera
+12-22 22:59:53.956  8650  8650 I JONIKAMERA: arahan: balik
+12-22 23:00:02.961  8650  8674 I JONIKAMERA: uji: halaman dibalik
+12-22 23:00:03.763  8650  8730 I JONIKAMERA: arahan: pas
+12-22 23:00:05.941  8650  8730 I JONIKAMERA: memotret
+12-22 23:00:06.569  8650  8730 I JONIKAMERA: foto diterima 480x640
+12-22 23:00:07.265  8650  8892 I JONIKAMERA: foto terbaca 8 baris, dibaca the phone: Halaman dua / Sabar itu indah sekali / orang yang sabar akan / mendapat pahala besar / jangan mudah menyerah / teruslah berusaha keras / dan berdoa kepada Allah / semoga dimudahkan urusan
+12-22 23:00:07.959  8650  8650 I JONIKAMERA: membacakan 9 baris
+12-22 23:00:10.264  8650  8730 I JONIKAMERA: bingkai ke-60, ada tulisan di 19 bingkai
+12-22 23:00:24.809  8650  8650 I JONIKAMERA: bacaan selesai, giliran arahan kamera
+12-22 23:00:24.811  8650  8650 I JONIKAMERA: arahan: balik
+12-22 23:00:29.949  8650  8730 I JONIKAMERA: bingkai ke-90, ada tulisan di 25 bingkai
+12-22 23:00:34.881  8650  8730 I JONIKAMERA: arahan: ganti_halaman
+12-22 23:00:41.147  8650  8730 I JONIKAMERA: arahan: ganti_halaman
+12-22 23:00:47.524  8650  8730 I JONIKAMERA: arahan: ganti_halaman
+12-22 23:00:53.819  8650  8730 I JONIKAMERA: arahan: ganti_halaman
+12-22 23:00:54.642  8650  8730 I JONIKAMERA: bingkai ke-120, ada tulisan di 55 bingkai
+12-22 23:01:00.030  8650  8730 I JONIKAMERA: arahan: ganti_halaman
