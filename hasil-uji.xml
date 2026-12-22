@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bangjoni.pembacaebook.LogikaTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-22T22:50:27.141Z" hostname="runnervmee2he" time="0.164">
+  <properties/>
+  <testcase name="halamanAi" classname="com.bangjoni.pembacaebook.LogikaTest" time="0.005"/>
+  <testcase name="penilaiHalaman" classname="com.bangjoni.pembacaebook.LogikaTest" time="0.002"/>
+  <testcase name="warnaSekitar" classname="com.bangjoni.pembacaebook.LogikaTest" time="0.0"/>
+  <testcase name="perluAi" classname="com.bangjoni.pembacaebook.LogikaTest" time="0.004"/>
+  <testcase name="teksDanBab" classname="com.bangjoni.pembacaebook.LogikaTest" time="0.0"/>
+  <testcase name="ikonDibuang" classname="com.bangjoni.pembacaebook.LogikaTest" time="0.002"/>
+  <testcase name="cari" classname="com.bangjoni.pembacaebook.LogikaTest" time="0.001"/>
+  <testcase name="docx" classname="com.bangjoni.pembacaebook.LogikaTest" time="0.002"/>
+  <testcase name="epub" classname="com.bangjoni.pembacaebook.LogikaTest" time="0.008"/>
+  <testcase name="html" classname="com.bangjoni.pembacaebook.LogikaTest" time="0.0"/>
+  <testcase name="uang" classname="com.bangjoni.pembacaebook.LogikaTest" time="0.116"/>
+  <testcase name="kamus" classname="com.bangjoni.pembacaebook.LogikaTest" time="0.008"/>
+  <testcase name="markdown" classname="com.bangjoni.pembacaebook.LogikaTest" time="0.001"/>
+  <testcase name="kameraArah" classname="com.bangjoni.pembacaebook.LogikaTest" time="0.0"/>
+  <testcase name="pengodean" classname="com.bangjoni.pembacaebook.LogikaTest" time="0.001"/>
+  <testcase name="lompatDanRentang" classname="com.bangjoni.pembacaebook.LogikaTest" time="0.001"/>
+  <testcase name="potongUcapan" classname="com.bangjoni.pembacaebook.LogikaTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bangjoni.pembacaebook.Logika3Test" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-22T22:50:27.065Z" hostname="runnervmee2he" time="0.07">
+  <properties/>
+  <testcase name="tandaAi" classname="com.bangjoni.pembacaebook.Logika3Test" time="0.002"/>
+  <testcase name="kepalaBenda" classname="com.bangjoni.pembacaebook.Logika3Test" time="0.0"/>
+  <testcase name="labelUang" classname="com.bangjoni.pembacaebook.Logika3Test" time="0.002"/>
+  <testcase name="tambalanDirakit" classname="com.bangjoni.pembacaebook.Logika3Test" time="0.045"/>
+  <testcase name="pasanganKataSalahBaca" classname="com.bangjoni.pembacaebook.Logika3Test" time="0.001"/>
+  <testcase name="cocokkanAiUang" classname="com.bangjoni.pembacaebook.Logika3Test" time="0.0"/>
+  <testcase name="warnaBelajar" classname="com.bangjoni.pembacaebook.Logika3Test" time="0.003"/>
+  <testcase name="nomorDokumen" classname="com.bangjoni.pembacaebook.Logika3Test" time="0.006"/>
+  <testcase name="sidikBolakBalik" classname="com.bangjoni.pembacaebook.Logika3Test" time="0.002"/>
+  <testcase name="perbaikiKata" classname="com.bangjoni.pembacaebook.Logika3Test" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bangjoni.pembacaebook.EksporTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-22T22:50:26.850Z" hostname="runnervmee2he" time="0.066">
+  <properties/>
+  <testcase name="arahTulisan" classname="com.bangjoni.pembacaebook.EksporTest" time="0.016"/>
+  <testcase name="rtf" classname="com.bangjoni.pembacaebook.EksporTest" time="0.011"/>
+  <testcase name="docx" classname="com.bangjoni.pembacaebook.EksporTest" time="0.013"/>
+  <testcase name="epub" classname="com.bangjoni.pembacaebook.EksporTest" time="0.02"/>
+  <testcase name="html" classname="com.bangjoni.pembacaebook.EksporTest" time="0.0"/>
+  <testcase name="potongBagian" classname="com.bangjoni.pembacaebook.EksporTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bangjoni.pembacaebook.Logika2Test" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-22T22:50:27.022Z" hostname="runnervmee2he" time="0.039">
+  <properties/>
+  <testcase name="cocokBenda" classname="com.bangjoni.pembacaebook.Logika2Test" time="0.003"/>
+  <testcase name="ketajamanDanSkor" classname="com.bangjoni.pembacaebook.Logika2Test" time="0.001"/>
+  <testcase name="rupiahTigaBukti" classname="com.bangjoni.pembacaebook.Logika2Test" time="0.004"/>
+  <testcase name="bersihkanHalaman" classname="com.bangjoni.pembacaebook.Logika2Test" time="0.001"/>
+  <testcase name="susunKalimat" classname="com.bangjoni.pembacaebook.Logika2Test" time="0.004"/>
+  <testcase name="qris" classname="com.bangjoni.pembacaebook.Logika2Test" time="0.017"/>
+  <testcase name="rupiahWarna" classname="com.bangjoni.pembacaebook.Logika2Test" time="0.001"/>
+  <testcase name="duaKolom" classname="com.bangjoni.pembacaebook.Logika2Test" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bangjoni.pembacaebook.FormatTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-22T22:50:26.924Z" hostname="runnervmee2he" time="0.094">
+  <properties/>
+  <testcase name="aksara" classname="com.bangjoni.pembacaebook.FormatTest" time="0.019"/>
+  <testcase name="segmen" classname="com.bangjoni.pembacaebook.FormatTest" time="0.003"/>
+  <testcase name="palmdoc" classname="com.bangjoni.pembacaebook.FormatTest" time="0.001"/>
+  <testcase name="kepalaKaki" classname="com.bangjoni.pembacaebook.FormatTest" time="0.004"/>
+  <testcase name="relokasi" classname="com.bangjoni.pembacaebook.FormatTest" time="0.003"/>
+  <testcase name="doc" classname="com.bangjoni.pembacaebook.FormatTest" time="0.008"/>
+  <testcase name="fb2" classname="com.bangjoni.pembacaebook.FormatTest" time="0.008"/>
+  <testcase name="odt" classname="com.bangjoni.pembacaebook.FormatTest" time="0.013"/>
+  <testcase name="rtf" classname="com.bangjoni.pembacaebook.FormatTest" time="0.008"/>
+  <testcase name="docx" classname="com.bangjoni.pembacaebook.FormatTest" time="0.006"/>
+  <testcase name="urut" classname="com.bangjoni.pembacaebook.FormatTest" time="0.003"/>
+  <testcase name="suara" classname="com.bangjoni.pembacaebook.FormatTest" time="0.003"/>
+  <testcase name="daftarIsiDanArab" classname="com.bangjoni.pembacaebook.FormatTest" time="0.003"/>
+  <testcase name="docKasar" classname="com.bangjoni.pembacaebook.FormatTest" time="0.001"/>
+  <testcase name="rapikan" classname="com.bangjoni.pembacaebook.FormatTest" time="0.006"/>
+  <testcase name="gabungPintar" classname="com.bangjoni.pembacaebook.FormatTest" time="0.003"/>
+  <testcase name="mobiTanpaPadat" classname="com.bangjoni.pembacaebook.FormatTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.bangjoni.pembacaebook.TeksTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-22T22:50:27.307Z" hostname="runnervmee2he" time="0.143">
+  <properties/>
+  <testcase name="lengkap" classname="com.bangjoni.pembacaebook.TeksTest" time="0.143"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

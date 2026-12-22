@@ -1,0 +1,65 @@
+Gambar resmi terkumpul: 52
+Sidik dibuat: 1248
+Uji sidik saja (tanpa angka dan warna): {'benar': 181, 'belum_yakin': 130, 'salah': 1}
+Salah: TE2016-2000-belakang -> 50000 (0.81 vs 0.75)
+Skor terbaik per nominal 100000: [np.float64(0.81), np.float64(0.73), np.float64(0.79), np.float64(0.75), np.float64(0.74), np.float64(0.68), np.float64(0.77), np.float64(0.74), np.float64(0.67), np.float64(0.8), np.float64(0.76), np.float64(0.74), np.float64(0.75), np.float64(0.69), np.float64(0.71), np.float64(0.78), np.float64(0.78), np.float64(0.76), np.float64(0.77), np.float64(0.81), np.float64(0.7), np.float64(0.78), np.float64(0.74), np.float64(0.72), np.float64(0.73), np.float64(0.77), np.float64(0.66), np.float64(0.75), np.float64(0.71), np.float64(0.73), np.float64(0.77), np.float64(0.57), np.float64(0.67), np.float64(0.61), np.float64(0.69), np.float64(0.59), np.float64(0.83), np.float64(0.81), np.float64(0.74), np.float64(0.72), np.float64(0.75), np.float64(0.69), np.float64(0.79), np.float64(0.75), np.float64(0.76), np.float64(0.82), np.float64(0.73), np.float64(0.81), np.float64(0.74), np.float64(0.67), np.float64(0.72), np.float64(0.75), np.float64(0.75), np.float64(0.73), np.float64(0.76), np.float64(0.68), np.float64(0.75), np.float64(0.75), np.float64(0.59), np.float64(0.7)]
+Skor terbaik per nominal 50000: [np.float64(0.73), np.float64(0.79), np.float64(0.73), np.float64(0.68), np.float64(0.81), np.float64(0.56), np.float64(0.78), np.float64(0.7), np.float64(0.63), np.float64(0.74), np.float64(0.77), np.float64(0.71), np.float64(0.64), np.float64(0.74), np.float64(0.73), np.float64(0.73), np.float64(0.79), np.float64(0.68), np.float64(0.72), np.float64(0.73), np.float64(0.75), np.float64(0.78), np.float64(0.76), np.float64(0.69), np.float64(0.7), np.float64(0.73), np.float64(0.79), np.float64(0.77), np.float64(0.77), np.float64(0.68), np.float64(0.79), np.float64(0.61), np.float64(0.69), np.float64(0.75), np.float64(0.62), np.float64(0.62), np.float64(0.7), np.float64(0.73), np.float64(0.71), np.float64(0.77), np.float64(0.77), np.float64(0.67), np.float64(0.76), np.float64(0.75), np.float64(0.6), np.float64(0.72), np.float64(0.78), np.float64(0.78)]
+Skor terbaik per nominal 20000: [np.float64(0.75), np.float64(0.77), np.float64(0.76), np.float64(0.74), np.float64(0.71), np.float64(0.82), np.float64(0.67), np.float64(0.7), np.float64(0.74), np.float64(0.75), np.float64(0.65), np.float64(0.73), np.float64(0.83), np.float64(0.81), np.float64(0.72), np.float64(0.73), np.float64(0.76), np.float64(0.74), np.float64(0.81), np.float64(0.76), np.float64(0.64), np.float64(0.69), np.float64(0.73), np.float64(0.7), np.float64(0.73), np.float64(0.67), np.float64(0.61), np.float64(0.75), np.float64(0.7), np.float64(0.69), np.float64(0.71), np.float64(0.7), np.float64(0.68), np.float64(0.72), np.float64(0.64), np.float64(0.67), np.float64(0.73), np.float64(0.68), np.float64(0.67), np.float64(0.7), np.float64(0.74), np.float64(0.69), np.float64(0.77), np.float64(0.79), np.float64(0.67), np.float64(0.78), np.float64(0.67), np.float64(0.58)]
+Skor terbaik per nominal 10000: [np.float64(0.75), np.float64(0.76), np.float64(0.68), np.float64(0.78), np.float64(0.75), np.float64(0.62), np.float64(0.77), np.float64(0.67), np.float64(0.69), np.float64(0.62), np.float64(0.69), np.float64(0.65), np.float64(0.8), np.float64(0.79), np.float64(0.69), np.float64(0.73), np.float64(0.71), np.float64(0.74), np.float64(0.71), np.float64(0.72), np.float64(0.71), np.float64(0.78), np.float64(0.73), np.float64(0.75), np.float64(0.78), np.float64(0.69), np.float64(0.69), np.float64(0.71), np.float64(0.65), np.float64(0.67), np.float64(0.69), np.float64(0.76), np.float64(0.67), np.float64(0.72), np.float64(0.69), np.float64(0.72), np.float64(0.76), np.float64(0.75), np.float64(0.73), np.float64(0.79), np.float64(0.74), np.float64(0.73), np.float64(0.74), np.float64(0.77), np.float64(0.49), np.float64(0.74), np.float64(0.79), np.float64(0.66)]
+Skor terbaik per nominal 5000: [np.float64(0.58), np.float64(0.67), np.float64(0.74), np.float64(0.76), np.float64(0.79), np.float64(0.77), np.float64(0.69), np.float64(0.61), np.float64(0.66), np.float64(0.68), np.float64(0.65), np.float64(0.69), np.float64(0.76), np.float64(0.72), np.float64(0.8), np.float64(0.74), np.float64(0.75), np.float64(0.84), np.float64(0.73), np.float64(0.73), np.float64(0.78), np.float64(0.81), np.float64(0.82), np.float64(0.63), np.float64(0.85), np.float64(0.67), np.float64(0.7), np.float64(0.69), np.float64(0.76), np.float64(0.65), np.float64(0.7), np.float64(0.66), np.float64(0.79), np.float64(0.81), np.float64(0.67), np.float64(0.6)]
+Skor terbaik per nominal 2000: [np.float64(0.69), np.float64(0.79), np.float64(0.72), np.float64(0.73), np.float64(0.74), np.float64(0.73), np.float64(0.73), np.float64(0.63), np.float64(0.61), np.float64(0.72), np.float64(0.68), np.float64(0.63), np.float64(0.84), np.float64(0.79), np.float64(0.74), np.float64(0.78), np.float64(0.81), np.float64(0.76), np.float64(0.81), np.float64(0.77), np.float64(0.7), np.float64(0.81), np.float64(0.81), np.float64(0.78), np.float64(0.67), np.float64(0.78), np.float64(0.66), np.float64(0.66), np.float64(0.71), np.float64(0.73), np.float64(0.73), np.float64(0.75), np.float64(0.84), np.float64(0.77), np.float64(0.73), np.float64(0.68)]
+Skor terbaik per nominal 1000: [np.float64(0.75), np.float64(0.73), np.float64(0.72), np.float64(0.79), np.float64(0.74), np.float64(0.78), np.float64(0.63), np.float64(0.62), np.float64(0.73), np.float64(0.67), np.float64(0.71), np.float64(0.65), np.float64(0.8), np.float64(0.82), np.float64(0.76), np.float64(0.74), np.float64(0.78), np.float64(0.73), np.float64(0.8), np.float64(0.76), np.float64(0.72), np.float64(0.71), np.float64(0.76), np.float64(0.82), np.float64(0.79), np.float64(0.77), np.float64(0.6), np.float64(0.77), np.float64(0.6), np.float64(0.7), np.float64(0.75), np.float64(0.74), np.float64(0.68), np.float64(0.75), np.float64(0.76), np.float64(0.53)]
+
+Catatan unduhan:
+TE2022-100000-depan: 1609x693 dari https://www.bi.go.id/Gambar%20Uang/TE2022/TE-2022-100000-depan.JPG
+TE2016-100000-depan: 799x343 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertas2016TerbarudanUV/100000-TE2016-depan.jpg
+TE2022-100000-belakang: 1611x693 dari https://www.bi.go.id/Gambar%20Uang/TE2022/TE-2022-100000-belakang.JPG
+TE2016-100000-belakang: 799x343 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertas2016TerbarudanUV/100000-TE2016-belakang.jpg
+TE2022-50000-depan: 1601x713 dari https://www.bi.go.id/Gambar%20Uang/TE2022/TE-2022-50000-depan.JPG
+TE2016-50000-depan: 799x349 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertas2016TerbarudanUV/50000-TE2016-depan.jpg
+TE2022-50000-belakang: 1599x713 dari https://www.bi.go.id/Gambar%20Uang/TE2022/TE-2022-50000-belakang.JPG
+TE2016-50000-belakang: 799x349 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertas2016TerbarudanUV/50000-TE2016-belakang.jpg
+TE2022-20000-depan: 1545x713 dari https://www.bi.go.id/Gambar%20Uang/TE2022/TE-2022-20000-depan.JPG
+TE2016-20000-depan: 799x353 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertas2016TerbarudanUV/20000-TE2016-depan.jpg
+TE2022-20000-belakang: 1541x711 dari https://www.bi.go.id/Gambar%20Uang/TE2022/TE-2022-20000-belakang.JPG
+TE2016-20000-belakang: 799x353 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertas2016TerbarudanUV/20000-TE2016-belakang.jpg
+TE2022-10000-depan: 1491x713 dari https://www.bi.go.id/Gambar%20Uang/TE2022/TE-2022-10000-depan.JPG
+TE2016-10000-depan: 799x359 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertas2016TerbarudanUV/10000-TE2016-depan.jpg
+TE2022-10000-belakang: 1491x711 dari https://www.bi.go.id/Gambar%20Uang/TE2022/TE-2022-10000-belakang.JPG
+TE2016-10000-belakang: 799x359 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertas2016TerbarudanUV/10000-TE2016-belakang.jpg
+TE2022-5000-depan: 1435x713 dari https://www.bi.go.id/Gambar%20Uang/TE2022/TE-2022-5000-depan.JPG
+TE2016-5000-depan: 799x363 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertas2016TerbarudanUV/5000-TE2016-depan.jpg
+TE2022-5000-belakang: 1433x713 dari https://www.bi.go.id/Gambar%20Uang/TE2022/TE-2022-5000-belakang.JPG
+TE2016-5000-belakang: 799x363 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertas2016TerbarudanUV/5000-TE2016-belakang.jpg
+TE2022-2000-depan: 1381x711 dari https://www.bi.go.id/Gambar%20Uang/TE2022/TE-2022-2000-depan.JPG
+TE2016-2000-depan: 799x369 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertas2016TerbarudanUV/2000-TE2016-depan.jpg
+TE2022-2000-belakang: 1381x713 dari https://www.bi.go.id/Gambar%20Uang/TE2022/TE-2022-2000-belakang.JPG
+TE2016-2000-belakang: 799x369 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertas2016TerbarudanUV/2000-TE2016-belakang.jpg
+TE2022-1000-depan: 1327x713 dari https://www.bi.go.id/Gambar%20Uang/TE2022/TE-2022-1000-depan.JPG
+TE2016-1000-depan: 799x369 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertas2016TerbarudanUV/1000-TE2016-depan.jpg
+TE2022-1000-belakang: 1323x713 dari https://www.bi.go.id/Gambar%20Uang/TE2022/TE-2022-1000-belakang.JPG
+TE2016-1000-belakang: 799x369 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertas2016TerbarudanUV/1000-TE2016-belakang.jpg
+lama37-0: 1141x487 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertasLama/100Ribu%20Belakang%20-%202014.JPG
+lama37-1: 1141x489 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertasLama/100Ribu%20Depan%20-%202014.JPG
+lama36-0: 897x385 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertasLama/100000_2011a.png
+lama36-1: 899x385 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertasLama/100000_2011b.png
+lama146-0: 1783x763 dari https://www.bi.go.id/Gambar%20Uang/2024/Rp100000-2004-belakang-spesimen.jpg
+lama146-1: 1789x759 dari https://www.bi.go.id/Gambar%20Uang/2024/Rp100000-2004-depan-spesimen.jpg
+lama31-0: 899x389 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertasLama/50000_2005a.png
+lama31-1: 899x389 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertasLama/50000_2005b.png
+lama35-0: 899x391 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertasLama/50000_2011a.png
+lama35-1: 899x391 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertasLama/50000_2011b.png
+lama144-0: 899x393 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertasLama/20000_2011a.png
+lama144-1: 899x393 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertasLama/20000_2011b.png
+lama147-0: 1725x755 dari https://www.bi.go.id/Gambar%20Uang/2024/Rp20000-2004-belakang-spesimen.jpg
+lama147-1: 1727x759 dari https://www.bi.go.id/Gambar%20Uang/2024/Rp20000-2004-depan-spesimen.jpg
+lama30-0: 899x403 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertasLama/10000_2005a.png
+lama30-1: 899x403 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertasLama/10000_2005b.png
+lama33-0: 899x403 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertasLama/10000_2010a.png
+lama33-1: 899x403 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertasLama/10000_2010b.png
+lama148-0: 1841x831 dari https://www.bi.go.id/Gambar%20Uang/2024/Rp5000-2001-belakang-spesimen.jpg
+lama148-1: 1845x833 dari https://www.bi.go.id/Gambar%20Uang/2024/Rp5000-2001-depan-spesimen.jpg
+lama32-0: 1075x497 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertasLama/2Ribu%20Belakang%20-%202009.JPG
+lama32-1: 1107x503 dari https://www.bi.go.id/id/rupiah/gambar-uang/PublishingImages/Lists/Uang%20Kertas/UangKertasLama/2Ribu%20Depan%20-%202009.JPG
+lama149-0: 1661x759 dari https://www.bi.go.id/Gambar%20Uang/2024/Rp1000-2000-belakang-spesimen.jpg
+lama149-1: 1663x759 dari https://www.bi.go.id/Gambar%20Uang/2024/Rp1000-2000-depan-spesimen.jpg
