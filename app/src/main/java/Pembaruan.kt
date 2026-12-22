@@ -22,7 +22,17 @@ object Pembaruan {
     @Volatile
     var alamatUji: String? = null
 
-    class Info(val kode: Int, val nama: String, val sha: String, val catatan: String, val apk: String, val saluran: String)
+    class Berkas(val url: String, val sha: String, val ukuran: Long)
+    class Tambalan(val dari: String, val ke: String, val berkas: Berkas)
+
+    class Info(val kode: Int, val nama: String, val sha: String, val catatan: String, val apk: String, val saluran: String,
+               val ukuran: Long = 0, val varian: Map<String, Berkas> = emptyMap(), val tambalan: List<Tambalan> = emptyList())
+
+    // Cara mengunduh yang dipilih: tambalan (hanya perbedaan) bila cocok dengan APK terpasang, atau APK utuh
+    // yang sesuai jenis HP (64-bit lebih kecil). penuh selalu diisi sebagai cadangan bila tambalan gagal.
+    class Rencana(val penuh: Berkas, val ke: String, val tambalan: Berkas?) {
+        val ukuranUnduh get() = tambalan?.ukuran ?: penuh.ukuran
+    }
 
     class GagalPembaruan(val jenis: String, pesan: String = "") : Exception(pesan)
 
@@ -62,7 +72,63 @@ object Pembaruan {
         if (!alamatApk.startsWith(DASAR)) throw GagalPembaruan("rusak", "alamat APK di luar repo")
         val sha = j.optString("sha256").lowercase()
         if (!Regex("^[0-9a-f]{64}$").matches(sha)) throw GagalPembaruan("rusak", "sidik jari tidak sah")
-        return Info(j.optInt("versionCode"), j.optString("versionName"), sha, j.optString("catatan"), alamatApk, saluran)
+        val dasar = alamat.substringBeforeLast('/') + "/"
+        // Berkas tambahan (varian per jenis HP dan tambalan) yang alamat atau sidik jarinya tidak sah diabaikan saja.
+        fun berkas(o: JSONObject?, kunciUrl: String): Berkas? {
+            if (o == null) return null
+            val n = o.optString(kunciUrl)
+            val url = if (n.startsWith("https://")) n else dasar + n
+            val h = o.optString("sha256").lowercase()
+            if (n.isBlank() || !url.startsWith(DASAR) || !Regex("^[0-9a-f]{64}$").matches(h)) return null
+            return Berkas(url, h, o.optLong("ukuran", 0L))
+        }
+        val varian = HashMap<String, Berkas>()
+        j.optJSONObject("varian")?.let { v -> for (k in v.keys()) berkas(v.optJSONObject(k), "apk")?.let { varian[k] = it } }
+        val tambalan = ArrayList<Tambalan>()
+        j.optJSONArray("tambalan")?.let { a ->
+            for (x in 0 until a.length()) {
+                val o = a.optJSONObject(x) ?: continue
+                val b = berkas(o, "berkas") ?: continue
+                tambalan.add(Tambalan(o.optString("dari").lowercase(), o.optString("ke"), b))
+            }
+        }
+        return Info(j.optInt("versionCode"), j.optString("versionName"), sha, j.optString("catatan"), alamatApk, saluran,
+            j.optLong("ukuran", 0L), varian, tambalan)
+    }
+
+    // Sidik jari APK yang sedang terpasang (disimpan supaya tidak dihitung ulang setiap kali).
+    fun shaTerpasang(c: Context): String {
+        val f = File(c.applicationInfo.sourceDir)
+        val tanda = "${f.length()}_${f.lastModified()}"
+        val p = prefs(c)
+        if (p.getString("sha_tanda", "") == tanda) p.getString("sha_terpasang", "")?.let { if (it.isNotEmpty()) return it }
+        val md = MessageDigest.getInstance("SHA-256")
+        f.inputStream().use { s ->
+            val buf = ByteArray(1 shl 16)
+            while (true) {
+                val n = s.read(buf)
+                if (n < 0) break
+                md.update(buf, 0, n)
+            }
+        }
+        val h = md.digest().joinToString("") { "%02x".format(it) }
+        p.edit().putString("sha_tanda", tanda).putString("sha_terpasang", h).apply()
+        return h
+    }
+
+    // Dipanggil dari utas latar (menghitung sidik jari APK terpasang).
+    fun rencana(c: Context, i: Info): Rencana {
+        val ke = Build.SUPPORTED_ABIS.firstOrNull { i.varian.containsKey(it) } ?: "universal"
+        val penuh = i.varian[ke] ?: Berkas(i.apk, i.sha, i.ukuran)
+        val tb = if (i.tambalan.isEmpty()) null else try {
+            val h = shaTerpasang(c)
+            i.tambalan.firstOrNull { it.dari == h && it.ke == ke }?.berkas
+        } catch (e: Exception) {
+            null
+        }
+        // Tambalan hanya dipakai bila jauh lebih kecil dari APK utuh.
+        val pakai = if (tb != null && (penuh.ukuran <= 0 || tb.ukuran < penuh.ukuran * 7 / 10)) tb else null
+        return Rencana(penuh, ke, pakai)
     }
 
     // Versi terbaru yang lebih baru dari yang terpasang, atau null bila sudah terbaru.
@@ -84,12 +150,10 @@ object Pembaruan {
 
     fun berkas(c: Context): File = File(File(c.cacheDir, "pembaruan").apply { mkdirs() }, "JONI-Pembaca-Ebook-baru.apk")
 
-    // Mengunduh APK, lalu memeriksa sidik jari dan tanda tangannya.
-    fun unduh(c: Context, i: Info, kemajuan: (Int) -> Unit, batal: () -> Boolean): File {
-        val f = berkas(c)
+    private fun unduhBerkas(b: Berkas, f: File, kemajuan: (Int) -> Unit, batal: () -> Boolean) {
         f.delete()
         val s = try {
-            URL(i.apk).openConnection() as HttpURLConnection
+            URL(b.url).openConnection() as HttpURLConnection
         } catch (e: Exception) {
             throw GagalPembaruan("jaringan", e.message ?: "")
         }
@@ -97,7 +161,7 @@ object Pembaruan {
             s.connectTimeout = 15000
             s.readTimeout = 30000
             if (s.responseCode != 200) throw GagalPembaruan("jaringan", "HTTP ${s.responseCode}")
-            val total = s.contentLengthLong
+            val total = if (s.contentLengthLong > 0) s.contentLengthLong else b.ukuran
             val md = MessageDigest.getInstance("SHA-256")
             var dapat = 0L
             var persenAkhir = -1
@@ -112,7 +176,7 @@ object Pembaruan {
                         md.update(buf, 0, n)
                         dapat += n
                         if (total > 0) {
-                            val p = (dapat * 100 / total).toInt()
+                            val p = (dapat * 100 / total).toInt().coerceAtMost(100)
                             if (p != persenAkhir) {
                                 persenAkhir = p
                                 kemajuan(p)
@@ -122,10 +186,7 @@ object Pembaruan {
                 }
             }
             val sha = md.digest().joinToString("") { "%02x".format(it) }
-            if (sha != i.sha) {
-                f.delete()
-                throw GagalPembaruan("sidik_jari", "diharapkan ${i.sha.take(12)}, didapat ${sha.take(12)}")
-            }
+            if (sha != b.sha) throw GagalPembaruan("sidik_jari", "diharapkan ${b.sha.take(12)}, didapat ${sha.take(12)}")
         } catch (e: GagalPembaruan) {
             f.delete()
             throw e
@@ -135,6 +196,49 @@ object Pembaruan {
         } finally {
             s.disconnect()
         }
+    }
+
+    private fun shaBerkas(f: File): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        f.inputStream().use { s ->
+            val buf = ByteArray(1 shl 16)
+            while (true) {
+                val n = s.read(buf)
+                if (n < 0) break
+                md.update(buf, 0, n)
+            }
+        }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    // Mengunduh pembaruan (tambalan lalu dirakit, atau APK utuh), lalu memeriksa sidik jari dan tanda tangannya.
+    // Bila tambalan gagal dengan cara apa pun (selain dibatalkan), APK utuh diunduh sebagai cadangan.
+    fun unduh(c: Context, i: Info, r: Rencana, kemajuan: (Int) -> Unit, batal: () -> Boolean, catat: (String) -> Unit = {}): File {
+        val f = berkas(c)
+        val tb = r.tambalan
+        var selesai = false
+        if (tb != null) {
+            val ft = File(f.parentFile, "tambalan.jtb")
+            try {
+                unduhBerkas(tb, ft, kemajuan, batal)
+                catat("tambalan terunduh ${tb.ukuran} bita, merakit APK")
+                Tambal.terapkan(File(c.applicationInfo.sourceDir), ft, f) { batal() }
+                val h = shaBerkas(f)
+                if (h != r.penuh.sha) throw GagalPembaruan("sidik_jari", "hasil rakitan tidak cocok")
+                catat("tambalan dirakit, sidik jari cocok")
+                selesai = true
+            } catch (e: Exception) {
+                if (batal() || (e as? GagalPembaruan)?.jenis == "batal") {
+                    ft.delete(); f.delete()
+                    throw GagalPembaruan("batal")
+                }
+                catat("tambalan gagal (${e.message}), mengunduh APK utuh")
+                f.delete()
+            } finally {
+                ft.delete()
+            }
+        }
+        if (!selesai) unduhBerkas(r.penuh, f, kemajuan, batal)
         if (!tandaTanganSama(c, f)) {
             f.delete()
             throw GagalPembaruan("tanda_tangan")

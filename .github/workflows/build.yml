@@ -2,7 +2,7 @@ name: Buat APK
 on:
   push:
     branches: [main]
-    paths-ignore: ['firebase/**', '.github/workflows/firebase.yml', '.github/workflows/latih.yml']
+    paths-ignore: ['firebase/**', '.github/workflows/firebase.yml', '.github/workflows/latih.yml', '.github/workflows/rilis.yml', '.github/rilis-permintaan.txt']
   workflow_dispatch:
     inputs:
       otomatis:
@@ -78,9 +78,13 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/hasil
-          APK=$(ls app/build/outputs/apk/release/*.apk 2>/dev/null | head -1)
-          if [ "${{ steps.buat.outcome }}" = "success" ] && [ -n "$APK" ]; then
-            cp "$APK" /tmp/hasil/JONI-Pembaca-Ebook.apk
+          R=app/build/outputs/apk/release
+          if [ "${{ steps.buat.outcome }}" = "success" ] && [ -f $R/app-universal-release.apk ] && [ -f $R/app-arm64-v8a-release.apk ]; then
+            cp $R/app-universal-release.apk /tmp/hasil/JONI-Pembaca-Ebook.apk
+            cp $R/app-arm64-v8a-release.apk /tmp/hasil/JONI-Pembaca-Ebook-arm64.apk
+            # Tambalan uji (universal ke arm64) untuk menguji perakitan tambalan di emulator.
+            sudo apt-get install -y -qq bsdiff > /dev/null 2>&1
+            python3 .github/tambalan.py buat /tmp/hasil/JONI-Pembaca-Ebook.apk /tmp/hasil/JONI-Pembaca-Ebook-arm64.apk /tmp/hasil/uji-tambalan.jtb | tee /tmp/hasil/tambalan.txt || echo "::warning::tambalan uji gagal dibuat"
             echo "BERHASIL build ${{ github.run_number }} commit ${{ github.sha }}" > /tmp/hasil/status.txt
           else
             echo "GAGAL build ${{ github.run_number }} commit ${{ github.sha }}" > /tmp/hasil/status.txt
@@ -118,8 +122,20 @@ jobs:
           KOMIT_APK=$(git -C hasil rev-parse HEAD)
           SHA=$(sha256sum hasil/JONI-Pembaca-Ebook.apk | cut -d' ' -f1)
           D=https://raw.githubusercontent.com/${{ github.repository }}
-          mkdir -p /tmp/tes && cd /tmp/tes
-          echo "{\"versionCode\":99999,\"versionName\":\"9.9.9\",\"sha256\":\"$SHA\",\"catatan\":\"Uji pembaruan.\",\"apk\":\"$D/$KOMIT_APK/JONI-Pembaca-Ebook.apk\"}" > benar.json
+          mkdir -p /tmp/tes
+          # Uji tambalan: APK terpasang (universal) ditambal menjadi APK arm64 di dalam aplikasi.
+          python3 - "$D/$KOMIT_APK" hasil /tmp/tes/benar.json <<'PY'
+          import hashlib, json, os, sys
+          d, h, out = sys.argv[1:]
+          def sha(f): return hashlib.sha256(open(f, "rb").read()).hexdigest()
+          u, a, t = (os.path.join(h, f) for f in ("JONI-Pembaca-Ebook.apk", "JONI-Pembaca-Ebook-arm64.apk", "uji-tambalan.jtb"))
+          j = {"versionCode": 99999, "versionName": "9.9.9", "sha256": sha(u), "catatan": "Uji pembaruan.", "apk": d + "/JONI-Pembaca-Ebook.apk",
+               "ukuran": os.path.getsize(u), "varian": {"arm64-v8a": {"apk": d + "/JONI-Pembaca-Ebook-arm64.apk", "sha256": sha(a), "ukuran": os.path.getsize(a)}}}
+          if os.path.exists(t):
+              j["tambalan"] = [{"dari": sha(u), "ke": "arm64-v8a", "berkas": d + "/uji-tambalan.jtb", "sha256": sha(t), "ukuran": os.path.getsize(t)}]
+          json.dump(j, open(out, "w"))
+          PY
+          cd /tmp/tes
           echo "{\"versionCode\":99999,\"versionName\":\"9.9.9\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"catatan\":\"Uji salah.\",\"apk\":\"$D/$KOMIT_APK/JONI-Pembaca-Ebook.apk\"}" > salah.json
           git init -q; git config user.email bot@joni; git config user.name bot; git checkout -q -b uji-pembaruan-tes
           git add -A; git commit -qm "Catatan rilis tiruan"
@@ -187,8 +203,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - name: Rilis ke saluran pembaruan
         run: |
+          sudo apt-get install -y -qq bsdiff > /dev/null
+          pip install numpy > /dev/null
           git config user.name "Rilis JONI"; git config user.email rilis@joni
           printf '%s\n' "${{ inputs.catatan }}" > /tmp/catatan.txt
           [ -s /tmp/catatan.txt ] && grep -q . /tmp/catatan.txt || echo "Pengenal diperbarui dari bantuan pengguna." > /tmp/catatan.txt

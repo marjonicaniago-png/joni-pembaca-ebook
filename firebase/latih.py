@@ -183,6 +183,25 @@ def setuju_tetangga(V, L, U):
 
 def uang(data, baru):
     c = [x for x in data if x.get("jenis") == "uang"]
+    # Jawaban yang ditandai salah oleh pengguna (tombol Jawaban Salah): contoh yang sama dibuang.
+    salah = [(x["label"][6:], x["data"]) for x in c if x.get("label", "").startswith("SALAH ")]
+    salah_v = []
+    for l, d in salah:
+        try:
+            salah_v.append((l, sidik(d)))
+        except Exception:
+            pass
+    def ditandai_salah(x):
+        if any(x["data"] == d for _, d in salah):
+            return True
+        try:
+            v = sidik(x["data"])
+        except Exception:
+            return True
+        return any(l == x["label"] and float(v @ w) > 0.97 for l, w in salah_v)
+    c = [x for x in c if not x.get("label", "").startswith("SALAH ") and not ditandai_salah(x)]
+    if salah:
+        lapor(f"Uang: {len(salah)} jawaban ditandai salah oleh pengguna, contohnya tidak dipakai")
     V, L, U, Sb = [], [], [], []
     for x in c:
         p = x["label"].split()

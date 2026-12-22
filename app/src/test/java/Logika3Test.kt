@@ -104,4 +104,56 @@ class Logika3Test {
         assertEquals("USD" to 20.0, Awan2.uangDariLabel("USD 20"))
         assertNull(Awan2.uangDariLabel("uang 20"))
     }
+
+    @Test
+    fun cocokkanAiUang() {
+        assertEquals(Rupiah.AI_PASTI, Rupiah.cocokkanAi(100000, setOf(100000, 1000), null))
+        assertEquals(Rupiah.AI_KEMUNGKINAN, Rupiah.cocokkanAi(10000, emptySet(), null))
+        // Kejadian Joni: AI bilang Rp10.000, padahal bukti HP menunjuk Rp100.000 atau Rp50.000.
+        assertEquals(Rupiah.AI_RAGU, Rupiah.cocokkanAi(10000, setOf(100000), null))
+        assertEquals(Rupiah.AI_RAGU, Rupiah.cocokkanAi(10000, setOf(10000), 50000))
+    }
+
+    private fun jtb(ukuran: Long, kendali: List<LongArray>, selisih: ByteArray, tambah: ByteArray): ByteArray {
+        fun z(b: ByteArray): ByteArray {
+            val o = ByteArrayOutputStream()
+            java.util.zip.DeflaterOutputStream(o).use { it.write(b) }
+            return o.toByteArray()
+        }
+        val k = ByteArrayOutputStream()
+        DataOutputStream(k).use { d -> for (t in kendali) for (x in t) d.writeLong(x) }
+        val ck = z(k.toByteArray()); val cs = z(selisih); val ct = z(tambah)
+        val o = ByteArrayOutputStream()
+        DataOutputStream(o).use { d ->
+            d.write("JTB1".toByteArray()); d.writeLong(ukuran); d.writeLong(ck.size.toLong()); d.writeLong(cs.size.toLong()); d.writeLong(ct.size.toLong())
+            d.write(ck); d.write(cs); d.write(ct)
+        }
+        return o.toByteArray()
+    }
+
+    @Test
+    fun tambalanDirakit() {
+        val lama = ByteArray(200_000) { (it * 7 % 251).toByte() }
+        // Baru: 150000 bita dari lama (dua bita berubah), 1000 bita baru, lalu 40000 bita lama dari posisi 10 (mundur).
+        val baru = ByteArrayOutputStream()
+        val bag1 = lama.copyOfRange(0, 150_000); bag1[5] = 99; bag1[149_999] = 1
+        val sisip = ByteArray(1000) { (it % 13).toByte() }
+        val bag3 = lama.copyOfRange(10, 40_010)
+        baru.write(bag1); baru.write(sisip); baru.write(bag3)
+        val b = baru.toByteArray()
+        val sel = ByteArray(150_000 + 40_000)
+        for (i in 0 until 150_000) sel[i] = (bag1[i] - lama[i]).toByte()
+        val kendali = listOf(longArrayOf(150_000, 1000, 10 - 150_000L), longArrayOf(40_000, 0, 0))
+        val d = java.nio.file.Files.createTempDirectory("tb").toFile()
+        val fl = java.io.File(d, "lama"); fl.writeBytes(lama)
+        val ft = java.io.File(d, "t"); ft.writeBytes(jtb(b.size.toLong(), kendali, sel, sisip))
+        val fk = java.io.File(d, "k")
+        Tambal.terapkan(fl, ft, fk)
+        assertTrue(fk.readBytes().contentEquals(b))
+        // Tambalan rusak ditolak, tidak menghasilkan berkas yang dianggap benar.
+        ft.writeBytes("XXXX".toByteArray() + ByteArray(40))
+        var gagal = false
+        try { Tambal.terapkan(fl, ft, fk) } catch (e: Tambal.GagalTambal) { gagal = true }
+        assertTrue(gagal)
+    }
 }

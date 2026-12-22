@@ -52,6 +52,13 @@ if os.path.exists(os.path.join(d, "log_masuk.txt")):
     pusat = open(os.path.join(d, "log_pusat.txt"), encoding="utf-8", errors="replace").read() if os.path.exists(os.path.join(d, "log_pusat.txt")) else ""
     cek("pengaturan dari jauh terbaca", "pengaturan terbaca" in pusat)
 
+pb = os.path.join(d, "log_pembaruan_benar.txt")
+if os.path.exists(pb):
+    isi = open(pb, encoding="utf-8", errors="replace").read()
+    if "rencana: tambalan" in isi:
+        cek("pembaruan lewat tambalan: dirakit dan sidik jari cocok", "tambalan dirakit, sidik jari cocok" in isi and "tanda tangan cocok" in isi)
+    cek("ukuran unduhan diketahui", "ukuran unduhan" in isi)
+
 teks = "\n".join(hasil)
 print(teks)
 open(os.path.join(d, "penilaian.txt"), "w", encoding="utf-8").write(teks + "\n")

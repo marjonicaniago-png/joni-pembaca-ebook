@@ -79,6 +79,10 @@ class SesiKamera(val mode: String, var bukuId: String?) {
     var uangCalon: Int? = null
     var uangBerturut = 0
     var uangDisebut: Int? = null
+    // Jawaban uang terakhir yang diucapkan (untuk tombol Jawaban Salah).
+    var uangTerakhirLabel: String? = null
+    var uangTerakhirSidik: FloatArray? = null
+    var uangTerakhirDijumlah = false
     var waktuUangTerlihat = 0L
     var waktuTanpaUang = System.currentTimeMillis()
     @Volatile var tanyaAiBerjalan = false
@@ -557,7 +561,10 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
     fun kalimatTotal(): String = if (sesi.total.isEmpty()) Kamera2.kalimatUang(0.0, "IDR", Teks.kode)
         else sesi.total.entries.joinToString(" " + t("uang.dan") + " ") { Kamera2.kalimatUang(Math.round(it.value * 100) / 100.0, it.key, Teks.kode) }
     // Dipanggil dari utas latar (bukan utas utama), karena kurs bisa diambil dari internet.
-    fun sebutUang(nilai: Double, kode: String) {
+    fun sebutUang(nilai: Double, kode: String, sidik: FloatArray? = null) {
+        sesi.uangTerakhirLabel = kode + " " + Awan2.angkaPolos(nilai)
+        sesi.uangTerakhirSidik = sidik
+        sesi.uangTerakhirDijumlah = sesi.jumlahkan
         var kalimat = Kamera2.kalimatUang(nilai, kode, Teks.kode)
         if (kode != "IDR" && sesi.kurs) {
             val k = Kurs.keRupiah(this, kode)
@@ -574,8 +581,8 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
         aturStatus(kalimat)
         suara.ucap(kalimat)
     }
-    fun tanyaAiUang(bmp: Bitmap, teksHp: String, buktiHp: Int?) {
-        val sidikBantu = if (Bantu.aktif(this)) Pengenal80.sidik(this, bmp) else null
+    fun tanyaAiUang(bmp: Bitmap, teksHp: String, buktiHp: Set<Int>, sidikHpYakin: Int?) {
+        val sidikBantu = Pengenal80.sidik(this, bmp)
         sesi.teksUangAi = teksHp
         sesi.tanyaAiBerjalan = true
         sesi.waktuTanyaAi = System.currentTimeMillis()
@@ -597,10 +604,32 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                     else {
                         sesi.uangAiTerakhir = kunci
                         sesi.waktuUangAiTerakhir = kini
-                        sebutUang(u.second, u.first)
-                        // Bantu Tingkatkan Pengenal: jawaban AI dipakai sebagai contoh bila tidak bertentangan dengan tulisan uang.
-                        val bertentangan = u.first == "IDR" && buktiHp != null && buktiHp != u.second.toInt()
-                        if (sidikBantu != null && !bertentangan) Bantu.kirim(this, "uang", u.first + " " + Awan2.angkaPolos(u.second), "ai", Awan2.kodeSidik(sidikBantu))
+                        // Rupiah dari AI dicocokkan dulu dengan bukti HP sendiri (tulisan, angka, warna, pengenal gambar).
+                        val cocok = if (u.first == "IDR") Rupiah.cocokkanAi(u.second.toInt(), buktiHp, sidikHpYakin) else Rupiah.AI_PASTI
+                        sesi.catat("jawaban AI ${u.first} ${u.second} dicocokkan dengan bukti HP $buktiHp: $cocok")
+                        when (cocok) {
+                            Rupiah.AI_PASTI -> {
+                                sebutUang(u.second, u.first, sidikBantu)
+                                // Bantu Tingkatkan Pengenal: Rupiah hanya bila cocok dengan bukti HP; uang negara lain disaring saat pelatihan.
+                                if (sidikBantu != null) Bantu.kirim(this, "uang", u.first + " " + Awan2.angkaPolos(u.second), "ai", Awan2.kodeSidik(sidikBantu))
+                            }
+                            Rupiah.AI_KEMUNGKINAN -> {
+                                sesi.uangDisebut = null
+                                val k = t("uang.kemungkinan", Kamera2.kalimatUang(u.second, u.first, Teks.kode))
+                                sesi.catat("uang kemungkinan: $k")
+                                sesi.uangTerakhirLabel = u.first + " " + Awan2.angkaPolos(u.second)
+                                sesi.uangTerakhirSidik = sidikBantu
+                                sesi.uangTerakhirDijumlah = false
+                                aturStatus(k)
+                                suara.ucap(k)
+                            }
+                            else -> {
+                                sesi.uangDisebut = null
+                                sesi.uangAiTerakhir = ""
+                                sesi.waktuBelumYakin = kini
+                                bilang(t("uang.belum_yakin"))
+                            }
+                        }
                     }
                 }
             } catch (e: Throwable) {
@@ -749,7 +778,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                     // Harus sama dua kali berturut-turut sebelum disebut.
                     if (sesi.uangBerturut >= 2 && n != sesi.uangDisebut) {
                         sesi.uangDisebut = n
-                        sebutUang(n.toDouble(), "IDR")
+                        sebutUang(n.toDouble(), "IDR", q)
                         // Bantu Tingkatkan Pengenal: tulisan dan angka sama-sama jelas, tetapi sidik gambar belum yakin
                         // (biasanya uang lusuh atau kusut): contoh ini membuat pengenal gambar lebih pintar.
                         if (tl.kata == n && tl.angka == n && !sidikYakin && q != null) Bantu.kirim(this, "uang", "IDR $n", "hp", Awan2.kodeSidik(q))
@@ -779,7 +808,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                                 sesi.uangDisebut = item.nilai.toInt()
                                 sesi.waktuUangTerlihat = kini
                                 sesi.catat("uang dari Benda Saya: ${item.nama} skor ${"%.2f".format(cocok.second.skor)}")
-                                sebutUang(item.nilai, item.kode)
+                                sebutUang(item.nilai, item.kode, q)
                             }
                             sesi.waktuTanpaUang = kini
                             bmp.recycle()
@@ -803,7 +832,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                                 sesi.waktuUangAiTerakhir = kini
                                 sesi.waktuUangTerlihat = kini
                                 sesi.catat("uang dari pengenal belajar: ${asing.first} skor ${"%.2f".format(asing.second.skor)}")
-                                sebutUang(u.second, u.first)
+                                sebutUang(u.second, u.first, qa)
                             }
                             sesi.waktuTanpaUang = kini
                             bmp.recycle()
@@ -819,7 +848,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                     val berubah = Kamera2.mirip(teksHp, sesi.teksUangAi) < 0.5 || kini - sesi.waktuTanyaAi > 30000
                     if (sesi.aiCara != AI_MATI && Ai.ada(this) && adaSesuatu && berubah && kini - sesi.waktuTanpaUang > tunggu && !sesi.tanyaAiBerjalan && kini - sesi.waktuTanyaAi > sela) {
                         sesi.waktuTanpaUang = kini
-                        tanyaAiUang(bmp, teksHp, tl.kata ?: tl.angka)
+                        tanyaAiUang(bmp, teksHp, setOfNotNull(tl.kata, tl.angka, warnaN, sidikN), if (sidikYakin) sidikN else null)
                     } else bmp.recycle()
                 }
             }
@@ -1012,6 +1041,24 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                 bilang(labelKurs())
             }
             isi.addView(tKurs, jarak(8))
+            // Jawaban Salah: contoh terakhir ditandai salah supaya tidak dipakai saat pelatihan, dan dikeluarkan dari jumlah.
+            isi.addView(buatTombol(t("uang.salah"), W.TOMBOL, W.TEKS, R.drawable.ic_tutup) {
+                val label = sesi.uangTerakhirLabel
+                if (label == null) bilang(t("uang.salah_kosong"))
+                else {
+                    val u = Awan2.uangDariLabel(label)
+                    if (u != null && sesi.uangTerakhirDijumlah) {
+                        val sisa = (sesi.total[u.first] ?: 0.0) - u.second
+                        if (sisa > 0.0001) sesi.total[u.first] = sisa else sesi.total.remove(u.first)
+                    }
+                    sesi.uangTerakhirSidik?.let { Bantu.kirim(this, "uang", "SALAH $label", "salah", Awan2.kodeSidik(it)) }
+                    sesi.catat("pengguna menandai jawaban salah: $label")
+                    sesi.uangTerakhirLabel = null
+                    sesi.uangDisebut = null
+                    sesi.uangAiTerakhir = ""
+                    bilang(t("uang.salah_dicatat"))
+                }
+            }, jarak(8))
         }
         else -> isi.addView(tLampu, jarak(8))
     }

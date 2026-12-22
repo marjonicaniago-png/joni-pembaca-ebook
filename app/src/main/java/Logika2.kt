@@ -286,6 +286,19 @@ object Cocok {
 // ---------- Kenali Uang Rupiah: beberapa bukti harus cocok sebelum nominal disebut ----------
 
 object Rupiah {
+    const val AI_PASTI = "pasti"
+    const val AI_KEMUNGKINAN = "kemungkinan"
+    const val AI_RAGU = "ragu"
+
+    // Jawaban AI untuk Rupiah dicocokkan dengan bukti HP: cocok dengan salah satu bukti (dan tidak dibantah pengenal
+    // gambar yang yakin) berarti pasti; HP tanpa bukti sama sekali berarti kemungkinan; selain itu ragu (tidak disebut).
+    fun cocokkanAi(ai: Int, bukti: Set<Int>, sidikYakin: Int?): String = when {
+        sidikYakin != null && sidikYakin != ai -> AI_RAGU
+        bukti.isEmpty() -> AI_KEMUNGKINAN
+        ai in bukti -> AI_PASTI
+        else -> AI_RAGU
+    }
+
     val KERTAS = listOf(100000, 50000, 20000, 10000, 5000, 2000, 1000)
     private val kata = listOf(
         "SERATUS RIBU" to 100000, "LIMA PULUH RIBU" to 50000, "DUA PULUH RIBU" to 20000, "SEPULUH RIBU" to 10000,

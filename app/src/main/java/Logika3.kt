@@ -237,3 +237,82 @@ object Awan2 {
         return p[0] to v
     }
 }
+
+// Merakit APK baru dari APK yang terpasang ditambah berkas tambalan (hanya perbedaannya).
+// Format JTB1: "JTB1", ukuran hasil, panjang tiga bagian terkompres (kendali, selisih, tambahan), lalu ketiganya (zlib).
+// Kendali berisi rangkaian (x, y, z): x bita selisih ditambahkan ke berkas lama, y bita baru disalin, lalu posisi lama maju z.
+object Tambal {
+    class GagalTambal(pesan: String) : Exception(pesan)
+
+    fun terapkan(lama: java.io.File, tambalan: java.io.File, keluar: java.io.File, batal: () -> Boolean = { false }) {
+        java.io.DataInputStream(java.io.BufferedInputStream(tambalan.inputStream())).use { d ->
+            val sihir = ByteArray(4).also { d.readFully(it) }
+            if (String(sihir) != "JTB1") throw GagalTambal("bukan tambalan")
+            val ukuranBaru = d.readLong()
+            val pKendali = d.readLong()
+            val pSelisih = d.readLong()
+            val pTambah = d.readLong()
+            if (ukuranBaru < 0 || pKendali < 0 || pSelisih < 0 || pTambah < 0) throw GagalTambal("kepala rusak")
+            fun potong(n: Long): ByteArray {
+                if (n > Int.MAX_VALUE) throw GagalTambal("terlalu besar")
+                return ByteArray(n.toInt()).also { d.readFully(it) }
+            }
+            // Bagian terkompres dibaca dari berkas tambalan (kecil), lalu dibuka sambil jalan.
+            val kendali = java.io.DataInputStream(java.util.zip.InflaterInputStream(potong(pKendali).inputStream()))
+            val selisih = java.util.zip.InflaterInputStream(potong(pSelisih).inputStream()).buffered(1 shl 16)
+            val tambah = java.util.zip.InflaterInputStream(potong(pTambah).inputStream()).buffered(1 shl 16)
+            java.io.RandomAccessFile(lama, "r").use { tua ->
+                val panjangLama = tua.length()
+                java.io.BufferedOutputStream(keluar.outputStream(), 1 shl 16).use { k ->
+                    val bufS = ByteArray(1 shl 16)
+                    val bufL = ByteArray(1 shl 16)
+                    var posLama = 0L
+                    var posBaru = 0L
+                    while (posBaru < ukuranBaru) {
+                        if (batal()) throw GagalTambal("batal")
+                        val x = kendali.readLong()
+                        val y = kendali.readLong()
+                        val z = kendali.readLong()
+                        if (x < 0 || y < 0 || posBaru + x + y > ukuranBaru) throw GagalTambal("kendali rusak")
+                        var sisa = x
+                        while (sisa > 0) {
+                            val n = minOf(sisa, bufS.size.toLong()).toInt()
+                            bacaPenuh(selisih, bufS, n)
+                            // Bagian berkas lama yang sejajar (di luar batas dianggap nol).
+                            java.util.Arrays.fill(bufL, 0, n, 0)
+                            if (posLama < panjangLama && posLama + n > 0) {
+                                val awal = maxOf(0L, posLama)
+                                val akhir = minOf(panjangLama, posLama + n)
+                                tua.seek(awal)
+                                tua.readFully(bufL, (awal - posLama).toInt(), (akhir - awal).toInt())
+                            }
+                            for (i in 0 until n) bufS[i] = (bufS[i] + bufL[i]).toByte()
+                            k.write(bufS, 0, n)
+                            posLama += n
+                            posBaru += n
+                            sisa -= n
+                        }
+                        sisa = y
+                        while (sisa > 0) {
+                            val n = minOf(sisa, bufS.size.toLong()).toInt()
+                            bacaPenuh(tambah, bufS, n)
+                            k.write(bufS, 0, n)
+                            posBaru += n
+                            sisa -= n
+                        }
+                        posLama += z
+                    }
+                }
+            }
+        }
+    }
+
+    private fun bacaPenuh(s: java.io.InputStream, b: ByteArray, n: Int) {
+        var dapat = 0
+        while (dapat < n) {
+            val r = s.read(b, dapat, n - dapat)
+            if (r < 0) throw GagalTambal("tambalan terpotong")
+            dapat += r
+        }
+    }
+}

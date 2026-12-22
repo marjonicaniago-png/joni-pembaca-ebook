@@ -43,7 +43,7 @@ jobs:
       - name: Siapkan APK uji
         run: |
           mkdir -p hasil
-          cp $(ls app/build/outputs/apk/debug/*.apk | head -1) hasil/JONI-Pembaca-Ebook.apk
+          cp app/build/outputs/apk/debug/app-universal-debug.apk hasil/JONI-Pembaca-Ebook.apk
       - name: Siapkan gambar uji (foto nyata dan kode QR)
         run: |
           mkdir -p ujigambar

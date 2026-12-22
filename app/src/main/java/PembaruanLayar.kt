@@ -28,8 +28,10 @@ fun MainActivity.periksaPembaruan(diam: Boolean) {
         try {
             val i = Pembaruan.periksa(this)
             catat("periksa: " + (i?.let { "versi ${it.nama} (${it.kode}) saluran ${it.saluran}" } ?: "sudah terbaru"))
+            val r = i?.let { Pembaruan.rencana(this, it) }
+            if (r != null) catat("rencana: " + (if (r.tambalan != null) "tambalan" else "APK utuh") + " untuk ${r.ke}, ukuran unduhan ${r.ukuranUnduh} bita")
             runOnUiThread {
-                if (i != null) tawarkanPembaruan(i)
+                if (i != null && r != null) tawarkanPembaruan(i, r)
                 else if (!diam) pesan(t("pembaruan.judul"), t("pembaruan.terbaru", BuildConfig.VERSION_NAME))
             }
         } catch (e: Throwable) {
@@ -41,16 +43,21 @@ fun MainActivity.periksaPembaruan(diam: Boolean) {
     }.start()
 }
 
-fun MainActivity.tawarkanPembaruan(i: Pembaruan.Info) {
-    val isi = t("pembaruan.tersedia", i.nama, BuildConfig.VERSION_NAME) +
+// Ukuran dalam MB dengan satu angka di belakang koma, misalnya 4,2 MB.
+fun ukuranMb(b: Long): String = String.format(java.util.Locale.forLanguageTag(Teks.kode), "%.1f MB", b / 1_000_000.0)
+
+fun MainActivity.tawarkanPembaruan(i: Pembaruan.Info, r: Pembaruan.Rencana) {
+    val ukuran = if (r.ukuranUnduh > 0) "\n" + (if (r.tambalan != null) t("pembaruan.ukuran_tambalan", ukuranMb(r.ukuranUnduh), ukuranMb(r.penuh.ukuran))
+        else t("pembaruan.ukuran", ukuranMb(r.ukuranUnduh))) else ""
+    val isi = t("pembaruan.tersedia", i.nama, BuildConfig.VERSION_NAME) + ukuran +
         (if (i.saluran == "uji") "\n" + t("pembaruan.versi_uji") else "") +
         (if (i.catatan.isNotBlank()) "\n\n" + t("pembaruan.apa_baru") + "\n" + i.catatan else "")
     AlertDialog.Builder(this).setTitle(t("pembaruan.judul")).setMessage(isi)
-        .setPositiveButton(t("pembaruan.unduh_pasang")) { _, _ -> unduhPembaruan(i) }
+        .setPositiveButton(t("pembaruan.unduh_pasang")) { _, _ -> unduhPembaruan(i, r) }
         .setNegativeButton(t("pembaruan.nanti"), null).show()
 }
 
-private fun MainActivity.unduhPembaruan(i: Pembaruan.Info) {
+private fun MainActivity.unduhPembaruan(i: Pembaruan.Info, r: Pembaruan.Rencana) {
     var batal = false
     val tampil = android.widget.TextView(this)
     tampil.setPadding(dp(24), dp(12), dp(24), dp(12))
@@ -61,15 +68,15 @@ private fun MainActivity.unduhPembaruan(i: Pembaruan.Info) {
     var diumumkan = -1
     Thread {
         try {
-            catat("unduh ${i.apk}")
-            val f = Pembaruan.unduh(this, i, { p ->
+            catat("unduh " + (r.tambalan?.url ?: r.penuh.url))
+            val f = Pembaruan.unduh(this, i, r, { p ->
                 runOnUiThread { tampil.text = t("pembaruan.mengunduh", p) }
                 // Pembaca layar diberi tahu setiap 25 persen.
                 if (p / 25 != diumumkan) {
                     diumumkan = p / 25
                     if (p in 1..99) runOnUiThread { umumkan(t("pembaruan.mengunduh", p)) }
                 }
-            }, { batal })
+            }, { batal }, { catat(it) })
             catat("sidik jari cocok, tanda tangan cocok")
             runOnUiThread {
                 dialog.dismiss()
