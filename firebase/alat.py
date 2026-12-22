@@ -10,6 +10,7 @@ Perintah:
   token <berkas>    buat token masuk akun uji untuk emulator (hanya dipakai di dalam GitHub)
   ekspor <folder>   unduh semua contoh dan laporan (untuk pelatihan, tidak dipublikasikan)
   periksa <folder>  ringkas data yang dikirim akun uji emulator, lalu hapus
+  ringkas <folder>  jumlah laporan dan contoh (tanpa isi dan tanpa nama pengguna), aman dipublikasikan
 """
 import json, os, sys, time, datetime
 import requests
@@ -211,6 +212,25 @@ def periksa(folder):
     open(os.path.join(folder, "firebase_uji.txt"), "w").write(teks + "\n")
 
 
+def ringkas(folder):
+    os.makedirs(folder, exist_ok=True)
+    h = {"Authorization": f"Bearer {token_admin()}"}
+    baris = []
+    for kol in ("laporan", "contoh"):
+        data = [d for d in ambil_semua(h, kol) if d.get("uid") != UID_UJI]
+        orang = len(set(d.get("uid") for d in data))
+        per = {}
+        for d in data:
+            k = d.get("jenis", "?")
+            per[k] = per.get(k, 0) + 1
+        baris.append(f"{kol}: {len(data)} dari {orang} akun " + str(per))
+        for d in sorted(data, key=lambda x: str(x.get("waktu")))[-10:]:
+            baris.append(f"  {d.get('waktu')} {kol} {d.get('jenis')} versi={d.get('versi')}" + (f" label='{d.get('label')}' sumber={d.get('sumber')}" if kol == "contoh" else f" panjang={len(d.get('teks') or '')} huruf"))
+    teks = "\n".join(baris)
+    print(teks)
+    open(os.path.join(folder, "ringkasan.txt"), "w").write(teks + "\n")
+
+
 if __name__ == "__main__":
     p = sys.argv[1] if len(sys.argv) > 1 else ""
     if p == "pasang": pasang()
@@ -218,4 +238,5 @@ if __name__ == "__main__":
     elif p == "token": token(sys.argv[2])
     elif p == "ekspor": ekspor(sys.argv[2])
     elif p == "periksa": periksa(sys.argv[2])
+    elif p == "ringkas": ringkas(sys.argv[2])
     else: sys.exit(__doc__)
