@@ -1,0 +1,31 @@
+{
+ "versionCode": 46,
+ "versionName": "2.0.46",
+ "sha256": "f4c27ecc14374428bc32fc2518c85be5c2c0c8b9d8f9d1018aa1b87664076ea6",
+ "catatan": "Versi 2.0.46:\n- Masuk dengan akun Google, cukup sekali. Sesudah itu tetap bisa dipakai tanpa internet.\n- Laporan mogok otomatis, serta tombol Kirim Laporan Masalah dan Kirim Laporan Kamera ke pembuat.\n- Pengumuman dan saklar fitur dari pembuat.\n- Bantu Tingkatkan Pengenal (pilihan, bawaannya mati): pengenal tanpa internet makin pintar dari bantuan pengguna.\n- Kenali Uang: jawaban AI untuk Rupiah dicocokkan dulu dengan bukti dari HP. Ada tombol Jawaban Salah.\n- Pembaruan berikutnya lebih kecil: ukuran unduhan disebut, hanya perbedaannya yang diunduh, dan HP 64-bit mendapat APK yang lebih kecil.",
+ "apk": "JONI-Pembaca-Ebook.apk",
+ "ukuran": 57247122,
+ "varian": {
+  "arm64-v8a": {
+   "apk": "JONI-Pembaca-Ebook-arm64.apk",
+   "sha256": "39c16ba5036a312033715ef99910989a89fc863e10374742106393154348727e",
+   "ukuran": 43788300
+  }
+ },
+ "tambalan": [
+  {
+   "dari": "c5e79596260be88d6c769e6c67fb961b22c459f3a6ad0ba1770845171f246243",
+   "ke": "universal",
+   "berkas": "tambalan-c5e79596260b-universal.jtb",
+   "sha256": "5e0c8a23ba179f8a382faf9c6a9097301c9c3d1f9f7d29a03cd2dc0c66e1a9eb",
+   "ukuran": 9981791
+  },
+  {
+   "dari": "c5e79596260be88d6c769e6c67fb961b22c459f3a6ad0ba1770845171f246243",
+   "ke": "arm64-v8a",
+   "berkas": "tambalan-c5e79596260b-arm64-v8a.jtb",
+   "sha256": "2d3e0deebc3e4ef7e16b89f7e332bfcbed7c804811973bc46c65e38b591bf61e",
+   "ukuran": 9968387
+  }
+ ]
+}
