@@ -10,6 +10,7 @@ Perintah:
   token <berkas>    buat token masuk akun uji untuk emulator (hanya dipakai di dalam GitHub)
   ekspor <folder>   unduh semua contoh dan laporan (untuk pelatihan, tidak dipublikasikan)
   periksa <folder>  ringkas data yang dikirim akun uji emulator, lalu hapus
+  hapus             hapus contoh yang salah sesuai daftar firebase/hapus.json (waktu dan label)
   ringkas <folder>  jumlah laporan dan contoh (tanpa isi dan tanpa nama pengguna), aman dipublikasikan
 """
 import json, os, sys, time, datetime
@@ -231,6 +232,19 @@ def ringkas(folder):
     open(os.path.join(folder, "ringkasan.txt"), "w").write(teks + "\n")
 
 
+def hapus():
+    f = os.path.join(os.path.dirname(__file__), "hapus.json")
+    if not os.path.exists(f):
+        return
+    daftar = json.load(open(f))
+    h = {"Authorization": f"Bearer {token_admin()}"}
+    for d in ambil_semua(h, "contoh"):
+        for x in daftar:
+            if str(d.get("waktu")) == x["waktu"] and d.get("label") == x["label"]:
+                r = requests.delete(f"{FS}/contoh/{d['_id']}", headers=h)
+                print("dihapus:", x["waktu"], x["label"], r.status_code)
+
+
 if __name__ == "__main__":
     p = sys.argv[1] if len(sys.argv) > 1 else ""
     if p == "pasang": pasang()
@@ -239,4 +253,5 @@ if __name__ == "__main__":
     elif p == "ekspor": ekspor(sys.argv[2])
     elif p == "periksa": periksa(sys.argv[2])
     elif p == "ringkas": ringkas(sys.argv[2])
+    elif p == "hapus": hapus()
     else: sys.exit(__doc__)
