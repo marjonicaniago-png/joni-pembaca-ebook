@@ -1,0 +1,53 @@
+rules_version = '2';
+// Aturan pengaman database JONI Pembaca Ebook.
+// Prinsip: aplikasi hanya boleh MENAMBAH data milik sendiri (tidak bisa membaca, mengubah, atau menghapus),
+// dibatasi jumlahnya per akun per hari lewat nomor dokumen. Hanya GitHub (kunci admin) yang bisa membaca.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function masuk() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider in ['google.com', 'custom'];
+    }
+    function hari() { return int(request.time.toMillis() / 86400000); }
+    // Nomor dokumen: <uid>_<hari>_<urutan>, urutan 0 sampai batas-1. Dokumen yang sudah ada tidak bisa ditimpa.
+    function nomorSah(id, batas) {
+      let p = id.split('_');
+      return p.size() == 3 && p[0] == request.auth.uid && p[1] == string(hari())
+        && p[2].matches('^[0-9]{1,3}$') && int(p[2]) < batas;
+    }
+    function teks(d, k, maks) { return d[k] is string && d[k].size() <= maks; }
+
+    match /umum/{dok} {
+      allow read: if masuk();
+      allow write: if false;
+    }
+    match /contoh/{id} {
+      allow create: if masuk() && nomorSah(id, 60)
+        && request.resource.data.keys().hasOnly(['uid', 'jenis', 'label', 'sumber', 'data', 'versi', 'bahasa', 'waktu'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.jenis in ['uang', 'benda', 'warna', 'tulisan']
+        && teks(request.resource.data, 'label', 80)
+        && teks(request.resource.data, 'sumber', 20)
+        && teks(request.resource.data, 'data', 4000)
+        && teks(request.resource.data, 'bahasa', 10)
+        && request.resource.data.versi is int
+        && request.resource.data.waktu == request.time;
+      allow read, update, delete: if false;
+    }
+    match /laporan/{id} {
+      allow create: if masuk() && nomorSah(id, 20)
+        && request.resource.data.keys().hasOnly(['uid', 'jenis', 'teks', 'versi', 'perangkat', 'android', 'waktu'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.jenis in ['mogok', 'macet', 'masalah']
+        && teks(request.resource.data, 'teks', 30000)
+        && teks(request.resource.data, 'perangkat', 100)
+        && request.resource.data.versi is int
+        && request.resource.data.android is int
+        && request.resource.data.waktu == request.time;
+      allow read, update, delete: if false;
+    }
+    match /{semua=**} {
+      allow read, write: if false;
+    }
+  }
+}

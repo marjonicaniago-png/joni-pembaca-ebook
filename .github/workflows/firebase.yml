@@ -1,0 +1,41 @@
+name: Firebase
+on:
+  push:
+    branches: [main]
+    paths: ['firebase/**', '.github/workflows/firebase.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: firebase
+  cancel-in-progress: false
+jobs:
+  pasang:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FIREBASE_KUNCI: ${{ secrets.FIREBASE_KUNCI }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Pasang aturan pengaman dan uji
+        id: uji
+        run: |
+          pip install google-auth requests cryptography > /dev/null
+          mkdir -p /tmp/h
+          set +e
+          python3 firebase/alat.py pasang > /tmp/h/pasang.txt 2>&1; a=$?
+          python3 firebase/alat.py uji /tmp/h > /tmp/h/uji.txt 2>&1; b=$?
+          cat /tmp/h/pasang.txt /tmp/h/uji.txt
+          if [ $a -eq 0 ] && [ $b -eq 0 ]; then echo "BERHASIL ${{ github.sha }}" > /tmp/h/status.txt; else echo "GAGAL ${{ github.sha }}" > /tmp/h/status.txt; exit 1; fi
+      # Hanya hasil uji yang disimpan (tanpa data pengguna dan tanpa kunci).
+      - name: Simpan hasil
+        if: always()
+        run: |
+          cd /tmp/h
+          git init -q; git checkout -q -b firebase-hasil
+          git config user.name github-actions; git config user.email github-actions@github.com
+          git add -A; git commit -qm "Hasil Firebase ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" firebase-hasil
