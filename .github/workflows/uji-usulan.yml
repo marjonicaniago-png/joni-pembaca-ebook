@@ -48,7 +48,7 @@ jobs:
         run: |
           ls ujihp
           if grep -l "FATAL EXCEPTION" ujihp/log_*.txt; then echo "::error::Aplikasi mogok di emulator"; exit 1; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: hasil-uji-usulan
