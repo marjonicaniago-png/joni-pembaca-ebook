@@ -31,6 +31,7 @@ jobs:
           python-version: '3.11'
       - name: Siapkan pengenal Rupiah dari gambar resmi Bank Indonesia
         run: |
+          sudo apt-get install -y -qq libegl1 libgles2 > /dev/null || true
           pip install mediapipe pillow numpy > /dev/null
           python3 .github/rupiah/buat_rupiah.py model app/src/main/assets/model /tmp/rupiah || echo "::warning::Pengenal Rupiah bawaan gagal dibuat"
           ls -la app/src/main/assets/model
