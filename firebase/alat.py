@@ -226,7 +226,7 @@ def ringkas(folder):
             per[k] = per.get(k, 0) + 1
         baris.append(f"{kol}: {len(data)} dari {orang} akun " + str(per))
         for d in sorted(data, key=lambda x: str(x.get("waktu")))[-10:]:
-            baris.append(f"  {d.get('waktu')} {kol} {d.get('jenis')} versi={d.get('versi')}" + (f" label='{d.get('label')}' sumber={d.get('sumber')}" if kol == "contoh" else f" panjang={len(d.get('teks') or '')} huruf"))
+            baris.append(f"  {d.get('waktu')} {kol} {d.get('jenis')} versi={d.get('versi')}" + (f" label='{d.get('label')}' sumber={d.get('sumber')}" if kol == "contoh" else f" {d.get('perangkat')} android={d.get('android')} panjang={len(d.get('teks') or '')} huruf"))
     teks = "\n".join(baris)
     print(teks)
     open(os.path.join(folder, "ringkasan.txt"), "w").write(teks + "\n")
