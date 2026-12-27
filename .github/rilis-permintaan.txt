@@ -1,9 +1,6 @@
 rilis
-Versi 2.0.46:
-- Masuk dengan akun Google, cukup sekali. Sesudah itu tetap bisa dipakai tanpa internet.
-- Laporan mogok otomatis, serta tombol Kirim Laporan Masalah dan Kirim Laporan Kamera ke pembuat.
-- Pengumuman dan saklar fitur dari pembuat.
-- Bantu Tingkatkan Pengenal (pilihan, bawaannya mati): pengenal tanpa internet makin pintar dari bantuan pengguna.
-- Kenali Uang: jawaban AI untuk Rupiah dicocokkan dulu dengan bukti dari HP. Ada tombol Jawaban Salah.
-- Pembaruan berikutnya lebih kecil: ukuran unduhan disebut, hanya perbedaannya yang diunduh, dan HP 64-bit mendapat APK yang lebih kecil.
-
+Versi 2.0.48:
+- Baca Langsung bisa dibantu AI (Otomatis, Selalu, atau Tanpa): papan nama, label produk, tabel, daftar harga, dan struk dibacakan dengan rapi. Label produk menyebut nama, merek, isi, tanggal kedaluwarsa, dan harga. Tabel dibaca per baris beserta nama kolomnya.
+- Bacakan Saja juga bisa membaca papan, label, tabel, dan struk, tidak hanya halaman buku.
+- Tombol Tanya AI tentang Tulisan Ini di Baca Langsung.
+- Unduhan pembaruan bisa dilanjutkan kalau internet putus, ruang HP diperiksa dulu, dan pesan gagal lebih jelas. Ada tombol Kirim Laporan ke Pembuat bila pembaruan gagal.
