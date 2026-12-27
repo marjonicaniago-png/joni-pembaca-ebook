@@ -27,7 +27,7 @@ object Pembaruan {
 
     class Info(val kode: Int, val nama: String, val sha: String, val catatan: String, val apk: String, val saluran: String,
                val ukuran: Long = 0, val varian: Map<String, Berkas> = emptyMap(), val tambalan: List<Tambalan> = emptyList(),
-               val otakVersi: Int = 0, val otak: List<Pair<String, Berkas>> = emptyList())
+               val otakVersi: Int = 0, val otak: List<Pair<String, Berkas>> = emptyList(), val minSdk: Int = 0)
 
     // Cara mengunduh yang dipilih: tambalan (hanya perbedaan) bila cocok dengan APK terpasang, atau APK utuh
     // yang sesuai jenis HP (64-bit lebih kecil). penuh selalu diisi sebagai cadangan bila tambalan gagal.
@@ -105,7 +105,7 @@ object Pembaruan {
             }
         }
         return Info(j.optInt("versionCode"), j.optString("versionName"), sha, j.optString("catatan"), alamatApk, saluran,
-            j.optLong("ukuran", 0L), varian, tambalan, jo?.optInt("versi", 0) ?: 0, otak)
+            j.optLong("ukuran", 0L), varian, tambalan, jo?.optInt("versi", 0) ?: 0, otak, j.optInt("minSdk", 0))
     }
 
     // Sidik jari APK yang sedang terpasang (disimpan supaya tidak dihitung ulang setiap kali).
@@ -161,8 +161,30 @@ object Pembaruan {
                 android.util.Log.i("JONIPEMBARUAN", "pengenal belajar gagal diunduh: ${e.message}")
             }
         }
+        perluAndroid = 0
         val terbaik = calon.maxByOrNull { it.kode } ?: return null
-        return if (terbaik.kode > BuildConfig.VERSION_CODE) terbaik else null
+        if (terbaik.kode <= BuildConfig.VERSION_CODE) return null
+        // Versi baru memerlukan Android yang lebih baru dari HP ini: tidak ditawarkan (pemasangannya pasti gagal).
+        if (terbaik.minSdk > android.os.Build.VERSION.SDK_INT) {
+            perluAndroid = terbaik.minSdk
+            return null
+        }
+        return terbaik
+    }
+
+    // SDK minimal versi baru bila HP ini terlalu lama untuk memasangnya (0 bila tidak).
+    @Volatile var perluAndroid = 0
+
+    fun namaAndroid(sdk: Int): String = when {
+        sdk >= 36 -> "16"
+        sdk == 35 -> "15"
+        sdk == 34 -> "14"
+        sdk == 33 -> "13"
+        sdk == 32 -> "12L"
+        sdk == 31 -> "12"
+        sdk == 30 -> "11"
+        sdk == 29 -> "10"
+        else -> "9"
     }
 
     // Pemeriksaan otomatis: paling sering sekali sehari.

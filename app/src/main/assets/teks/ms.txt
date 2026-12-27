@@ -807,3 +807,4 @@ caribenda.mulai=Mencari {0}. Gerakkan telefon perlahan-lahan ke kiri dan ke kana
 caribenda.mulai_ai=Mencari {0} dengan bantuan AI. Diamkan telefon sebentar di setiap arah, AI mengambil gambar setiap beberapa saat.
 bantu.dilewati=Tidak dihantar kerana sudah dikenali telefon: {0} contoh.
 caribenda.petunjuk=Pilih benda yang dicari. Selepas kamera hidup, gerakkan telefon perlahan-lahan ke kiri, ke kanan, ke atas, dan ke bawah. Bunyi tit semakin laju apabila benda semakin di tengah atau semakin dekat.
+pembaruan.perlu_android=Kemas kini seterusnya memerlukan Android {0} atau lebih baharu. Aplikasi ini masih boleh digunakan seperti biasa di telefon ini.

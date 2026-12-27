@@ -21,6 +21,11 @@ for f in (U, A):
 u = os.path.join(keluar, U)
 j = {"versionCode": int(n), "versionName": "2.0." + n, "sha256": sha(u), "catatan": open(catatan, encoding="utf-8").read().strip(),
      "apk": U, "ukuran": os.path.getsize(u), "varian": {}, "tambalan": []}
+# SDK minimal versi ini (dari app/build.gradle): aplikasi di HP yang lebih lama tidak menawarkan pembaruan yang pasti gagal dipasang.
+import re as _re
+_m = _re.search(r"minSdk\s+(\d+)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "build.gradle"), encoding="utf-8").read())
+if _m:
+    j["minSdk"] = int(_m.group(1))
 if os.path.exists(os.path.join(keluar, A)):
     a = os.path.join(keluar, A)
     j["varian"]["arm64-v8a"] = {"apk": A, "sha256": sha(a), "ukuran": os.path.getsize(a)}

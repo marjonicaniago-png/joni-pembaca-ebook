@@ -53,7 +53,15 @@ fun MainActivity.periksaPembaruan(diam: Boolean) {
             val r = i?.let { Pembaruan.rencana(this, it) }
             if (r != null) catat("rencana: " + (if (r.tambalan != null) "tambalan" else "APK utuh") + " untuk ${r.ke}, ukuran unduhan ${r.ukuranUnduh} bita")
             runOnUiThread {
+                val perlu = Pembaruan.perluAndroid
                 if (i != null && r != null) tawarkanPembaruan(i, r)
+                else if (perlu > 0) {
+                    // Sekali saja saat pemeriksaan otomatis, supaya tidak mengganggu setiap hari.
+                    if (!diam || !prefs.getBoolean("pesan_android_$perlu", false)) {
+                        prefs.edit().putBoolean("pesan_android_$perlu", true).apply()
+                        pesan(t("pembaruan.judul"), t("pembaruan.perlu_android", Pembaruan.namaAndroid(perlu)))
+                    }
+                }
                 else if (!diam) pesan(t("pembaruan.judul"), t("pembaruan.terbaru", BuildConfig.VERSION_NAME))
             }
         } catch (e: Throwable) {

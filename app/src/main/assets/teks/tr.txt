@@ -807,3 +807,4 @@ caribenda.mulai={0} aranıyor. Telefonu yavaşça sola ve sağa hareket ettirin.
 caribenda.mulai_ai={0} yapay zekâ yardımıyla aranıyor. Her yönde telefonu bir an sabit tutun; yapay zekâ birkaç saniyede bir fotoğraf çeker.
 bantu.dilewati=Telefon zaten tanıdığı için gönderilmedi: {0} örnek.
 caribenda.petunjuk=Ne arayacağınızı seçin. Kamera açılınca telefonu yavaşça sola, sağa, yukarı ve aşağı hareket ettirin. Nesne ortaya veya size yaklaştıkça bip sesleri hızlanır.
+pembaruan.perlu_android=Sonraki güncelleme Android {0} veya daha yenisini gerektirir. Uygulama bu telefonda her zamanki gibi çalışmaya devam eder.

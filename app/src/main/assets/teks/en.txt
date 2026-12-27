@@ -807,3 +807,4 @@ caribenda.mulai=Finding {0}. Move the phone slowly left and right.
 caribenda.mulai_ai=Finding {0} with AI help. Hold the phone still for a moment in each direction; AI takes a photo every few seconds.
 bantu.dilewati=Not sent because the phone already knows them: {0} samples.
 caribenda.petunjuk=Choose what to find. When the camera is on, move the phone slowly left, right, up, and down. The beeps get faster as the object gets closer to the center or nearer to you.
+pembaruan.perlu_android=The next update requires Android {0} or newer. This app keeps working as usual on this phone.

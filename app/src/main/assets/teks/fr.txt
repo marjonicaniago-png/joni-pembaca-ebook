@@ -807,3 +807,4 @@ caribenda.mulai=Recherche de {0}. Déplacez lentement le téléphone à gauche e
 caribenda.mulai_ai=Recherche de {0} avec l'IA. Tenez le téléphone immobile un instant dans chaque direction ; l'IA prend une photo toutes les quelques secondes.
 bantu.dilewati=Non envoyés car le téléphone les connaît déjà : {0} échantillons.
 caribenda.petunjuk=Choisissez quoi chercher. Une fois la caméra allumée, déplacez lentement le téléphone à gauche, à droite, en haut et en bas. Les bips s'accélèrent quand l'objet est plus au centre ou plus proche.
+pembaruan.perlu_android=La prochaine mise à jour nécessite Android {0} ou plus récent. L'application continue de fonctionner normalement sur ce téléphone.

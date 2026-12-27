@@ -807,3 +807,4 @@ caribenda.mulai=Mencari {0}. Gerakkan HP pelan-pelan ke kiri dan ke kanan.
 caribenda.mulai_ai=Mencari {0} dengan bantuan AI. Diamkan HP sebentar di setiap arah, AI memotret setiap beberapa detik.
 bantu.dilewati=Tidak dikirim karena sudah dikenal HP: {0} contoh.
 caribenda.petunjuk=Pilih benda yang dicari. Setelah kamera menyala, gerakkan HP pelan-pelan ke kiri, ke kanan, ke atas, dan ke bawah. Bunyi tit makin cepat bila benda makin di tengah atau makin dekat.
+pembaruan.perlu_android=Pembaruan berikutnya memerlukan Android {0} atau yang lebih baru. Aplikasi ini tetap bisa dipakai seperti biasa di HP ini.
