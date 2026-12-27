@@ -1,8 +1,7 @@
 rilis
-Versi 2.0.50:
-- Perjanjian pemakaian: setelah masuk dengan Google, pengguna membaca dan menyetujui bahwa aplikasi mengirim contoh kecil (sidik gambar berupa angka, bukan foto) saat AI mengenali uang, benda, atau warna. Dari contoh banyak pengguna, pengenal tanpa internet dilatih setiap minggu.
-- Kata dari tulisan hanya dikirim kalau dinyalakan sendiri di Akun dan Bantuan.
-- Tombol Tarik Persetujuan dan Hapus Data Saya di Akun dan Bantuan. Semua contoh dari akun Anda dihapus dalam sehari.
-- Belajar di HP sendiri: uang dan benda yang sudah dikenali AI diingat di HP, lalu bisa dikenali lagi tanpa internet.
-- Pengenal hasil latihan mingguan dikirim langsung ke aplikasi, tanpa perlu memasang APK baru.
-- Ringkasan bantuan di Akun dan Bantuan: jumlah contoh terkirim, yang diingat di HP, dan hasil latihan semua pengguna.
+Versi 2.0.51:
+- Fitur baru Cari Benda di menu Kamera. Pilih benda dari daftar, ucapkan namanya, atau ketik. HP memberi tahu letaknya: agak ke kiri, agak ke kanan, di tengah, di atas, di bawah, dekat, atau sangat dekat. Bunyi tit makin cepat bila benda makin di tengah atau makin dekat.
+- Tanpa internet untuk 80 benda sehari-hari, Benda Saya, dan benda yang sudah dipelajari. Benda lain, misalnya dompet cokelat, dicari dengan bantuan AI.
+- Pencarian Terakhir disimpan, jadi lain kali tinggal dipilih tanpa mengetik.
+- Contoh bantuan hanya dikirim bila berguna: uang, benda, dan warna yang sudah dikenal HP tidak dikirim lagi, begitu juga kata yang sudah ada di kamus dan contoh yang sama berulang.
+- Akun dan Bantuan menampilkan jumlah contoh yang tidak dikirim karena sudah dikenal HP.
