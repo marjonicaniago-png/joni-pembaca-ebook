@@ -43,7 +43,8 @@ jalan layarmasuk 0; sleep 10; simpanhasil layarmasuk
 if [ -s /tmp/token_uji ]; then
   jalan masuk 0 --es uji_masuk "$(cat /tmp/token_uji)"; sleep 20; simpanhasil perjanjian
   # Perjanjian pemakaian: gulir ke bawah lalu tekan Setuju dan Lanjutkan
-  for k in 1 2 3 4; do adb shell input swipe 540 1800 540 400 300; sleep 1; done
+  for k in 1 2 3 4 5; do adb shell input swipe 160 600 160 150 300; sleep 1; done
+  echo "teks di layar perjanjian:" >> ujihp/langkah.txt; grep -o "text=\"[^\"]*\"" ujihp/ui_perjanjian.xml | head -40 >> ujihp/langkah.txt || true
   tekan "Agree and Continue"; sleep 6; simpanhasil masuk
   tekan "Account and Help"; sleep 8; simpanhasil akun
 fi

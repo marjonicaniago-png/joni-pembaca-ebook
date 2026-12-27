@@ -180,7 +180,9 @@ jobs:
       - name: Nilai hasil uji
         id: nilai
         continue-on-error: true
-        run: python3 .github/periksa-uji.py ujihp
+        run: |
+          grep -E "^tekan|^teks di|^text=" ujihp/langkah.txt | head -80 || true
+          python3 .github/periksa-uji.py ujihp
       - name: Simpan hasil uji
         if: always()
         run: |
