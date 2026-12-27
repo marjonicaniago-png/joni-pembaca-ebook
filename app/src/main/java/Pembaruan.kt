@@ -150,52 +150,92 @@ object Pembaruan {
 
     fun berkas(c: Context): File = File(File(c.cacheDir, "pembaruan").apply { mkdirs() }, "JONI-Pembaca-Ebook-baru.apk")
 
-    private fun unduhBerkas(b: Berkas, f: File, kemajuan: (Int) -> Unit, batal: () -> Boolean) {
+    // Mengunduh satu berkas. Bila sambungan putus, dicoba lagi sampai 5 kali dan dilanjutkan dari bagian terakhir
+    // (bukan dari nol). Sidik jari dihitung dari berkas utuh setelah selesai.
+    private fun unduhBerkas(b: Berkas, f: File, kemajuan: (Int) -> Unit, batal: () -> Boolean, catat: (String) -> Unit = {}) {
         f.delete()
-        val s = try {
-            URL(b.url).openConnection() as HttpURLConnection
-        } catch (e: Exception) {
-            throw GagalPembaruan("jaringan", e.message ?: "")
-        }
-        try {
-            s.connectTimeout = 15000
-            s.readTimeout = 30000
-            if (s.responseCode != 200) throw GagalPembaruan("jaringan", "HTTP ${s.responseCode}")
-            val total = if (s.contentLengthLong > 0) s.contentLengthLong else b.ukuran
-            val md = MessageDigest.getInstance("SHA-256")
-            var dapat = 0L
-            var persenAkhir = -1
-            s.inputStream.use { masuk ->
-                f.outputStream().use { keluar ->
-                    val buf = ByteArray(64 * 1024)
-                    while (true) {
-                        if (batal()) throw GagalPembaruan("batal")
-                        val n = masuk.read(buf)
-                        if (n < 0) break
-                        keluar.write(buf, 0, n)
-                        md.update(buf, 0, n)
-                        dapat += n
-                        if (total > 0) {
-                            val p = (dapat * 100 / total).toInt().coerceAtMost(100)
-                            if (p != persenAkhir) {
-                                persenAkhir = p
-                                kemajuan(p)
+        var percobaan = 0
+        var total = b.ukuran
+        var persenAkhir = -1
+        while (true) {
+            if (batal()) throw GagalPembaruan("batal")
+            val sudah = if (f.exists()) f.length() else 0L
+            val s = try {
+                URL(b.url).openConnection() as HttpURLConnection
+            } catch (e: Exception) {
+                throw GagalPembaruan("jaringan", e.message ?: "")
+            }
+            try {
+                s.connectTimeout = 20000
+                s.readTimeout = 60000
+                if (sudah > 0) s.setRequestProperty("Range", "bytes=$sudah-")
+                val kode = s.responseCode
+                val lanjut = kode == 206 && sudah > 0
+                if (kode != 200 && !lanjut) {
+                    if (kode == 416 && sudah > 0 && (total <= 0 || sudah >= total)) return
+                    throw GagalPembaruan("server", "HTTP $kode")
+                }
+                if (!lanjut && sudah > 0) f.delete() // server tidak mendukung lanjutan: mulai dari awal
+                if (!lanjut && s.contentLengthLong > 0) total = s.contentLengthLong
+                s.inputStream.use { masuk ->
+                    java.io.FileOutputStream(f, lanjut).use { keluar ->
+                        val buf = ByteArray(64 * 1024)
+                        var dapat = if (lanjut) sudah else 0L
+                        while (true) {
+                            if (batal()) throw GagalPembaruan("batal")
+                            val n = masuk.read(buf)
+                            if (n < 0) break
+                            keluar.write(buf, 0, n)
+                            dapat += n
+                            if (total > 0) {
+                                val p = (dapat * 100 / total).toInt().coerceAtMost(100)
+                                if (p != persenAkhir) {
+                                    persenAkhir = p
+                                    kemajuan(p)
+                                }
                             }
                         }
                     }
                 }
+                if (total > 0 && f.length() < total) throw java.io.IOException("terputus di ${f.length()} dari $total bita")
+                break
+            } catch (e: GagalPembaruan) {
+                if (e.jenis == "batal") f.delete()
+                throw e
+            } catch (e: java.io.IOException) {
+                val ruang = f.parentFile?.usableSpace ?: Long.MAX_VALUE
+                if ((e.message ?: "").contains("ENOSPC") || (total > 0 && ruang < total - f.length())) {
+                    f.delete()
+                    throw GagalPembaruan("ruang", ukuranMbPolos(total * 2))
+                }
+                percobaan++
+                catat("sambungan putus (${e.message}), percobaan ulang $percobaan dari 5, sudah ${f.length()} bita")
+                if (percobaan >= 5) {
+                    f.delete()
+                    throw GagalPembaruan("putus", e.message ?: "")
+                }
+                try {
+                    Thread.sleep(3000L * percobaan)
+                } catch (x: InterruptedException) {
+                }
+            } finally {
+                s.disconnect()
             }
-            val sha = md.digest().joinToString("") { "%02x".format(it) }
-            if (sha != b.sha) throw GagalPembaruan("sidik_jari", "diharapkan ${b.sha.take(12)}, didapat ${sha.take(12)}")
-        } catch (e: GagalPembaruan) {
-            f.delete()
-            throw e
-        } catch (e: java.io.IOException) {
-            f.delete()
-            throw GagalPembaruan("jaringan", e.message ?: "")
-        } finally {
-            s.disconnect()
         }
+        val sha = shaBerkas(f)
+        if (sha != b.sha) {
+            f.delete()
+            throw GagalPembaruan("sidik_jari", "diharapkan ${b.sha.take(12)}, didapat ${sha.take(12)}")
+        }
+    }
+
+    private fun ukuranMbPolos(b: Long) = String.format(java.util.Locale.ROOT, "%.0f MB", b / 1_000_000.0)
+
+    // Ruang kosong diperiksa sebelum mengunduh (berkas unduhan ditambah ruang untuk memasang).
+    fun periksaRuang(c: Context, r: Rencana) {
+        val perlu = (r.tambalan?.ukuran ?: 0L) + r.penuh.ukuran * 2 + 20_000_000L
+        val ada = c.cacheDir.usableSpace
+        if (r.penuh.ukuran > 0 && ada < perlu) throw GagalPembaruan("ruang", ukuranMbPolos(perlu - ada))
     }
 
     private fun shaBerkas(f: File): String {
@@ -214,13 +254,14 @@ object Pembaruan {
     // Mengunduh pembaruan (tambalan lalu dirakit, atau APK utuh), lalu memeriksa sidik jari dan tanda tangannya.
     // Bila tambalan gagal dengan cara apa pun (selain dibatalkan), APK utuh diunduh sebagai cadangan.
     fun unduh(c: Context, i: Info, r: Rencana, kemajuan: (Int) -> Unit, batal: () -> Boolean, catat: (String) -> Unit = {}): File {
+        periksaRuang(c, r)
         val f = berkas(c)
         val tb = r.tambalan
         var selesai = false
         if (tb != null) {
             val ft = File(f.parentFile, "tambalan.jtb")
             try {
-                unduhBerkas(tb, ft, kemajuan, batal)
+                unduhBerkas(tb, ft, kemajuan, batal, catat)
                 catat("tambalan terunduh ${tb.ukuran} bita, merakit APK")
                 Tambal.terapkan(File(c.applicationInfo.sourceDir), ft, f) { batal() }
                 val h = shaBerkas(f)
@@ -238,7 +279,7 @@ object Pembaruan {
                 ft.delete()
             }
         }
-        if (!selesai) unduhBerkas(r.penuh, f, kemajuan, batal)
+        if (!selesai) unduhBerkas(r.penuh, f, kemajuan, batal, catat)
         if (!tandaTanganSama(c, f)) {
             f.delete()
             throw GagalPembaruan("tanda_tangan")

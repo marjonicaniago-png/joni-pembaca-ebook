@@ -585,6 +585,25 @@ object Kamera2 {
     }
 
     // Pengaman hasil AI: bila HP sudah membaca halaman dengan baik tetapi isi AI sama sekali lain, hasil AI tidak dipakai.
+    // Tulisan yang tersusun seperti tabel atau daftar harga: banyak baris pendek dan banyak angka.
+    fun miripTabel(baris: List<String>): Boolean {
+        if (baris.size < 4) return false
+        val pendek = baris.count { it.trim().length <= 25 }
+        val angka = baris.count { b -> b.any { it.isDigit() } }
+        return pendek * 2 >= baris.size && angka * 10 >= baris.size * 3
+    }
+
+    // Untuk papan, label, dan tabel: AI menambah kata penyusun (misalnya nama kolom), jadi yang diperiksa adalah
+    // berapa banyak kata yang terbaca HP juga ada di jawaban AI.
+    fun aiMasukAkalTulisan(hp: String, ai: String): Boolean {
+        val latinHp = hp.count { it in 'a'..'z' || it in 'A'..'Z' }
+        if (latinHp < 40 || perluAi(hp)) return true
+        val kh = hp.lowercase().split(Regex("\\W+")).filter { it.length > 2 }.toSet()
+        val ka = ai.lowercase().split(Regex("\\W+")).filter { it.length > 2 }.toSet()
+        if (kh.isEmpty()) return true
+        return kh.intersect(ka).size.toDouble() / kh.size >= 0.35
+    }
+
     fun aiMasukAkal(hp: String, ai: String): Boolean {
         val latinHp = hp.count { it in 'a'..'z' || it in 'A'..'Z' }
         if (latinHp < 100 || perluAi(hp)) return true

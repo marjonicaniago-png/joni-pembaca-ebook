@@ -156,4 +156,15 @@ class Logika3Test {
         try { Tambal.terapkan(fl, ft, fk) } catch (e: Tambal.GagalTambal) { gagal = true }
         assertTrue(gagal)
     }
+
+    @Test
+    fun tabelDanLabel() {
+        val tabel = listOf("DAFTAR HARGA", "Beras 5 kg Rp 75.000", "Gula 1 kg Rp 18.000", "Minyak 2 L Rp 36.000", "Telur Rp 28.000")
+        assertTrue(Kamera2.miripTabel(tabel))
+        assertTrue(!Kamera2.miripTabel(listOf("Ilmu adalah cahaya yang menerangi hati manusia dan jalan hidup", "kita setiap hari tanpa henti maka belajarlah", "dengan sabar", "agar hidup penuh berkah")))
+        val hp = "DAFTAR HARGA Beras 5 kg Rp 75.000 Gula 1 kg Rp 18.000 Minyak 2 L Rp 36.000 Telur 1 kg Rp 28.000 Kopi 200 g Rp 15.000 toko berkah"
+        val ai = "Daftar harga, 5 baris\n1. Barang: Beras 5 kg; Harga: Rp 75.000\n2. Barang: Gula 1 kg; Harga: Rp 18.000\n3. Barang: Minyak; Harga: Rp 36.000\n4. Barang: Telur; Harga: Rp 28.000\n5. Barang: Kopi; Harga: Rp 15.000"
+        assertTrue(Kamera2.aiMasukAkalTulisan(hp, ai))
+        assertTrue(!Kamera2.aiMasukAkalTulisan(hp + " pembeli tetap senang datang kembali setiap minggu", "Selamat datang di rumah sakit umum daerah, ruang tunggu pasien poliklinik"))
+    }
 }

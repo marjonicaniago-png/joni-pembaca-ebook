@@ -42,6 +42,24 @@ object Ai {
         return p
     }
 
+    // Perintah membaca tulisan di sekitar (Baca Langsung dan Bacakan Saja): papan nama, label produk, tabel, struk, dan lainnya.
+    // AI mengenali jenisnya lalu membacakan dengan susunan yang mudah didengar.
+    fun perintahTulisan(bahasa: String): String {
+        val b = java.util.Locale(bahasa).getDisplayLanguage(java.util.Locale.ENGLISH).ifBlank { "Indonesian" }
+        return "You are reading text aloud for a blind person who pointed their phone camera at something. It may be a sign or signboard, " +
+            "a product label or package, a table, price list, menu or schedule, a receipt, a form, a screen, a letter, or a book page. " +
+            "Ignore fingers and background. Decide what it is, then answer as plain text for a screen reader (no Markdown, no symbols), " +
+            "one item per line. Keep names, brands and the text itself in their original language; use $b only for your own words. " +
+            "Sign: the main big text first, then smaller text (opening hours, phone numbers, addresses). " +
+            "Product label: product name, brand, size or weight, expiry date (or say in $b that no expiry date is visible), price, " +
+            "then a short list of main ingredients and any warnings. " +
+            "Table, price list, menu or schedule: first say in $b how many rows and which columns, then read it row by row, " +
+            "each row on its own line in the form: <row number>. <column>: <value>; <column>: <value>. " +
+            "Receipt: store name, date, each item with its price, then the total. " +
+            "Anything else: transcribe all text in reading order. Begin with one short line in $b naming what it is (for example: Papan nama toko). " +
+            "If there is no readable text, reply with exactly: EMPTY"
+    }
+
     // Perintah Jelaskan Sekitar: menjadi mata bagi orang tunanetra. Tanpa pertanyaan: penjelasan singkat pemandangan.
     fun perintahSekitar(pertanyaan: String?, bahasa: String, tanda: Boolean = false): String {
         val b = java.util.Locale(bahasa).getDisplayLanguage(java.util.Locale.ENGLISH).ifBlank { "Indonesian" }

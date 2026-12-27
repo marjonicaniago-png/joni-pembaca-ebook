@@ -57,6 +57,9 @@ jalan otomatis 0 --es uji_kamera saja --ez uji_buku true --es uji_ai otomatis --
 tekan "Turn Page"; sleep 40; simpanhasil otomatis
 # 4. Selalu AI + Jelaskan Gambar + Simpan + Tanya AI (AI tiruan)
 jalan selalu 0 --es uji_kamera simpan --ez uji_buku true --es uji_ai selalu --ez uji_ai_palsu true --ez uji_gambar true --ei uji_tanya 75; sleep 110; simpanhasil selalu
+# 4b. Papan, label, dan tabel: Baca Langsung dan Bacakan Saja dengan AI Otomatis (AI tiruan); tulisan seperti tabel memanggil AI
+jalan langsungai 0 --es uji_kamera langsung --ez uji_tabel true --es uji_ai otomatis --ez uji_ai_palsu true; sleep 40; simpanhasil langsungai
+jalan sajatabel 0 --es uji_kamera saja --ez uji_tabel true --es uji_ai otomatis --ez uji_ai_palsu true; sleep 50; simpanhasil sajatabel
 # 5. Uang asing lewat AI tiruan (USD 100) + perkiraan Rupiah dari internet
 jalan uangai 0 --es uji_kamera uang --ez uji_uang true --es uji_ai selalu --ez uji_ai_palsu true; sleep 45; simpanhasil uangai
 # 6. Jelaskan Sekitar tanpa AI: benda, warna, terang

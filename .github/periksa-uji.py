@@ -52,6 +52,17 @@ if os.path.exists(os.path.join(d, "log_masuk.txt")):
     pusat = open(os.path.join(d, "log_pusat.txt"), encoding="utf-8", errors="replace").read() if os.path.exists(os.path.join(d, "log_pusat.txt")) else ""
     cek("pengaturan dari jauh terbaca", "pengaturan terbaca" in pusat)
 
+def isi_log(n):
+    f = os.path.join(d, f"log_{n}.txt")
+    return open(f, encoding="utf-8", errors="replace").read() if os.path.exists(f) else None
+
+la = isi_log("langsungai")
+if la is not None:
+    cek("Baca Langsung: tabel dibaca rapi oleh AI", "Baca Langsung: AI dipanggil" in la and "baris" in la and "tidak dipakai" not in la)
+st = isi_log("sajatabel")
+if st is not None:
+    cek("Bacakan Saja: tabel dibaca oleh AI", "AI dipanggil" in st and "dibaca Gemini" in st)
+
 pb = os.path.join(d, "log_pembaruan_benar.txt")
 if os.path.exists(pb):
     isi = open(pb, encoding="utf-8", errors="replace").read()

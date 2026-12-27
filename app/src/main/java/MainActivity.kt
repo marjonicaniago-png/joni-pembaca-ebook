@@ -220,6 +220,8 @@ class MainActivity : DasarActivity() {
                 }.start()
             }
             if (i.getBooleanExtra("uji_buku_kolom", false)) Kamera.gambarUji = Kamera.halamanDuaKolom()
+            if (i.getBooleanExtra("uji_tabel", false)) Kamera.gambarUji = Kamera.halamanUji("DAFTAR HARGA", listOf("Beras 5 kg   Rp 75.000",
+                "Gula 1 kg   Rp 18.000", "Minyak 2 L   Rp 36.000", "Telur 1 kg   Rp 28.000", "Kopi 200 g   Rp 15.000"))
             if (i.getBooleanExtra("uji_uang", false)) Kamera.gambarUji = Kamera.halamanUji("THE UNITED STATES OF AMERICA", listOf("FEDERAL RESERVE NOTE", "ONE HUNDRED DOLLARS", "100"))
             i.getStringExtra("uji_ai")?.let { prefs.edit().putString("kamera_ai", it).apply() }
             prefs.edit().putBoolean("kamera_gambar", i.getBooleanExtra("uji_gambar", false)).apply()
@@ -227,6 +229,8 @@ class MainActivity : DasarActivity() {
                 Ai.palsu = { p ->
                     when {
                         p == Ai.PERINTAH_UANG -> "USD 100"
+                        p.startsWith("You are reading text aloud") -> "Daftar harga, 5 baris, kolom Barang dan Harga\n1. Barang: Beras 5 kg; Harga: Rp 75.000\n" +
+                            "2. Barang: Gula 1 kg; Harga: Rp 18.000\n3. Barang: Minyak 2 L; Harga: Rp 36.000\n4. Barang: Telur 1 kg; Harga: Rp 28.000\n5. Barang: Kopi 200 g; Harga: Rp 15.000"
                         p.startsWith("Here is the text") -> "Ringkasan: halaman ini mengajak kita belajar dengan sabar."
                         p.startsWith("You are the eyes") -> "Di depan ada meja kayu cokelat, di atasnya piring putih. Dinding di belakang berwarna krem." +
                             (if (p.contains("TAG:")) "\nTAG: wooden table | meja kayu | brown" else "")

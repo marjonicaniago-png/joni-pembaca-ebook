@@ -10,6 +10,9 @@ private var menungguIzinPasang: File? = null
 
 private fun MainActivity.pesanGagalPembaruan(e: Throwable): String = when ((e as? Pembaruan.GagalPembaruan)?.jenis) {
     "jaringan" -> t("pembaruan.gagal_jaringan")
+    "putus" -> t("pembaruan.gagal_putus")
+    "server" -> t("pembaruan.gagal_server")
+    "ruang" -> t("pembaruan.gagal_ruang", e.message ?: "")
     "sidik_jari" -> t("pembaruan.gagal_sidik")
     "tanda_tangan" -> t("pembaruan.gagal_tanda")
     "rusak" -> t("pembaruan.gagal_rusak")
@@ -17,7 +20,26 @@ private fun MainActivity.pesanGagalPembaruan(e: Throwable): String = when ((e as
     else -> t("pembaruan.gagal_jaringan")
 }
 
-private fun catat(s: String) = android.util.Log.i("JONIPEMBARUAN", s)
+// Catatan pembaruan disimpan sementara, supaya bisa dikirim ke pembuat bila pembaruan gagal.
+private val catatanPembaruan = java.util.Collections.synchronizedList(ArrayList<String>())
+
+private fun catat(s: String) {
+    android.util.Log.i("JONIPEMBARUAN", s)
+    catatanPembaruan.add(java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.ROOT).format(java.util.Date()) + " " + s)
+    while (catatanPembaruan.size > 200) catatanPembaruan.removeAt(0)
+}
+
+// Pesan gagal pembaruan, dengan tombol untuk mengirim catatannya ke pembuat (bila sudah masuk akun).
+private fun MainActivity.pesanGagalDenganLaporan(e: Throwable) {
+    val isi = pesanGagalPembaruan(e)
+    val b = AlertDialog.Builder(this).setTitle(t("pembaruan.judul")).setMessage(isi).setNegativeButton(t("umum.tutup"), null)
+    if ((e as? Pembaruan.GagalPembaruan)?.jenis != "batal" && Awan.masuk(this))
+        b.setPositiveButton(t("pembaruan.kirim_laporan")) { _, _ ->
+            val catatan = synchronized(catatanPembaruan) { catatanPembaruan.joinToString("\n") }
+            kirimLaporanMasalah("Pembaruan gagal: " + (e.message ?: e.toString()), "--- Catatan Pembaruan ---\n" + catatan) {}
+        }
+    b.show()
+}
 
 // diam = true: pemeriksaan otomatis saat aplikasi dibuka; tidak ada pesan bila sudah terbaru atau gagal.
 fun MainActivity.periksaPembaruan(diam: Boolean) {
@@ -86,7 +108,7 @@ private fun MainActivity.unduhPembaruan(i: Pembaruan.Info, r: Pembaruan.Rencana)
             catat("unduh gagal: " + (e.message ?: e.toString()) + " jenis=" + (e as? Pembaruan.GagalPembaruan)?.jenis)
             runOnUiThread {
                 dialog.dismiss()
-                pesan(t("pembaruan.judul"), pesanGagalPembaruan(e))
+                pesanGagalDenganLaporan(e)
             }
         }
     }.start()
