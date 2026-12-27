@@ -1,6 +1,8 @@
 rilis
-Versi 2.0.48:
-- Baca Langsung bisa dibantu AI (Otomatis, Selalu, atau Tanpa): papan nama, label produk, tabel, daftar harga, dan struk dibacakan dengan rapi. Label produk menyebut nama, merek, isi, tanggal kedaluwarsa, dan harga. Tabel dibaca per baris beserta nama kolomnya.
-- Bacakan Saja juga bisa membaca papan, label, tabel, dan struk, tidak hanya halaman buku.
-- Tombol Tanya AI tentang Tulisan Ini di Baca Langsung.
-- Unduhan pembaruan bisa dilanjutkan kalau internet putus, ruang HP diperiksa dulu, dan pesan gagal lebih jelas. Ada tombol Kirim Laporan ke Pembuat bila pembaruan gagal.
+Versi 2.0.50:
+- Perjanjian pemakaian: setelah masuk dengan Google, pengguna membaca dan menyetujui bahwa aplikasi mengirim contoh kecil (sidik gambar berupa angka, bukan foto) saat AI mengenali uang, benda, atau warna. Dari contoh banyak pengguna, pengenal tanpa internet dilatih setiap minggu.
+- Kata dari tulisan hanya dikirim kalau dinyalakan sendiri di Akun dan Bantuan.
+- Tombol Tarik Persetujuan dan Hapus Data Saya di Akun dan Bantuan. Semua contoh dari akun Anda dihapus dalam sehari.
+- Belajar di HP sendiri: uang dan benda yang sudah dikenali AI diingat di HP, lalu bisa dikenali lagi tanpa internet.
+- Pengenal hasil latihan mingguan dikirim langsung ke aplikasi, tanpa perlu memasang APK baru.
+- Ringkasan bantuan di Akun dan Bantuan: jumlah contoh terkirim, yang diingat di HP, dan hasil latihan semua pengguna.
