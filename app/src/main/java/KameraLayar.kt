@@ -612,6 +612,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                         when (cocok) {
                             Rupiah.AI_PASTI -> {
                                 sebutUang(u.second, u.first, sidikBantu)
+                                BelajarSendiri.simpan(this, "uang", u.first + " " + Awan2.angkaPolos(u.second), "", sidikBantu)
                                 // Bantu Tingkatkan Pengenal: Rupiah hanya bila cocok dengan bukti HP; uang negara lain disaring saat pelatihan.
                                 if (sidikBantu != null) Bantu.kirim(this, "uang", u.first + " " + Awan2.angkaPolos(u.second), "ai", Awan2.kodeSidik(sidikBantu))
                             }
@@ -798,6 +799,13 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                             sidikN = bawaan.first
                             sidikYakin = bawaan.second.pasti
                         }
+                        // Uang yang pernah dikenali dengan yakin di HP ini sendiri (belajar sendiri) menjadi bukti sidik juga.
+                        if (!sidikYakin) BelajarSendiri.kenali(this, "uang", q) { it.startsWith("IDR ") }?.let { (ing, hh) ->
+                            if (hh.pasti) {
+                                sidikN = Awan2.uangDariLabel(ing.label)?.second?.toInt()
+                                if (sesi.bingkai % 5 == 0) sesi.catat("belajar sendiri: mirip ${ing.label} skor ${"%.2f".format(hh.skor)}")
+                            }
+                        }
                     }
                 }
                 val n = Rupiah.putuskan(Rupiah.Bukti(tl.kata, tl.angka, warnaN, sidikN, sidikYakin, tl.logam))
@@ -818,7 +826,10 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                         sebutUang(n.toDouble(), "IDR", q)
                         // Bantu Tingkatkan Pengenal: tulisan dan angka sama-sama jelas, tetapi sidik gambar belum yakin
                         // (biasanya uang lusuh atau kusut): contoh ini membuat pengenal gambar lebih pintar.
-                        if (tl.kata == n && tl.angka == n && !sidikYakin && q != null) Bantu.kirim(this, "uang", "IDR $n", "hp", Awan2.kodeSidik(q))
+                        if (tl.kata == n && tl.angka == n && !sidikYakin && q != null) {
+                            Bantu.kirim(this, "uang", "IDR $n", "hp", Awan2.kodeSidik(q))
+                            BelajarSendiri.simpan(this, "uang", "IDR $n", "", q)
+                        }
                     }
                     bmp.recycle()
                 } else {
@@ -854,7 +865,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                     }
                     // Uang negara lain yang sudah dipelajari dari bantuan pengguna (tanpa internet).
                     val qa = q ?: if (!tl.logam) null else Pengenal80.sidik(this, bmp)
-                    val asing = qa?.let { Otak.uangAsing(this, it) }
+                    val asing = qa?.let { Otak.uangAsing(this, it) ?: BelajarSendiri.kenali(this, "uang", it) { l -> !l.startsWith("IDR ") }?.let { (ing, hh) -> ing.label to hh } }
                     if (asing != null && asing.second.pasti) {
                         val u = Awan2.uangDariLabel(asing.first)
                         if (u != null) {
@@ -1089,6 +1100,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                         if (sisa > 0.0001) sesi.total[u.first] = sisa else sesi.total.remove(u.first)
                     }
                     sesi.uangTerakhirSidik?.let { Bantu.kirim(this, "uang", "SALAH $label", "salah", Awan2.kodeSidik(it)) }
+                    BelajarSendiri.hapusMirip(this, sesi.uangTerakhirSidik)
                     sesi.catat("pengguna menandai jawaban salah: $label")
                     sesi.uangTerakhirLabel = null
                     sesi.uangDisebut = null

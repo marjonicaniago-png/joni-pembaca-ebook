@@ -38,7 +38,7 @@ service cloud.firestore {
       allow create: if masuk() && nomorSah(id, 20)
         && request.resource.data.keys().hasOnly(['uid', 'jenis', 'teks', 'versi', 'perangkat', 'android', 'waktu'])
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.jenis in ['mogok', 'macet', 'masalah']
+        && request.resource.data.jenis in ['mogok', 'macet', 'masalah', 'hapus']
         && teks(request.resource.data, 'teks', 30000)
         && teks(request.resource.data, 'perangkat', 100)
         && request.resource.data.versi is int

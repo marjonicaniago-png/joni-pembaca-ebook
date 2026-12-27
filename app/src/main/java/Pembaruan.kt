@@ -26,7 +26,8 @@ object Pembaruan {
     class Tambalan(val dari: String, val ke: String, val berkas: Berkas)
 
     class Info(val kode: Int, val nama: String, val sha: String, val catatan: String, val apk: String, val saluran: String,
-               val ukuran: Long = 0, val varian: Map<String, Berkas> = emptyMap(), val tambalan: List<Tambalan> = emptyList())
+               val ukuran: Long = 0, val varian: Map<String, Berkas> = emptyMap(), val tambalan: List<Tambalan> = emptyList(),
+               val otakVersi: Int = 0, val otak: List<Pair<String, Berkas>> = emptyList())
 
     // Cara mengunduh yang dipilih: tambalan (hanya perbedaan) bila cocok dengan APK terpasang, atau APK utuh
     // yang sesuai jenis HP (64-bit lebih kecil). penuh selalu diisi sebagai cadangan bila tambalan gagal.
@@ -92,8 +93,19 @@ object Pembaruan {
                 tambalan.add(Tambalan(o.optString("dari").lowercase(), o.optString("ke"), b))
             }
         }
+        // Pengenal hasil belajar (berkas kecil) bisa diperbarui tanpa APK baru.
+        val otak = ArrayList<Pair<String, Berkas>>()
+        val jo = j.optJSONObject("otak")
+        jo?.optJSONArray("berkas")?.let { a ->
+            for (x in 0 until a.length()) {
+                val o = a.optJSONObject(x) ?: continue
+                val nama = o.optString("nama")
+                if (!Regex("^[a-z_]+\\.(bin|json|txt)$").matches(nama)) continue
+                berkas(JSONObject().put("apk", "otak/$nama").put("sha256", o.optString("sha256")).put("ukuran", o.optLong("ukuran")), "apk")?.let { otak.add(nama to it) }
+            }
+        }
         return Info(j.optInt("versionCode"), j.optString("versionName"), sha, j.optString("catatan"), alamatApk, saluran,
-            j.optLong("ukuran", 0L), varian, tambalan)
+            j.optLong("ukuran", 0L), varian, tambalan, jo?.optInt("versi", 0) ?: 0, otak)
     }
 
     // Sidik jari APK yang sedang terpasang (disimpan supaya tidak dihitung ulang setiap kali).
@@ -140,6 +152,14 @@ object Pembaruan {
         else {
             info(DASAR + "rilis/versi.json", "rilis")?.let { calon.add(it) }
             if (ikutUji(c)) info(DASAR + "uji/versi.json", "uji")?.let { calon.add(it) }
+        }
+        // Pengenal hasil belajar terbaru diunduh di sini juga (kecil, tanpa memasang APK).
+        calon.filter { it.otak.isNotEmpty() }.maxByOrNull { it.otakVersi }?.let { o ->
+            try {
+                Otak.perbarui(c, o.otakVersi, o.otak) { b, f -> unduhBerkas(b, f, {}, { false }) }
+            } catch (e: Exception) {
+                android.util.Log.i("JONIPEMBARUAN", "pengenal belajar gagal diunduh: ${e.message}")
+            }
         }
         val terbaik = calon.maxByOrNull { it.kode } ?: return null
         return if (terbaik.kode > BuildConfig.VERSION_CODE) terbaik else null

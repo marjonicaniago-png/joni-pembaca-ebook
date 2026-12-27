@@ -14,6 +14,10 @@ def cek(nama, ok):
     hasil.append(("LULUS " if ok else "GAGAL ") + nama)
 
 
+def isi_log(n):
+    f = os.path.join(d, f"log_{n}.txt")
+    return open(f, encoding="utf-8", errors="replace").read() if os.path.exists(f) else None
+
 mogok = []
 for f in sorted(glob.glob(os.path.join(d, "log_*.txt"))):
     nama = os.path.basename(f)[4:-4]
@@ -43,18 +47,17 @@ cek(f"Kenali Uang tidak salah sebut ({jumlah_uang} gambar)" + (": " + "; ".join(
 if os.path.exists(os.path.join(d, "log_masuk.txt")):
     masuk = open(os.path.join(d, "log_masuk.txt"), encoding="utf-8", errors="replace").read()
     cek("masuk akun uji", "masuk akun uji uid=" in masuk)
+    cek("perjanjian pemakaian disetujui", "perjanjian disetujui" in masuk)
     fb = os.path.join(d, "firebase_uji.txt")
     isi = open(fb, encoding="utf-8").read() if os.path.exists(fb) else ""
     cek("laporan masalah sampai di Firebase", "laporan masalah" in isi)
+    tarik = isi_log("tarik") or ""
+    cek("tarik persetujuan: permintaan hapus sampai di Firebase", "persetujuan ditarik" in tarik and "laporan hapus" in isi)
     cek("laporan mogok otomatis sampai di Firebase", "laporan mogok" in isi and "Uji mogok JONI" in isi)
     cek("contoh uang dari AI sampai di Firebase", "contoh uang label='USD 100'" in isi)
     cek("contoh benda dan warna dari AI sampai di Firebase", "contoh benda label='wooden table'" in isi and "contoh warna label='cokelat'" in isi)
     pusat = open(os.path.join(d, "log_pusat.txt"), encoding="utf-8", errors="replace").read() if os.path.exists(os.path.join(d, "log_pusat.txt")) else ""
     cek("pengaturan dari jauh terbaca", "pengaturan terbaca" in pusat)
-
-def isi_log(n):
-    f = os.path.join(d, f"log_{n}.txt")
-    return open(f, encoding="utf-8", errors="replace").read() if os.path.exists(f) else None
 
 la = isi_log("langsungai")
 if la is not None:

@@ -12,6 +12,11 @@ object RupiahBawaan {
         private set
     @Volatile var keterangan = "belum dimuat"
 
+    // Dipanggil setelah pengenal hasil belajar baru diunduh: dimuat ulang saat dipakai berikutnya.
+    fun muatUlang() {
+        dimuat = false
+    }
+
     @Synchronized
     fun muat(c: Context) {
         if (dimuat) return
@@ -31,7 +36,7 @@ object RupiahBawaan {
             }
             // Tambahan dari bantuan pengguna (uang sungguhan yang lusuh dan kusut), bila sudah ada.
             try {
-                DataInputStream(c.assets.open("model/otak/rupiah_tambahan.bin").buffered()).use { d ->
+                DataInputStream(Otak.buka(c, "rupiah_tambahan.bin").buffered()).use { d ->
                     val n = d.readInt()
                     val dim = d.readInt()
                     if (sidik.isNotEmpty() && dim == sidik[0].second.size) {

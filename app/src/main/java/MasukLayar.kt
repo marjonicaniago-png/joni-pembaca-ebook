@@ -102,28 +102,77 @@ fun MainActivity.tampilkanPengumuman() {
     pesan(t("pusat.pengumuman"), teks)
 }
 
+// ---------- Perjanjian pemakaian (wajib sekali, setelah masuk) ----------
+
+fun MainActivity.layarPerjanjian(): Unit = tampil(t("perjanjian.judul")) {
+    teks(t("perjanjian.pembuka"))
+    bagian(t("perjanjian.yang_dikirim"))
+    teks(t("perjanjian.dikirim_isi"))
+    bagian(t("perjanjian.tidak_dikirim"))
+    teks(t("perjanjian.tidak_isi"))
+    bagian(t("perjanjian.manfaat"))
+    teks(t("perjanjian.manfaat_isi"))
+    bagian(t("perjanjian.hak"))
+    teks(t("perjanjian.hak_isi"))
+    tombolUtama(t("perjanjian.setuju"), R.drawable.ic_centang) {
+        Bantu.aturSetuju(this@layarPerjanjian, true)
+        android.util.Log.i("JONIAWAN", "perjanjian disetujui")
+        umumkan(t("perjanjian.terima_kasih"))
+        Bantu.kirimAntrean(this@layarPerjanjian)
+        keAwal { beranda() }
+        niatTertunda?.let {
+            niatTertunda = null
+            tanganiNiatLuar(it)
+        }
+    }
+    tombol(t("perjanjian.tidak_setuju"), R.drawable.ic_tutup) {
+        tanya(t("perjanjian.tidak_setuju"), t("perjanjian.tidak_setuju_isi"), t("akun.keluar")) {
+            Awan.keluar(this@layarPerjanjian)
+            keAwal { beranda() }
+        }
+    }
+}
+
+// Tarik persetujuan: pengiriman berhenti, permintaan hapus data dikirim (atau ditunda bila tanpa internet),
+// lalu perjanjian ditampilkan lagi; aplikasi baru bisa dipakai bila pengguna setuju kembali.
+fun MainActivity.tarikPersetujuan() {
+    Bantu.aturSetuju(this, false)
+    Bantu.hapusAntrean(this)
+    android.util.Log.i("JONIAWAN", "persetujuan ditarik, permintaan hapus data dikirim")
+    Laporan.simpanTertunda(this, "hapus", Laporan.kepala() + "\nPermintaan menarik persetujuan dan menghapus semua contoh akun ini.")
+    Laporan.kirimTertunda(this, paksa = true)
+    pesan(t("bantu.tarik"), t("bantu.tarik_selesai")) { keAwal { beranda() } }
+}
+
 // ---------- Akun dan bantuan ----------
 
 fun MainActivity.layarAkun(): Unit = tampil(t("akun.judul")) {
     if (Awan.masuk(this@layarAkun)) kartu(t("akun.masuk_sebagai"), Awan.email(this@layarAkun).ifBlank { Awan.nama(this@layarAkun) }, R.drawable.ic_kartu)
     bagian(t("bantu.judul"))
-    teks(t("bantu.ringkas"), W.REDUP, 15f)
-    var tBantu: android.widget.Button? = null
-    fun labelBantu() = t("bantu.judul") + ": " + (if (Bantu.diizinkan(this@layarAkun)) t("umum.nyala") else t("umum.mati"))
-    tBantu = tombol(labelBantu(), R.drawable.ic_centang) {
-        if (Bantu.diizinkan(this@layarAkun)) {
-            Bantu.atur(this@layarAkun, false)
-            tBantu?.let { beriTeks(it, labelBantu()) }
-            umumkan(labelBantu())
-        } else tanya(t("bantu.judul"), t("bantu.penjelasan"), t("bantu.setuju")) {
-            Bantu.atur(this@layarAkun, true)
-            tBantu?.let { beriTeks(it, labelBantu()) }
-            umumkan(labelBantu())
-            Bantu.kirimAntrean(this@layarAkun)
+    teks(t("bantu.status_wajib"), W.REDUP, 15f)
+    teks(t("bantu.terkirim_hari_ini", Awan.terkirimHariIni(this@layarAkun, "contoh"), Bantu.BATAS_HARIAN), W.REDUP, 15f)
+    if (!Pusat.boleh(this@layarAkun, "bantu")) teks(t("bantu.dijeda_pusat"), W.REDUP, 15f)
+    teks(t("bantu.belajar_sendiri", BelajarSendiri.jumlah(this@layarAkun)), W.REDUP, 15f)
+    val tStat = teks(Pusat.statistikTeks(this@layarAkun), W.REDUP, 15f)
+    Thread {
+        if (Pusat.segarkanStatistik(this@layarAkun)) runOnUiThread { tStat.text = Pusat.statistikTeks(this@layarAkun) }
+    }.start()
+    var tTulisan: android.widget.Button? = null
+    fun labelTulisan() = t("bantu.tulisan") + ": " + (if (Bantu.tulisanDiizinkan(this@layarAkun)) t("umum.nyala") else t("umum.mati"))
+    tTulisan = tombol(labelTulisan(), R.drawable.ic_centang) {
+        if (Bantu.tulisanDiizinkan(this@layarAkun)) {
+            Bantu.aturTulisan(this@layarAkun, false)
+            tTulisan?.let { beriTeks(it, labelTulisan()) }
+            umumkan(labelTulisan())
+        } else tanya(t("bantu.tulisan"), t("bantu.tulisan_isi"), t("bantu.setuju")) {
+            Bantu.aturTulisan(this@layarAkun, true)
+            tTulisan?.let { beriTeks(it, labelTulisan()) }
+            umumkan(labelTulisan())
         }
     }
-    if (Bantu.diizinkan(this@layarAkun)) teks(t("bantu.terkirim_hari_ini", Awan.terkirimHariIni(this@layarAkun, "contoh"), Bantu.BATAS_HARIAN), W.REDUP, 15f)
-    if (!Pusat.boleh(this@layarAkun, "bantu")) teks(t("bantu.dijeda_pusat"), W.REDUP, 15f)
+    tombolBahaya(t("bantu.tarik"), R.drawable.ic_tutup) {
+        tanya(t("bantu.tarik"), t("bantu.tarik_isi"), t("bantu.tarik_ya")) { tarikPersetujuan() }
+    }
     bagian(t("laporan.judul"))
     var tLap: android.widget.Button? = null
     fun labelLap() = t("laporan.otomatis") + ": " + (if (Laporan.otomatis(this@layarAkun)) t("umum.nyala") else t("umum.mati"))

@@ -147,8 +147,10 @@ object Awan {
         c.getSharedPreferences("akun_hitung", Context.MODE_PRIVATE).getInt("${koleksi}_${Awan2.hari(System.currentTimeMillis())}", 0)
 
     // Isian pengaturan dari jauh (umum/pengaturan).
-    fun bacaPengaturan(c: Context): JSONObject {
-        val (kode, isi) = http("$DOK/umum/pengaturan", "GET", null, token(c))
+    fun bacaPengaturan(c: Context): JSONObject = bacaUmum(c, "pengaturan")
+
+    fun bacaUmum(c: Context, dok: String): JSONObject {
+        val (kode, isi) = http("$DOK/umum/$dok", "GET", null, token(c))
         if (kode != 200) throw GalatAwan(kode, isi.take(300))
         val f = JSONObject(isi).optJSONObject("fields") ?: JSONObject()
         val h = JSONObject()
@@ -204,6 +206,25 @@ object Pusat {
     }
 
     fun tandaiDibaca(c: Context, id: String) = prefs(c).edit().putString("dibaca", id).apply()
+
+    // Ringkasan bantuan semua pengguna (umum/statistik, ditulis GitHub setiap hari).
+    fun segarkanStatistik(c: Context): Boolean = try {
+        val j = Awan.bacaUmum(c, "statistik")
+        prefs(c).edit().putString("statistik", j.toString()).apply()
+        true
+    } catch (e: Exception) {
+        false
+    }
+
+    fun statistikTeks(c: Context): String {
+        val j = try {
+            JSONObject(prefs(c).getString("statistik", "{}") ?: "{}")
+        } catch (e: Exception) {
+            JSONObject()
+        }
+        if (!j.has("contoh")) return Teks.t("bantu.statistik_belum")
+        return Teks.t("bantu.statistik", j.optLong("contoh"), j.optLong("pengguna"), j.optLong("benda_dipelajari"))
+    }
     fun pengumumanTerakhir(c: Context) = isi(c).optString("pengumuman", "").trim()
 }
 
@@ -213,14 +234,28 @@ object Bantu {
     private val sibuk = AtomicBoolean(false)
 
     private fun prefs(c: Context) = c.getSharedPreferences("bantu", Context.MODE_PRIVATE)
-    fun diizinkan(c: Context) = prefs(c).getBoolean("nyala", false)
-    fun atur(c: Context, nyala: Boolean) = prefs(c).edit().putBoolean("nyala", nyala).apply()
-    fun aktif(c: Context) = diizinkan(c) && Pusat.boleh(c, "bantu") && Awan.masuk(c)
+    const val VERSI_PERJANJIAN = 1
+
+    // Perjanjian kontribusi: wajib disetujui sebelum memakai aplikasi (uang, benda, dan warna dikirim otomatis).
+    // Pengguna lama yang dulu menyalakan Bantu Tingkatkan Pengenal tetap perlu membaca perjanjian versi ini.
+    fun setuju(c: Context) = prefs(c).getInt("perjanjian", 0) >= VERSI_PERJANJIAN
+    fun aturSetuju(c: Context, ya: Boolean) = prefs(c).edit().putInt("perjanjian", if (ya) VERSI_PERJANJIAN else 0).putBoolean("nyala", ya).apply()
+    // Untuk uji di emulator (dulu saklar Nyala/Mati).
+    fun atur(c: Context, nyala: Boolean) = aturSetuju(c, nyala)
+    fun diizinkan(c: Context) = setuju(c)
+    fun aktif(c: Context) = setuju(c) && Pusat.boleh(c, "bantu") && Awan.masuk(c)
+
+    // Pasangan kata dari tulisan tetap pilihan (bisa berasal dari surat atau dokumen pribadi); bawaannya mati.
+    fun tulisanDiizinkan(c: Context) = prefs(c).getBoolean("tulisan", false)
+    fun aturTulisan(c: Context, ya: Boolean) = prefs(c).edit().putBoolean("tulisan", ya).apply()
+
+    fun hapusAntrean(c: Context) = synchronized(this) { berkas(c).delete() }
 
     private fun berkas(c: Context) = File(c.filesDir, "bantu_antre.jsonl")
 
     fun kirim(c: Context, jenis: String, label: String, sumber: String, data: String) {
         if (!aktif(c) || label.isBlank()) return
+        if (jenis == "tulisan" && !tulisanDiizinkan(c)) return
         val j = JSONObject().put("jenis", jenis).put("label", label.take(80)).put("sumber", sumber.take(20))
             .put("data", data.take(4000)).put("bahasa", Teks.kode.take(10))
         synchronized(this) {
@@ -277,6 +312,8 @@ object Laporan {
 
     fun kepala(): String = "JONI Pembaca Ebook ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}), Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT}), ${Build.MANUFACTURER} ${Build.MODEL}"
 
+    fun simpanTertunda(c: Context, jenis: String, teks: String) = simpan(c, jenis, teks)
+
     private fun simpan(c: Context, jenis: String, teks: String) {
         try {
             File(folder(c), "${jenis}_${System.currentTimeMillis()}.txt").writeText(teks.take(28000))
@@ -332,17 +369,18 @@ object Laporan {
         }
     }
 
-    fun kirimTertunda(c: Context) {
+    // paksa: dikirim walaupun laporan mogok otomatis dimatikan (untuk permintaan hapus data).
+    fun kirimTertunda(c: Context, paksa: Boolean = false) {
         if (!Awan.masuk(c)) return
         Thread {
             periksaKeluar(c)
             val berkas = folder(c).listFiles()?.sortedBy { it.name } ?: return@Thread
             for (f in berkas) {
-                if (!otomatis(c)) {
+                val jenis = f.name.substringBefore("_")
+                if (!otomatis(c) && jenis != "hapus") {
                     f.delete()
                     continue
                 }
-                val jenis = f.name.substringBefore("_")
                 try {
                     if (kirim(c, jenis, f.readText())) f.delete() else break
                     android.util.Log.i("JONIAWAN", "laporan $jenis terkirim")

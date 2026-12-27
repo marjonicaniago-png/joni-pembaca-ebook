@@ -11,6 +11,8 @@ Perintah:
   ekspor <folder>   unduh semua contoh dan laporan (untuk pelatihan, tidak dipublikasikan)
   periksa <folder>  ringkas data yang dikirim akun uji emulator, lalu hapus
   hapus             hapus contoh yang salah sesuai daftar firebase/hapus.json (waktu dan label)
+  proses-hapus      jalankan permintaan "tarik persetujuan": hapus semua contoh milik akun yang meminta
+  statistik [n]     tulis ringkasan bantuan semua pengguna ke umum/statistik (n = benda yang sudah dipelajari)
   ringkas <folder>  jumlah laporan dan contoh (tanpa isi dan tanpa nama pengguna), aman dipublikasikan
 """
 import json, os, sys, time, datetime
@@ -245,6 +247,37 @@ def hapus():
                 print("dihapus:", x["waktu"], x["label"], r.status_code)
 
 
+def proses_hapus():
+    h = {"Authorization": f"Bearer {token_admin()}"}
+    minta = [d for d in ambil_semua(h, "laporan") if d.get("jenis") == "hapus"]
+    if not minta:
+        print("tidak ada permintaan hapus")
+        return
+    akun = {d.get("uid") for d in minta if d.get("uid")}
+    n = 0
+    for d in ambil_semua(h, "contoh"):
+        if d.get("uid") in akun:
+            requests.delete(f"{FS}/contoh/{d['_id']}", headers=h)
+            n += 1
+    for d in minta:
+        requests.delete(f"{FS}/laporan/{d['_id']}", headers=h)
+    print(f"permintaan hapus dari {len(akun)} akun: {n} contoh dihapus")
+
+
+def statistik(benda=None):
+    h = {"Authorization": f"Bearer {token_admin()}"}
+    data = [d for d in ambil_semua(h, "contoh") if d.get("uid") and d.get("uid") != UID_UJI and not str(d.get("label", "")).startswith("SALAH ")]
+    isi = {"contoh": len(data), "pengguna": len({d["uid"] for d in data}), "diperbarui": time.strftime("%Y-%m-%d")}
+    if benda is not None:
+        isi["benda_dipelajari"] = int(benda)
+    else:
+        r = requests.get(f"{FS}/umum/statistik", headers=h)
+        lama = r.json().get("fields", {}) if r.status_code == 200 else {}
+        isi["benda_dipelajari"] = int(lama.get("benda_dipelajari", {}).get("integerValue", 0))
+    r = requests.patch(f"{FS}/umum/statistik", headers=h, json={"fields": {k: nilai(v) for k, v in isi.items()}})
+    print("statistik:", r.status_code, isi)
+
+
 if __name__ == "__main__":
     p = sys.argv[1] if len(sys.argv) > 1 else ""
     if p == "pasang": pasang()
@@ -254,4 +287,6 @@ if __name__ == "__main__":
     elif p == "periksa": periksa(sys.argv[2])
     elif p == "ringkas": ringkas(sys.argv[2])
     elif p == "hapus": hapus()
+    elif p == "proses-hapus": proses_hapus()
+    elif p == "statistik": statistik(sys.argv[2] if len(sys.argv) > 2 else None)
     else: sys.exit(__doc__)

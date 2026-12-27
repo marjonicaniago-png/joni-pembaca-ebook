@@ -142,6 +142,11 @@ class MainActivity : DasarActivity() {
             Bantu.atur(this, true)
             android.util.Log.i("JONIAWAN", "uji: bantu dinyalakan, aktif=${Bantu.aktif(this)}")
         }
+        if (i.getBooleanExtra("uji_tarik", false)) {
+            i.removeExtra("uji_tarik")
+            tangan.postDelayed({ tarikPersetujuan() }, 5000)
+            return true
+        }
         if (i.getBooleanExtra("uji_mogok", false)) {
             i.removeExtra("uji_mogok")
             Thread {
@@ -267,7 +272,7 @@ class MainActivity : DasarActivity() {
 
     fun tanganiNiatLuar(i: Intent) {
         if (i.action == Intent.ACTION_VIEW) {
-            if (!Awan.masuk(this)) {
+            if (!Awan.masuk(this) || !Bantu.setuju(this)) {
                 niatTertunda = Intent(i)
                 i.action = Intent.ACTION_MAIN
                 return
@@ -302,7 +307,8 @@ class MainActivity : DasarActivity() {
     // =====================================================================
 
     // Wajib masuk dengan akun Google sekali; sesudah itu aplikasi tetap bisa dipakai tanpa internet.
-    fun beranda() = if (Awan.masuk(this)) berandaUtama() else layarMasuk()
+    // Lalu perjanjian pemakaian (kontribusi pelatihan) wajib disetujui sekali.
+    fun beranda() = if (!Awan.masuk(this)) layarMasuk() else if (!Bantu.setuju(this)) layarPerjanjian() else berandaUtama()
 
     fun berandaUtama(): Unit = tampil("JONI Pembaca Ebook") {
         val r = Simpan.riwayat(this@MainActivity).firstOrNull()

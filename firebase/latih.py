@@ -405,7 +405,17 @@ def main():
         if not os.path.isdir(folder):
             return {}
         return {f: hashlib.sha256(open(os.path.join(folder, f), "rb").read()).hexdigest() for f in sorted(os.listdir(folder))}
-    berubah = isi(lama_m) != isi(baru)
+    lama_isi = {k: v for k, v in isi(lama_m).items() if k != "versi.txt"}
+    baru_isi = {k: v for k, v in isi(baru).items() if k != "versi.txt"}
+    berubah = lama_isi != baru_isi
+    if berubah:
+        open(os.path.join(baru, "versi.txt"), "w").write(os.environ.get("VERSI_OTAK", "1"))
+    # Jumlah benda yang sudah dipelajari (untuk ringkasan di menu Akun).
+    jb = 0
+    k = baca_kepala(os.path.join(baru, "benda.bin"))
+    if k:
+        jb = len([n for n in k[0] if not n.startswith("_")])
+    open(os.path.join(keluar, "jumlah_benda.txt"), "w").write(str(jb))
     lapor("BERUBAH" if berubah else "TIDAK BERUBAH")
     open(os.path.join(keluar, "laporan_otak.txt"), "w").write("\n".join(laporan) + "\n")
     open(os.path.join(keluar, "berubah.txt"), "w").write("1" if berubah else "0")

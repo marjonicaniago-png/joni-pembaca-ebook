@@ -15,18 +15,53 @@ object Otak {
     private var asing: List<Pair<String, FloatArray>> = emptyList()
     @Volatile var keterangan = "belum dimuat"
 
+    // Berkas hasil belajar: yang diunduh (lebih baru) didahulukan, selain itu yang ikut di dalam APK.
+    private fun versiBawaan(c: Context): Int = try {
+        c.assets.open("model/otak/versi.txt").bufferedReader().readText().trim().toInt()
+    } catch (e: Exception) {
+        0
+    }
+
+    private fun versiUnduhan(c: Context) = c.getSharedPreferences("otak", Context.MODE_PRIVATE).getInt("versi", 0)
+
+    fun buka(c: Context, nama: String): java.io.InputStream {
+        val f = java.io.File(c.filesDir, "otak/$nama")
+        return if (f.exists() && versiUnduhan(c) > versiBawaan(c)) f.inputStream() else c.assets.open("model/otak/$nama")
+    }
+
+    // Mengunduh pengenal hasil belajar yang lebih baru; setiap berkas diperiksa sidik jarinya sebelum dipakai.
+    @Synchronized
+    fun perbarui(c: Context, versi: Int, berkas: List<Pair<String, Pembaruan.Berkas>>, unduh: (Pembaruan.Berkas, java.io.File) -> Unit) {
+        if (versi <= maxOf(versiUnduhan(c), versiBawaan(c)) || berkas.isEmpty()) return
+        val baru = java.io.File(c.filesDir, "otak_baru")
+        baru.deleteRecursively()
+        baru.mkdirs()
+        for ((nama, b) in berkas) unduh(b, java.io.File(baru, nama))
+        val lama = java.io.File(c.filesDir, "otak")
+        lama.deleteRecursively()
+        if (!baru.renameTo(lama)) throw java.io.IOException("gagal memindah berkas")
+        c.getSharedPreferences("otak", Context.MODE_PRIVATE).edit().putInt("versi", versi).apply()
+        dimuat = false
+        RupiahBawaan.muatUlang()
+        android.util.Log.i("JONIPEMBARUAN", "pengenal belajar versi $versi terpasang (${berkas.size} berkas)")
+    }
+
     @Synchronized
     fun muat(c: Context) {
         if (dimuat) return
         dimuat = true
+        kepala = null
+        warna = emptyList()
+        kamus = emptyMap()
+        asing = emptyList()
         val bagian = ArrayList<String>()
         try {
-            kepala = Awan2.bacaKepala(c.assets.open("model/otak/benda.bin").use { it.readBytes() })
+            kepala = Awan2.bacaKepala(buka(c, "benda.bin").use { it.readBytes() })
             kepala?.let { bagian.add("${it.nama.size} benda") }
         } catch (e: Exception) {
         }
         try {
-            val a = JSONObject(c.assets.open("model/otak/warna.json").bufferedReader().readText()).getJSONArray("titik")
+            val a = JSONObject(buka(c, "warna.json").bufferedReader().readText()).getJSONArray("titik")
             warna = (0 until a.length()).map { i ->
                 val o = a.getJSONObject(i)
                 Awan2.TitikWarna(o.getString("w"), o.getDouble("l"), o.getDouble("a"), o.getDouble("b"))
@@ -35,13 +70,13 @@ object Otak {
         } catch (e: Exception) {
         }
         try {
-            val o = JSONObject(c.assets.open("model/otak/kamus_tulisan.json").bufferedReader().readText()).getJSONObject("kata")
+            val o = JSONObject(buka(c, "kamus_tulisan.json").bufferedReader().readText()).getJSONObject("kata")
             kamus = o.keys().asSequence().associateWith { o.getString(it) }
             bagian.add("${kamus.size} perbaikan kata")
         } catch (e: Exception) {
         }
         try {
-            DataInputStream(c.assets.open("model/otak/uang_asing.bin").buffered()).use { d ->
+            DataInputStream(buka(c, "uang_asing.bin").buffered()).use { d ->
                 val n = d.readInt()
                 val dim = d.readInt()
                 val buf = ByteArray(dim)

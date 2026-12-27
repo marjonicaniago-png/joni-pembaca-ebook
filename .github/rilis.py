@@ -41,5 +41,15 @@ if shutil.which("bsdiff"):
             os.remove(ft)
 else:
     print("bsdiff tidak ada: rilis tanpa tambalan")
+# Pengenal hasil belajar yang sudah dikirim ke saluran ini tetap dibawa (folder otak/ dan bagian "otak").
+lj = os.path.join(lama, "versi.json")
+if os.path.isdir(os.path.join(lama, "otak")) and os.path.exists(lj):
+    try:
+        jl = json.load(open(lj, encoding="utf-8"))
+        if "otak" in jl:
+            shutil.copytree(os.path.join(lama, "otak"), os.path.join(keluar, "otak"), dirs_exist_ok=True)
+            j["otak"] = jl["otak"]
+    except Exception as e:
+        print("pengenal hasil belajar lama tidak dibawa:", e)
 json.dump(j, open(os.path.join(keluar, "versi.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(json.dumps({k: v for k, v in j.items() if k != "catatan"}, indent=1))

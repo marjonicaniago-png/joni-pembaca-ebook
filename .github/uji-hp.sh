@@ -41,8 +41,11 @@ simpanhasil() {
 # 00. Masuk dengan akun uji (token dari GitHub) dan nyalakan Bantu Tingkatkan Pengenal
 jalan layarmasuk 0; sleep 10; simpanhasil layarmasuk
 if [ -s /tmp/token_uji ]; then
-  jalan masuk 0 --es uji_masuk "$(cat /tmp/token_uji)" --ez uji_bantu true; sleep 20; simpanhasil masuk
-  tekan "Account and Help"; sleep 4; simpanhasil akun
+  jalan masuk 0 --es uji_masuk "$(cat /tmp/token_uji)"; sleep 20; simpanhasil perjanjian
+  # Perjanjian pemakaian: gulir ke bawah lalu tekan Setuju dan Lanjutkan
+  for k in 1 2 3 4; do adb shell input swipe 540 1800 540 400 300; sleep 1; done
+  tekan "Agree and Continue"; sleep 6; simpanhasil masuk
+  tekan "Account and Help"; sleep 8; simpanhasil akun
 fi
 # 0. Pengenal tulisan di dalam APK
 jalan ocr 0 --ez uji_ocr true; sleep 25; simpanhasil ocr
@@ -93,6 +96,8 @@ if [ -s /tmp/token_uji ]; then
   jalan masalah 0 --es uji_masalah "Uji laporan masalah dari emulator"; sleep 25; simpanhasil masalah
   jalan mogok 0 --ez uji_mogok true; sleep 12; simpanhasil mogok
   adb logcat -c; adb shell am start -n $P/.MainActivity >> ujihp/langkah.txt 2>&1; sleep 30; simpanhasil mogok_lapor
+  # Tarik persetujuan: permintaan hapus data terkirim, lalu perjanjian tampil lagi
+  jalan tarik 0 --ez uji_tarik true; sleep 25; simpanhasil tarik
 fi
 # 8. Pembaruan: catatan rilis dengan sidik jari SALAH harus ditolak
 if [ -n "$URL_SALAH" ]; then

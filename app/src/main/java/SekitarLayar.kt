@@ -215,7 +215,7 @@ fun MainActivity.layarSekitar() {
         var milik: String? = null
         var milikPasti = false
         val adaMilik = BendaSaya.daftar(this).isNotEmpty()
-        if (adaMilik || Otak.adaBenda(this)) {
+        if (adaMilik || Otak.adaBenda(this) || BelajarSendiri.jumlah(this) > 0) {
             val q = Pengenal80.sidik(this, bmp)
             if (q != null && adaMilik) BendaSaya.kenali(this, q)?.let { (item, hasil) ->
                 milik = item.nama
@@ -227,6 +227,12 @@ fun MainActivity.layarSekitar() {
                 milik = nama
                 milikPasti = p >= 0.95f
                 if (sesi.bingkai % 5 == 0) sesi.catat("pengenal belajar: $nama peluang ${"%.2f".format(p)}")
+            }
+            // Benda yang pernah dijelaskan AI di HP ini sendiri.
+            if (q != null && milik == null) BelajarSendiri.kenali(this, "benda", q)?.let { (ing, hh) ->
+                milik = ing.lokal.ifBlank { ing.label }
+                milikPasti = hh.pasti
+                if (sesi.bingkai % 5 == 0) sesi.catat("belajar sendiri: ${ing.label} skor ${"%.2f".format(hh.skor)}")
             }
         }
         // Warna: titik-titik di tengah gambar (sepertiga tengah).
@@ -302,7 +308,8 @@ fun MainActivity.layarSekitar() {
                 Thread {
                     try {
                         // Bantu Tingkatkan Pengenal: sidik gambar dan warna tengah foto (bukan fotonya) untuk contoh.
-                        val bantu = pertanyaan == null && Bantu.aktif(this)
+                        // Tanda benda utama selalu diminta pada penjelasan umum: untuk belajar di HP sendiri dan Bantu Tingkatkan Pengenal.
+                        val bantu = pertanyaan == null
                         val sidikBantu = if (bantu) Pengenal80.sidik(this, b) else null
                         val warnaTengah = if (bantu) rataTengahGambar(b) else null
                         val jpeg = Kamera.jpeg(b, 1280)
@@ -313,6 +320,7 @@ fun MainActivity.layarSekitar() {
                         if (tag != null) {
                             sesi.catat("tanda AI: ${tag.benda} / ${tag.lokal} / ${tag.warna}")
                             if (sidikBantu != null) Bantu.kirim(this, "benda", tag.benda, "ai", Awan2.kodeSidik(sidikBantu) + "|" + tag.lokal)
+                            BelajarSendiri.simpan(this, "benda", tag.benda, tag.lokal.ifBlank { tag.benda }, sidikBantu)
                             val kw = Awan2.kunciWarna(tag.warna)
                             if (warnaTengah != null && kw != null) Bantu.kirim(this, "warna", kw, "ai", warnaTengah.joinToString(","))
                         }
