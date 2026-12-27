@@ -60,6 +60,10 @@ object BelajarSendiri {
 
     fun jumlah(c: Context) = semua(c).size
 
+    // Benda yang pernah dijelaskan AI di HP ini: (nama asli, nama dalam bahasa pengguna), tanpa ganda.
+    fun bendaDikenal(c: Context): List<Pair<String, String>> =
+        semua(c).filter { it.jenis == "benda" }.distinctBy { it.label.lowercase() }.map { it.label to it.lokal.ifBlank { it.label } }
+
     // Hasil: ingatan dengan label paling cocok, dan keyakinannya.
     fun kenali(c: Context, jenis: String, q: FloatArray, saring: (String) -> Boolean = { true }): Pair<Ingatan, Cocok.Hasil>? {
         val l = semua(c).filter { it.jenis == jenis && saring(it.label) && it.sidik.size == q.size }

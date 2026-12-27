@@ -55,10 +55,21 @@ if os.path.exists(os.path.join(d, "log_masuk.txt")):
     cek("tarik persetujuan: permintaan hapus sampai di Firebase", "persetujuan ditarik" in tarik and "laporan hapus" in isi)
     cek("laporan mogok otomatis sampai di Firebase", "laporan mogok" in isi and "Uji mogok JONI" in isi)
     cek("contoh uang dari AI sampai di Firebase", "contoh uang label='USD 100'" in isi)
-    cek("contoh benda dan warna dari AI sampai di Firebase", "contoh benda label='wooden table'" in isi and "contoh warna label='cokelat'" in isi)
+    sai = isi_log("sekitarai") or ""
+    cek("contoh benda dari AI sampai di Firebase", "contoh benda label='wooden table'" in isi)
+    cek("contoh warna dari AI terkirim, atau dilewati karena HP sudah benar",
+        "contoh warna label='cokelat'" in isi or "dilewati warna 'cokelat'" in sai)
     pusat = open(os.path.join(d, "log_pusat.txt"), encoding="utf-8", errors="replace").read() if os.path.exists(os.path.join(d, "log_pusat.txt")) else ""
     cek("pengaturan dari jauh terbaca", "pengaturan terbaca" in pusat)
 
+cari = isi_log("cari")
+if cari is not None:
+    cek("Cari Benda: 'kursi' dikenali sebagai chair tanpa internet", "'kursi' menjadi 80 chair" in cari)
+    cek("Cari Benda: kursi ditemukan di foto ruang tamu", "cari: ditemukan chair" in cari)
+cai = isi_log("cariai")
+if cai is not None:
+    cek("Cari Benda: 'dompet cokelat' dicari dengan AI", "'dompet cokelat' menjadi ai" in cai)
+    cek("Cari Benda: jawaban AI dibaca dan letaknya disebut", "cari: AI ada kiri" in cai and "ditemukan" in cai)
 la = isi_log("langsungai")
 if la is not None:
     cek("Baca Langsung: tabel dibaca rapi oleh AI", "Baca Langsung: AI dipanggil" in la and "baris" in la and "tidak dipakai" not in la)

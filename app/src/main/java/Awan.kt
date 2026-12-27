@@ -251,6 +251,38 @@ object Bantu {
 
     fun hapusAntrean(c: Context) = synchronized(this) { berkas(c).delete() }
 
+    // Contoh yang tidak dikirim karena HP sudah mengenalnya (dihitung untuk ringkasan di Akun dan Bantuan).
+    fun catatLewat(c: Context, jenis: String, label: String, sebab: String) {
+        val p = prefs(c)
+        p.edit().putInt("lewat", p.getInt("lewat", 0) + 1).apply()
+        android.util.Log.i("JONIAWAN", "bantu: dilewati $jenis '$label' ($sebab)")
+    }
+
+    fun jumlahLewat(c: Context) = prefs(c).getInt("lewat", 0)
+
+    // Contoh yang sama (label sama dan gambar sangat mirip) dalam 30 menit terakhir hanya dikirim sekali.
+    private class Baru(val jenis: String, val label: String, val sidik: FloatArray?, val waktu: Long)
+    private val baruIni = ArrayList<Baru>()
+
+    fun sudahDikirim(jenis: String, label: String, sidik: FloatArray?): Boolean = synchronized(baruIni) {
+        val kini = System.currentTimeMillis()
+        baruIni.removeAll { kini - it.waktu > 30 * 60 * 1000L }
+        val ada = baruIni.any { it.jenis == jenis && it.label == label && (sidik == null || it.sidik == null || Cocok.kosinus(sidik, it.sidik) > 0.93) }
+        if (!ada) {
+            baruIni.add(Baru(jenis, label, sidik, kini))
+            if (baruIni.size > 60) baruIni.removeAt(0)
+        }
+        ada
+    }
+
+    // Mengirim contoh hanya bila berguna: belum dikenal HP dan belum dikirim barusan.
+    fun kirimBila(c: Context, perlu: Boolean, jenis: String, label: String, sumber: String, data: String, sidik: FloatArray?, sebabLewat: String) {
+        if (!aktif(c) || label.isBlank()) return
+        if (!perlu) return catatLewat(c, jenis, label, sebabLewat)
+        if (sudahDikirim(jenis, label, sidik)) return catatLewat(c, jenis, label, "sama dengan contoh yang baru dikirim")
+        kirim(c, jenis, label, sumber, data)
+    }
+
     private fun berkas(c: Context) = File(c.filesDir, "bantu_antre.jsonl")
 
     fun kirim(c: Context, jenis: String, label: String, sumber: String, data: String) {

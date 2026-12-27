@@ -101,6 +101,27 @@ object Otak {
         return if (p >= 0.85f && !k.nama[i].startsWith("_")) Awan2.namaKelas(k, i, bahasa) to p else null
     }
 
+    // Nama asli (bahasa Inggris) benda utama bila HP sudah yakin, untuk menyaring contoh yang tidak perlu dikirim.
+    fun bendaAsli(c: Context, q: FloatArray): String? {
+        muat(c)
+        val k = kepala ?: return null
+        val (i, p) = Awan2.ramal(k, q) ?: return null
+        return if (p >= 0.85f && !k.nama[i].startsWith("_")) k.nama[i] else null
+    }
+
+    // Benda yang sudah dipelajari: (nama asli, nama dalam bahasa tampilan).
+    fun daftarBenda(c: Context, bahasa: String): List<Pair<String, String>> {
+        muat(c)
+        val k = kepala ?: return emptyList()
+        return k.nama.indices.filter { !k.nama[it].startsWith("_") }.map { k.nama[it] to Awan2.namaKelas(k, it, bahasa) }
+    }
+
+    // Kamus perbaikan kata (salah baca -> benar), untuk menyaring pasangan kata yang sudah dikenal.
+    fun kamusKata(c: Context): Map<String, String> {
+        muat(c)
+        return kamus
+    }
+
     fun adaBenda(c: Context): Boolean {
         muat(c)
         return kepala != null

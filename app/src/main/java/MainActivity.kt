@@ -48,6 +48,7 @@ class MainActivity : DasarActivity() {
         const val K_VOLUME = 8
         const val K_BENDA_SIMPAN = 9
         const val K_BENDA_BACA = 10
+        const val K_SUARA = 11
         const val BATAS_UKURAN = 100L * 1024 * 1024
         val JENIS_SAMBUNG = setOf("txt", "text", "pdf", "rtf", "doc", "")
     }
@@ -236,6 +237,7 @@ class MainActivity : DasarActivity() {
                         p == Ai.PERINTAH_UANG -> "USD 100"
                         p.startsWith("You are reading text aloud") -> "Daftar harga, 5 baris, kolom Barang dan Harga\n1. Barang: Beras 5 kg; Harga: Rp 75.000\n" +
                             "2. Barang: Gula 1 kg; Harga: Rp 18.000\n3. Barang: Minyak 2 L; Harga: Rp 36.000\n4. Barang: Telur 1 kg; Harga: Rp 28.000\n5. Barang: Kopi 200 g; Harga: Rp 15.000"
+                        p.startsWith("You help a blind person find") -> "ADA\nx=left\ny=middle\ndistance=near\nDompet cokelat ada di atas meja, sebelah kiri gelas."
                         p.startsWith("Here is the text") -> "Ringkasan: halaman ini mengajak kita belajar dengan sabar."
                         p.startsWith("You are the eyes") -> "Di depan ada meja kayu cokelat, di atasnya piring putih. Dinding di belakang berwarna krem." +
                             (if (p.contains("TAG:")) "\nTAG: wooden table | meja kayu | brown" else "")
@@ -250,6 +252,7 @@ class MainActivity : DasarActivity() {
                 runOnUiThread { ujiTanyaKamera?.invoke(); ujiTanyaSekitar?.invoke() }
             }.start()
             if (m in MODE_KAMERA) tangan.postDelayed({ mulaiKamera(m, null, false) }, 1500)
+            if (m == MODE_CARI) i.getStringExtra("uji_cari")?.let { q -> tangan.postDelayed({ cariDariTeks(q) }, 1500) }
             return true
         }
         return adaUji
@@ -368,6 +371,12 @@ class MainActivity : DasarActivity() {
     override fun onActivityResult(kode: Int, hasil: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(kode, hasil, data)
+        if (kode == K_SUARA) {
+            val f = padaSuaraCari
+            padaSuaraCari = null
+            if (hasil == RESULT_OK) f?.invoke(data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull())
+            return
+        }
         if (hasil != RESULT_OK) return
         val u = data?.data ?: return
         when (kode) {

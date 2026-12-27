@@ -73,6 +73,18 @@ object Ai {
         else dasar + "Their request: " + pertanyaan
     }
 
+    // Cari Benda: apakah benda yang dicari terlihat di foto, dan di mana letaknya.
+    fun perintahCari(benda: String, bahasa: String): String {
+        val b = java.util.Locale(bahasa).getDisplayLanguage(java.util.Locale.ENGLISH).ifBlank { "Indonesian" }
+        return "You help a blind person find an object. This photo was just taken with their phone camera. " +
+            "They are looking for: \"" + benda.take(120) + "\". Look carefully, including small, partly hidden, or distant things. " +
+            "Answer exactly in this form, as plain text (no Markdown):\n" +
+            "Line 1: ADA if it is clearly visible, otherwise TIDAK.\n" +
+            "If ADA, line 2: x=left or x=center or x=right; line 3: y=top or y=middle or y=bottom; line 4: distance=very_near or near or medium or far.\n" +
+            "Last line: one short sentence in $b telling where it is or what is near it (if TIDAK: what is visible instead, briefly). " +
+            "Only say ADA if you are sure it is the object they described."
+    }
+
     // Perintah bertanya tentang tulisan halaman (tanpa gambar, jadi hemat kuota).
     fun perintahTanya(halaman: String, pertanyaan: String, bahasa: String): String {
         val b = java.util.Locale(bahasa).getDisplayLanguage(java.util.Locale.ENGLISH).ifBlank { "Indonesian" }

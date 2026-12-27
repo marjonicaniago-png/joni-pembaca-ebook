@@ -182,6 +182,7 @@ fun MainActivity.layarKameraMenu(): Unit = tampil(t("kamera.judul")) {
     kartu(namaModeKamera(MODE_SIMPAN), t("kamera.ket_simpan"), R.drawable.ic_simpan) { pilihBukuKamera() }
     kartu(namaModeKamera(MODE_UANG), t("kamera.ket_uang"), R.drawable.ic_uang) { mulaiKamera(MODE_UANG, null) }
     kartu(namaModeKamera(MODE_SEKITAR), t("sekitar.ket"), R.drawable.ic_lihat) { mulaiKamera(MODE_SEKITAR, null) }
+    kartu(namaModeKamera(MODE_CARI), t("kamera.ket_cari"), R.drawable.ic_cari) { if (fiturBoleh("cari")) pindah { layarCariMenu() } }
     kartu(t("benda.judul"), t("benda.ket"), R.drawable.ic_centang) { pindah { layarBendaSaya() } }
     tombol(t("kamera.petunjuk"), R.drawable.ic_bantuan) { pesan(t("kamera.petunjuk"), t("kamera.petunjuk_isi")) }
     val daftar = BukuKamera.daftar(this@layarKameraMenu)
@@ -485,7 +486,10 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                         oleh = Ai.nama(h.penyedia)
                         // Bantu Tingkatkan Pengenal: kata yang salah dibaca HP dibanding bacaan AI (hanya kata yang berbeda).
                         if (Bantu.aktif(this) && cekTeks.isNotBlank()) {
-                            val pasangan = Awan2.pasanganKata(cekTeks, h.teks)
+                            // Kata yang sudah ada di kamus perbaikan tidak dikirim lagi.
+                            val semuaPasangan = Awan2.pasanganKata(cekTeks, h.teks)
+                            val pasangan = Saring.saringPasangan(semuaPasangan, Otak.kamusKata(this))
+                            if (semuaPasangan.size > pasangan.size) Bantu.catatLewat(this, "tulisan", "${semuaPasangan.size - pasangan.size} pasangan", "sudah ada di kamus")
                             if (pasangan.isNotEmpty()) Bantu.kirim(this, "tulisan", "pasangan", "ai", pasangan.joinToString("\n") { it.first + "\t" + it.second })
                         }
                     }
@@ -614,7 +618,14 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                                 sebutUang(u.second, u.first, sidikBantu)
                                 BelajarSendiri.simpan(this, "uang", u.first + " " + Awan2.angkaPolos(u.second), "", sidikBantu)
                                 // Bantu Tingkatkan Pengenal: Rupiah hanya bila cocok dengan bukti HP; uang negara lain disaring saat pelatihan.
-                                if (sidikBantu != null) Bantu.kirim(this, "uang", u.first + " " + Awan2.angkaPolos(u.second), "ai", Awan2.kodeSidik(sidikBantu))
+                                // Tidak dikirim bila pengenal gambar HP sudah yakin pada nominal yang sama (tidak menambah kepintaran).
+                                if (sidikBantu != null) {
+                                    val labelAi = u.first + " " + Awan2.angkaPolos(u.second)
+                                    val hpYakin = if (u.first == "IDR") sidikHpYakin?.let { "IDR $it" }
+                                        else Otak.uangAsing(this, sidikBantu)?.takeIf { it.second.pasti }?.first
+                                    Bantu.kirimBila(this, Saring.perluUang(labelAi, hpYakin), "uang", labelAi, "ai", Awan2.kodeSidik(sidikBantu), sidikBantu,
+                                        "pengenal HP sudah yakin")
+                                }
                             }
                             Rupiah.AI_KEMUNGKINAN -> {
                                 sesi.uangDisebut = null
@@ -827,7 +838,7 @@ fun MainActivity.layarKamera(mode: String, bukuId: String?) {
                         // Bantu Tingkatkan Pengenal: tulisan dan angka sama-sama jelas, tetapi sidik gambar belum yakin
                         // (biasanya uang lusuh atau kusut): contoh ini membuat pengenal gambar lebih pintar.
                         if (tl.kata == n && tl.angka == n && !sidikYakin && q != null) {
-                            Bantu.kirim(this, "uang", "IDR $n", "hp", Awan2.kodeSidik(q))
+                            Bantu.kirimBila(this, true, "uang", "IDR $n", "hp", Awan2.kodeSidik(q), q, "")
                             BelajarSendiri.simpan(this, "uang", "IDR $n", "", q)
                         }
                     }

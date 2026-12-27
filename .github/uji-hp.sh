@@ -81,6 +81,9 @@ if [ -d ujigambar ]; then
   jalan sekitarfoto 0 --es uji_kamera sekitar --es uji_ai mati --es uji_gambar $U/ruang.jpg; sleep 25; simpanhasil sekitarfoto
   # 7c. Benda Saya: diajari foto kucing, lalu dikenali; diganti foto ruang tamu, tidak boleh disebut kucing saya
   jalan bendasaya 0 --es uji_kamera sekitar --es uji_ai mati --es uji_ajari_gambar $U/kucing.jpg --es uji_ajari_nama KucingSaya --es uji_gambar $U/kucing.jpg --es uji_gambar2 $U/ruang.jpg --ei uji_ganti 25; sleep 45; simpanhasil bendasaya
+  # 7d. Cari Benda: kursi (tanpa internet) di foto ruang tamu, lalu "dompet cokelat" dengan bantuan AI tiruan
+  jalan cari 0 --es uji_kamera cari --es uji_cari kursi --es uji_gambar $U/ruang.jpg; sleep 25; simpanhasil cari
+  jalan cariai 0 --es uji_kamera cari --es uji_cari 'dompet\ cokelat' --ez uji_ai_palsu true --es uji_gambar $U/ruang.jpg; sleep 30; simpanhasil cariai
   # 7d. QRIS: nama toko penerima; lalu tautan
   jalan qris 0 --es uji_kamera sekitar --es uji_ai mati --es uji_gambar $U/qris.png --es uji_gambar2 $U/tautan.png --ei uji_ganti 15; sleep 30; simpanhasil qris
   # 7f. Kenali Uang dengan gambar uang (bersih dan tertutup jari): harus benar atau "belum yakin", tidak boleh salah sebut

@@ -312,6 +312,9 @@ fun MainActivity.layarSekitar() {
                         val bantu = pertanyaan == null
                         val sidikBantu = if (bantu) Pengenal80.sidik(this, b) else null
                         val warnaTengah = if (bantu) rataTengahGambar(b) else null
+                        // Benda yang sudah dikenal HP sendiri dengan yakin: pengenal 80 benda dan hasil latihan semua pengguna.
+                        val dikenalHp = if (bantu) Pengenal80.kenali(this, b).filter { it.skor >= 0.6f }.map { it.nama } +
+                            listOfNotNull(sidikBantu?.let { Otak.bendaAsli(this, it) }) else emptyList()
                         val jpeg = Kamera.jpeg(b, 1280)
                         b.recycle()
                         val h = Ai.bacaGambar(this, jpeg, { d -> aturStatus(t("ai.menunggu_kuota", d)) }, { !kamera.aktif },
@@ -319,10 +322,14 @@ fun MainActivity.layarSekitar() {
                         val (bersihAi, tag) = Awan2.pisahTag(h.teks)
                         if (tag != null) {
                             sesi.catat("tanda AI: ${tag.benda} / ${tag.lokal} / ${tag.warna}")
-                            if (sidikBantu != null) Bantu.kirim(this, "benda", tag.benda, "ai", Awan2.kodeSidik(sidikBantu) + "|" + tag.lokal)
+                            if (sidikBantu != null) Bantu.kirimBila(this, Saring.perluBenda(tag.benda, dikenalHp), "benda", tag.benda, "ai",
+                                Awan2.kodeSidik(sidikBantu) + "|" + tag.lokal, sidikBantu, "sudah dikenal HP")
                             BelajarSendiri.simpan(this, "benda", tag.benda, tag.lokal.ifBlank { tag.benda }, sidikBantu)
                             val kw = Awan2.kunciWarna(tag.warna)
-                            if (warnaTengah != null && kw != null) Bantu.kirim(this, "warna", kw, "ai", warnaTengah.joinToString(","))
+                            if (warnaTengah != null && kw != null) {
+                                val hpWarna = Otak.warna(this, warnaTengah[0], warnaTengah[1], warnaTengah[2]) ?: Sekitar2.namaWarna(warnaTengah[0], warnaTengah[1], warnaTengah[2])
+                                Bantu.kirimBila(this, Saring.perluWarna(kw, hpWarna), "warna", kw, "ai", warnaTengah.joinToString(","), null, "HP juga menyebut $hpWarna")
+                            }
                         }
                         val jawab = Logika.pecahBaris(Format.normalkan(bersihAi)).filter { it.isNotBlank() }
                         sesi.catat("jawaban AI ${jawab.size} baris dari ${Ai.nama(h.penyedia)}")

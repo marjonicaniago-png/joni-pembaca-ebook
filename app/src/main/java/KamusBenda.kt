@@ -514,4 +514,42 @@ object KamusBenda {
     )
 
     fun id80(en: String): String = benda80[en] ?: en
+
+    // Nama 80 benda sehari-hari (pengenal tanpa internet), untuk Cari Benda.
+    fun semua80(): List<String> = benda80.keys.toList()
+
+    // Nama lain yang biasa diucapkan orang untuk benda yang sama.
+    private val sinonim = mapOf(
+        "cell phone" to listOf("ponsel", "handphone", "hape", "telepon", "telepon genggam", "telpon", "phone", "mobile phone", "smartphone"),
+        "tv" to listOf("tivi", "televisi", "television"),
+        "remote" to listOf("remote", "remot tv", "remote tv", "pengendali jarak jauh"),
+        "cup" to listOf("cangkir", "mug", "gelas minum"),
+        "wine glass" to listOf("gelas kaca"),
+        "dining table" to listOf("meja makan", "table"),
+        "chair" to listOf("kursi duduk"),
+        "couch" to listOf("kursi sofa", "sofa panjang"),
+        "bench" to listOf("bangku panjang"),
+        "bed" to listOf("tempat tidur", "ranjang"),
+        "backpack" to listOf("ransel", "tas ransel"),
+        "handbag" to listOf("tas", "tas wanita"),
+        "suitcase" to listOf("koper pakaian"),
+        "bottle" to listOf("botol minum", "botol air"),
+        "bowl" to listOf("mangkok"),
+        "keyboard" to listOf("keyboard"),
+        "mouse" to listOf("mouse", "maus"),
+        "laptop" to listOf("komputer jinjing", "notebook"),
+        "clock" to listOf("jam dinding", "jam weker"),
+        "refrigerator" to listOf("lemari es", "fridge"),
+        "toilet" to listOf("wc", "kakus"),
+        "sink" to listOf("bak cuci"),
+        "potted plant" to listOf("tanaman", "pot bunga", "bunga"),
+        "motorcycle" to listOf("motor", "kereta"),
+        "car" to listOf("oto"),
+        "sports ball" to listOf("bola kaki"),
+        "toothbrush" to listOf("sikat gigi"),
+        "hair drier" to listOf("hair dryer", "pengering"),
+        "umbrella" to listOf("payung")
+    )
+
+    fun sinonim80(en: String): List<String> = sinonim[en] ?: emptyList()
 }

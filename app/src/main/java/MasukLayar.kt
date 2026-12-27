@@ -153,6 +153,7 @@ fun MainActivity.layarAkun(): Unit = tampil(t("akun.judul")) {
     teks(t("bantu.terkirim_hari_ini", Awan.terkirimHariIni(this@layarAkun, "contoh"), Bantu.BATAS_HARIAN), W.REDUP, 15f)
     if (!Pusat.boleh(this@layarAkun, "bantu")) teks(t("bantu.dijeda_pusat"), W.REDUP, 15f)
     teks(t("bantu.belajar_sendiri", BelajarSendiri.jumlah(this@layarAkun)), W.REDUP, 15f)
+    teks(t("bantu.dilewati", Bantu.jumlahLewat(this@layarAkun)), W.REDUP, 15f)
     val tStat = teks(Pusat.statistikTeks(this@layarAkun), W.REDUP, 15f)
     Thread {
         if (Pusat.segarkanStatistik(this@layarAkun)) runOnUiThread { tStat.text = Pusat.statistikTeks(this@layarAkun) }
