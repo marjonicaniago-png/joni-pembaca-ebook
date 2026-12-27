@@ -1,7 +1,3 @@
 rilis
-Versi 2.0.51:
-- Fitur baru Cari Benda di menu Kamera. Pilih benda dari daftar, ucapkan namanya, atau ketik. HP memberi tahu letaknya: agak ke kiri, agak ke kanan, di tengah, di atas, di bawah, dekat, atau sangat dekat. Bunyi tit makin cepat bila benda makin di tengah atau makin dekat.
-- Tanpa internet untuk 80 benda sehari-hari, Benda Saya, dan benda yang sudah dipelajari. Benda lain, misalnya dompet cokelat, dicari dengan bantuan AI.
-- Pencarian Terakhir disimpan, jadi lain kali tinggal dipilih tanpa mengetik.
-- Contoh bantuan hanya dikirim bila berguna: uang, benda, dan warna yang sudah dikenal HP tidak dikirim lagi, begitu juga kata yang sudah ada di kamus dan contoh yang sama berulang.
-- Akun dan Bantuan menampilkan jumlah contoh yang tidak dikirim karena sudah dikenal HP.
+Versi 2.0.52:
+- Persiapan pembaruan berikutnya: mulai versi sesudah ini, aplikasi memerlukan Android 13 atau yang lebih baru. HP dengan Android 12 ke bawah tidak akan mencoba mengunduh pembaruan yang tidak bisa dipasang, dan aplikasi tetap bisa dipakai seperti biasa.
