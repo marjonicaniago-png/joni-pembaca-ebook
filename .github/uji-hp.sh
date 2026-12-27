@@ -84,6 +84,7 @@ if [ -d ujigambar ]; then
   # 7d. Cari Benda: kursi (tanpa internet) di foto ruang tamu, lalu "dompet cokelat" dengan bantuan AI tiruan
   jalan cari 0 --es uji_kamera cari --es uji_cari kursi --es uji_gambar $U/ruang.jpg; sleep 25; simpanhasil cari
   jalan cariai 0 --es uji_kamera cari --es uji_cari 'dompet\ cokelat' --ez uji_ai_palsu true --es uji_gambar $U/ruang.jpg; sleep 30; simpanhasil cariai
+  jalan cari400 0 --es uji_kamera cari --es uji_cari gorden --es uji_gambar $U/ruang.jpg; sleep 30; simpanhasil cari400
   # 7d. QRIS: nama toko penerima; lalu tautan
   jalan qris 0 --es uji_kamera sekitar --es uji_ai mati --es uji_gambar $U/qris.png --es uji_gambar2 $U/tautan.png --ei uji_ganti 15; sleep 30; simpanhasil qris
   # 7f. Kenali Uang dengan gambar uang (bersih dan tertutup jari): harus benar atau "belum yakin", tidak boleh salah sebut

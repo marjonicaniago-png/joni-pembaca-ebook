@@ -37,6 +37,7 @@ object Saring {
 
 object CariBenda {
     const val JENIS_80 = "80"
+    const val JENIS_400 = "400"
     const val JENIS_SAYA = "saya"
     const val JENIS_BELAJAR = "belajar"
     const val JENIS_AI = "ai"
@@ -48,7 +49,7 @@ object CariBenda {
         companion object {
             fun baca(s: String): Sasaran? {
                 val b = s.split("\t")
-                return if (b.size == 3 && b[0] in listOf(JENIS_80, JENIS_SAYA, JENIS_BELAJAR, JENIS_AI) && b[2].isNotBlank()) Sasaran(b[0], b[1], b[2]) else null
+                return if (b.size == 3 && b[0] in listOf(JENIS_80, JENIS_400, JENIS_SAYA, JENIS_BELAJAR, JENIS_AI) && b[2].isNotBlank()) Sasaran(b[0], b[1], b[2]) else null
             }
         }
     }

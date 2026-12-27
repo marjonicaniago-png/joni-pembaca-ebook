@@ -372,7 +372,6 @@ object Laporan {
 
     // Mogok di bagian mesin (pustaka .so) dan aplikasi macet (tidak menanggapi) dicatat Android sendiri.
     fun periksaKeluar(c: Context) {
-        if (Build.VERSION.SDK_INT < 30) return
         try {
             val p = c.getSharedPreferences("bantu", Context.MODE_PRIVATE)
             val lalu = p.getLong("keluar_terakhir", 0L)

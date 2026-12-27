@@ -352,7 +352,7 @@ class LayananBaca : Service(), AudioManager.OnAudioFocusChangeListener {
         })
         sesi.isActive = true
         val f = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
-        if (Build.VERSION.SDK_INT >= 33) registerReceiver(bising, f, Context.RECEIVER_EXPORTED) else registerReceiver(bising, f)
+        registerReceiver(bising, f, Context.RECEIVER_EXPORTED)
         bangun = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "joni:bacaan")
         h.postDelayed(periksa, 2000)
     }
@@ -445,8 +445,7 @@ class LayananBaca : Service(), AudioManager.OnAudioFocusChangeListener {
 
     private fun tampilkanDepan() {
         try {
-            if (Build.VERSION.SDK_INT >= 29) startForeground(NOMOR, notif(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
-            else startForeground(NOMOR, notif())
+            startForeground(NOMOR, notif(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         } catch (e: Exception) {
         }
     }

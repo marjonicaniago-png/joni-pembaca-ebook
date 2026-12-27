@@ -84,7 +84,7 @@ class MainActivity : DasarActivity() {
             .forEach { f.addAction(it) }
         f.addDataScheme("file")
         try {
-            if (Build.VERSION.SDK_INT >= 33) registerReceiver(pantauSimpan, f, Context.RECEIVER_EXPORTED) else registerReceiver(pantauSimpan, f)
+            registerReceiver(pantauSimpan, f, Context.RECEIVER_EXPORTED)
         } catch (e: Exception) {
         }
         keAwal { beranda() }
@@ -1258,7 +1258,7 @@ class MainActivity : DasarActivity() {
         }
         penyimpananMenunggu = p
         menungguUntukCari = cari
-        val i = if (Build.VERSION.SDK_INT >= 29 && p.volume != null) p.volume.createOpenDocumentTreeIntent() else Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+        val i = p.volume?.createOpenDocumentTreeIntent() ?: Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
         pesan(p.nama, t("simpan.izin_usb")) { mulaiAktivitas(i, K_VOLUME) }
     }
 
@@ -1266,17 +1266,15 @@ class MainActivity : DasarActivity() {
         teks(t("izin.penjelasan"))
         tombolUtama(t("izin.tombol"), R.drawable.ic_centang) {
             menungguIzin = true
-            if (Build.VERSION.SDK_INT >= 30) {
+            try {
+                startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")))
+            } catch (e: Exception) {
                 try {
-                    startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")))
-                } catch (e: Exception) {
-                    try {
-                        startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
-                    } catch (x: Exception) {
-                        umumkan(t("galat.pengaturan"))
-                    }
+                    startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+                } catch (x: Exception) {
+                    umumkan(t("galat.pengaturan"))
                 }
-            } else requestPermissions(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE), K_IZIN)
+            }
         }
         teks(t("izin.atau"), W.REDUP, 15f)
         tombol(t("izin.pemilih_berkas"), R.drawable.ic_dokumen) { pilihBerkas() }
@@ -1603,7 +1601,7 @@ class MainActivity : DasarActivity() {
                 x.text = bertandaBahasa(b.isi.baris[i])
                 val judul = i in awalBab
                 x.setTypeface(null, if (judul) Typeface.BOLD else Typeface.NORMAL)
-                if (Build.VERSION.SDK_INT >= 28) x.isAccessibilityHeading = judul
+                x.isAccessibilityHeading = judul
                 return x
             }
         }
@@ -1666,7 +1664,7 @@ class MainActivity : DasarActivity() {
     }
 
     fun mintaIzinNotif() {
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
             !prefs.getBoolean("izin_notif_ditanya", false)
         ) {
             prefs.edit().putBoolean("izin_notif_ditanya", true).apply()

@@ -8,7 +8,7 @@ android {
     compileSdk 37
     defaultConfig {
         applicationId 'com.bangjoni.pembacaebook'
-        minSdk 26
+        minSdk 33
         targetSdk 37
         versionCode nomorBuild.toInteger()
         versionName "2.0.${nomorBuild}"
@@ -67,6 +67,7 @@ dependencies {
     implementation 'com.google.android.gms:play-services-mlkit-text-recognition-korean:16.0.1'
     // Jelaskan Sekitar tanpa internet: nama benda, letak benda, dan orang (dibawa di dalam APK)
     implementation 'com.google.mlkit:image-labeling:17.0.9'
+    implementation 'com.google.mlkit:object-detection:17.0.2'
     // Kode QR dan barcode (termasuk QRIS), dibawa di dalam APK
     implementation 'com.google.mlkit:barcode-scanning:17.3.0'
     // Pengenal 80 benda dengan letaknya dan sidik gambar Benda Saya (berkas model diunduh saat GitHub merakit APK)

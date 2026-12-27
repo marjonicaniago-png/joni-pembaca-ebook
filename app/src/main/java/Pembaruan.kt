@@ -357,7 +357,7 @@ object Pembaruan {
         false
     }
 
-    fun bolehPasang(c: Context): Boolean = Build.VERSION.SDK_INT < 26 || c.packageManager.canRequestPackageInstalls()
+    fun bolehPasang(c: Context): Boolean = c.packageManager.canRequestPackageInstalls()
 
     fun bukaIzinPasang(a: MainActivity) {
         try {

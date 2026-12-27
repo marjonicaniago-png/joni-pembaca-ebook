@@ -64,9 +64,7 @@ open class DasarActivity : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        if (Build.VERSION.SDK_INT >= 33) {
-            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { kembali() }
-        }
+        onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { kembali() }
         window.decorView.setBackgroundColor(W.LATAR)
         Teks.muat(this)
     }
@@ -132,15 +130,10 @@ open class DasarActivity : Activity() {
         return l
     }
 
-    @Suppress("DEPRECATION")
     fun pasangTepi(v: View) {
         v.setOnApplyWindowInsetsListener { x, s ->
-            if (Build.VERSION.SDK_INT >= 30) {
-                val i = s.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
-                x.setPadding(i.left, i.top, i.right, i.bottom)
-            } else {
-                x.setPadding(s.systemWindowInsetLeft, s.systemWindowInsetTop, s.systemWindowInsetRight, s.systemWindowInsetBottom)
-            }
+            val i = s.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
+            x.setPadding(i.left, i.top, i.right, i.bottom)
             s
         }
         v.requestApplyInsets()
@@ -173,7 +166,7 @@ open class DasarActivity : Activity() {
         t.setTextColor(W.EMAS)
         t.setTypeface(null, Typeface.BOLD)
         t.isFocusable = true
-        if (Build.VERSION.SDK_INT >= 28) t.isAccessibilityHeading = true
+        t.isAccessibilityHeading = true
         kepala.addView(t, jarak(6))
         if (tumpukan.size > 1) {
             val b = buatTombol(t("umum.kembali"), W.KARTU, W.TEKS, R.drawable.ic_kembali) { kembali() }
@@ -350,7 +343,7 @@ open class DasarActivity : Activity() {
         val v = teks(t, W.EMAS, 19f)
         v.setTypeface(null, Typeface.BOLD)
         v.setPadding(0, dp(12), 0, 0)
-        if (Build.VERSION.SDK_INT >= 28) v.isAccessibilityHeading = true
+        v.isAccessibilityHeading = true
         return v
     }
 

@@ -36,6 +36,13 @@ fun MainActivity.calonCari(): List<Pair<Sasaran, List<String>>> {
         l.add(Sasaran(CariBenda.JENIS_80, en, nama80Cari(en)) to (listOf(en, KamusBenda.id80(en), nama80Cari(en)) + KamusBenda.sinonim80(en)))
     }
     l.add(Sasaran(CariBenda.JENIS_80, "person", nama80Cari("person")) to listOf("person", "orang", "manusia", nama80Cari("person")))
+    // Sekitar 120 benda lain dari pengenal Google; nama yang sudah ada di 80 benda tidak diulang.
+    val ada80 = l.flatMap { it.second }.map { Saring.normal(it) }.toHashSet()
+    for (en in Pengenal400.DAFTAR) {
+        val lokal = KamusSaya.terapkan(this, if (indonesiaCari()) KamusBenda.id(en) else en)
+        if (Saring.normal(lokal) in ada80 || Saring.normal(en) in ada80) continue
+        l.add(Sasaran(CariBenda.JENIS_400, en, lokal) to listOf(en, KamusBenda.id(en), lokal))
+    }
     return l
 }
 
@@ -53,7 +60,8 @@ fun MainActivity.layarCariMenu(): Unit = tampil(namaModeKamera(MODE_CARI)) {
         masukan(t("caribenda.ketik"), t("caribenda.ketik_isi"), "") { q -> if (q.isNotBlank()) cariDariTeks(q) }
     }
     kartu(t("caribenda.daftar"), t("caribenda.daftar_isi"), R.drawable.ic_lihat) {
-        val l = calonCari().filter { it.first.jenis == CariBenda.JENIS_80 }.map { it.first }.sortedBy { it.nama.lowercase() }
+        val l = calonCari().filter { it.first.jenis == CariBenda.JENIS_80 || it.first.jenis == CariBenda.JENIS_400 }.map { it.first }
+            .distinctBy { Saring.normal(it.nama) }.sortedBy { it.nama.lowercase() }
         pilih(t("caribenda.daftar"), l.map { it.nama }) { i -> mulaiCari(l[i]) }
     }
     kartu(t("benda.judul"), t("caribenda.saya_isi"), R.drawable.ic_centang) {
@@ -302,6 +310,13 @@ fun MainActivity.layarCari(sasaran: Sasaran) {
                             ((k.kanan - k.kiri) * (k.bawah - k.atas)).toDouble().coerceAtLeast(0.0) / (w * h))
                     } else tidakTerlihat()
                 }
+                CariBenda.JENIS_400 -> {
+                    // Per kotak 3x3 hanya setiap bingkai kedua (lebih berat); kotak benda setiap bingkai.
+                    val temu = Pengenal400.cari(this, bmp, sasaran.kunci, bingkai % 2 == 0)
+                    Pengenal400.galat?.let { catat(it); Pengenal400.galat = null }
+                    if (bingkai % 15 == 1) catat("bingkai $bingkai: ${if (temu == null) "belum terlihat" else "skor ${"%.2f".format(temu.skor)} (${temu.cara})"}")
+                    if (temu != null) terlihat(temu.cx, temu.cy, temu.luas) else tidakTerlihat()
+                }
                 else -> {
                     val x = cariSidik(bmp)
                     if (bingkai % 15 == 1) catat("bingkai $bingkai: ${if (x == null) "belum terlihat" else "letak $x"}")
@@ -355,7 +370,7 @@ fun MainActivity.layarCari(sasaran: Sasaran) {
 
     pasang(luar)
     kamera.padaGalat = { e -> catat("analisis gagal: " + (e.message ?: e.toString())) }
-    kamera.jedaAnalisis = if (pakaiAi) 1000L else 400L
+    kamera.jedaAnalisis = if (pakaiAi) 1000L else if (sasaran.jenis == CariBenda.JENIS_400) 600L else 400L
     kamera.padaLanjut = { if (lampu) kamera.lampu(true) }
     suara.ucap(t("kamera.menyiapkan"))
     catat("mulai mencari ${sasaran.jenis} ${sasaran.kunci} '${sasaran.nama}'")

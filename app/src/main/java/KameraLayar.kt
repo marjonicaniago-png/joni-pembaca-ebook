@@ -268,8 +268,7 @@ fun MainActivity.hasilIzinKamera(diberi: Boolean) {
 
 fun MainActivity.getar(ms: Long) {
     try {
-        val v: Vibrator? = if (Build.VERSION.SDK_INT >= 31) getSystemService(VibratorManager::class.java)?.defaultVibrator
-        else @Suppress("DEPRECATION") getSystemService(Vibrator::class.java)
+        val v: Vibrator? = getSystemService(VibratorManager::class.java)?.defaultVibrator
         v?.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
     } catch (e: Throwable) {
     }
@@ -278,8 +277,7 @@ fun MainActivity.getar(ms: Long) {
 // Getaran dengan pola (jeda, getar, jeda, getar, ...).
 fun MainActivity.getarPola(pola: LongArray) {
     try {
-        val v: Vibrator? = if (Build.VERSION.SDK_INT >= 31) getSystemService(VibratorManager::class.java)?.defaultVibrator
-        else @Suppress("DEPRECATION") getSystemService(Vibrator::class.java)
+        val v: Vibrator? = getSystemService(VibratorManager::class.java)?.defaultVibrator
         v?.vibrate(VibrationEffect.createWaveform(pola, -1))
     } catch (e: Throwable) {
     }

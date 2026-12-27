@@ -80,8 +80,7 @@ class Penyimpanan(val nama: String, val jenis: Int, val akar: File?, val volume:
                     val st = v.state
                     if (st != Environment.MEDIA_MOUNTED && st != Environment.MEDIA_MOUNTED_READ_ONLY) continue
                     val dir: File? = try {
-                        if (Build.VERSION.SDK_INT >= 30) v.directory
-                        else (v.javaClass.getMethod("getPath").invoke(v) as? String)?.let { File(it) }
+                        v.directory
                     } catch (e: Exception) {
                         null
                     }
@@ -114,8 +113,7 @@ class Penyimpanan(val nama: String, val jenis: Int, val akar: File?, val volume:
 
         fun akarDari(c: Context, f: File): File? = daftar(c).mapNotNull { it.akar }.filter { f.path == it.path || f.path.startsWith(it.path + "/") }.maxByOrNull { it.path.length }
 
-        fun izinSemua(c: Context): Boolean = if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager()
-        else c.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+        fun izinSemua(c: Context): Boolean = Environment.isExternalStorageManager()
 
         // Folder yang tidak perlu ditampilkan.
         fun disembunyikan(s: Simpul): Boolean {

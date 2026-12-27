@@ -66,6 +66,11 @@ cari = isi_log("cari")
 if cari is not None:
     cek("Cari Benda: 'kursi' dikenali sebagai chair tanpa internet", "'kursi' menjadi 80 chair" in cari)
     cek("Cari Benda: kursi ditemukan di foto ruang tamu", "cari: ditemukan chair" in cari)
+c4 = isi_log("cari400")
+if c4 is not None:
+    cek("Cari Benda: 'gorden' dicari dengan pengenal 400 benda", "'gorden' menjadi 400 Curtain" in c4)
+    cek("Cari Benda: pengenal 400 benda berjalan tanpa galat", "pengenal 400 benda gagal" not in c4 and "bingkai 1:" in c4)
+    print("INFO pengenal 400 benda:", "gorden ditemukan" if "cari: ditemukan Curtain" in c4 else "gorden belum terlihat di foto uji")
 cai = isi_log("cariai")
 if cai is not None:
     cek("Cari Benda: 'dompet cokelat' dicari dengan AI", "'dompet cokelat' menjadi ai" in cai)
