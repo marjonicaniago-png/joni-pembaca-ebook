@@ -53,6 +53,18 @@ jobs:
           curl -fsSL -o app/src/main/assets/model/efficientdet_lite0.tflite https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/latest/efficientdet_lite0.tflite
           curl -fsSL -o app/src/main/assets/model/mobilenet_v3_small.tflite https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_small/float32/latest/mobilenet_v3_small.tflite
           ls -la app/src/main/assets/model
+      - name: Unduh mesin suara offline (sherpa-onnx, Apache 2.0)
+        run: |
+          V=v1.13.8
+          for n in sherpa-onnx-$V-android.tar.bz2 sherpa-onnx-${V#v}-android.tar.bz2; do
+            curl -fsSL -o /tmp/sherpa.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/$V/$n && break
+          done
+          mkdir -p /tmp/sherpa && tar xjf /tmp/sherpa.tar.bz2 -C /tmp/sherpa
+          for a in arm64-v8a armeabi-v7a x86_64; do
+            mkdir -p app/src/main/jniLibs/$a
+            cp /tmp/sherpa/jniLibs/$a/*.so app/src/main/jniLibs/$a/
+          done
+          ls -la app/src/main/jniLibs/*
       - name: Ambil pengenal hasil belajar (bila sudah ada)
         run: |
           mkdir -p app/src/main/assets/model/otak
