@@ -1,2 +1,3 @@
-725c6086f44bd4e4f51315c02a02f72d27591e5c
-Mata Netra: nama baru, beranda 5 tab (Bantu Lihat, Jalan, Ebook, Foto Buku, Lainnya), Lanjutkan Membaca diperbaiki, Cari Benda bersuara saat menunggu AI, saluran Alfa/Beta/Rilis.
+d5b95cc58f78282ebfd59afb623dc00d02a44465
+Baru: Bicara dengan AI di Foto dan Bacakan, Baca Tulisan Langsung, dan saat membaca buku (suara asli AI bisa dipilih di Pengaturan).
+Baru: Buka buku dari Google Drive dan Lainnya, serta Buka dari Tautan.
