@@ -138,9 +138,14 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
   uji-hp:
     # Menguji APK di emulator Android sungguhan: layar kamera tampil, kamera menyala, gambar diterima, tidak mogok.
+    # Dibagi ke 3 emulator yang berjalan bersamaan supaya lebih cepat.
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        bagian: [1, 2, 3]
     steps:
       - name: Pilih versi kode sumber
         run: |
@@ -159,6 +164,7 @@ jobs:
           ref: apk
           path: hasil
       - name: Siapkan catatan rilis tiruan untuk uji pembaruan
+        if: matrix.bagian == 3
         run: |
           KOMIT_APK=$(git -C hasil rev-parse HEAD)
           SHA=$(sha256sum hasil/JONI-Pembaca-Ebook.apk | cut -d' ' -f1)
@@ -212,12 +218,42 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene -virtualscene-poster wall=${{ github.workspace }}/.github/poster.png -virtualscene-poster table=${{ github.workspace }}/.github/poster.png
-          script: bash .github/uji-hp.sh
-      - name: Periksa data uji yang sampai di Firebase
+          script: BAGIAN=${{ matrix.bagian }} bash .github/uji-hp.sh
+      - name: Simpan hasil bagian ini
         if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ujihp-${{ matrix.bagian }}
+          path: ujihp
+          retention-days: 7
+  nilai:
+    # Menggabungkan hasil ketiga emulator, memeriksa data di Firebase, lalu menilai.
+    needs: uji-hp
+    if: always() && needs.uji-hp.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pilih versi kode sumber
+        run: |
+          S=$(curl -fsSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/${{ github.repository }}/contents/perintah/rakit.txt?ref=${{ github.sha }}" | head -1 | tr -dc '0-9a-f')
+          echo "SUMBER=${S:-main}" >> $GITHUB_ENV
+      - uses: actions/checkout@v4
+        with:
+          repository: marjonicaniago-png/mata-netra
+          token: ${{ secrets.TOKEN_SUMBER }}
+          ref: ${{ env.SUMBER }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ujihp-*
+          path: ujihp
+          merge-multiple: true
+      - name: Periksa data uji yang sampai di Firebase
         env:
           FIREBASE_KUNCI: ${{ secrets.FIREBASE_KUNCI }}
-        run: python3 firebase/alat.py periksa ujihp || echo "pemeriksaan Firebase gagal"
+        run: |
+          pip install google-auth requests cryptography > /dev/null
+          cat ujihp/langkah_*.txt > ujihp/langkah.txt 2>/dev/null || true
+          python3 firebase/alat.py periksa ujihp || echo "pemeriksaan Firebase gagal"
       - name: Nilai hasil uji
         id: nilai
         continue-on-error: true
@@ -240,9 +276,10 @@ jobs:
         if: steps.nilai.outcome == 'failure'
         run: exit 1
   rilis:
-    # Rilis otomatis (dari pelatihan mingguan): hanya bila APK lolos semua uji emulator.
-    needs: [apk, uji-hp]
-    if: github.event_name == 'workflow_dispatch' && inputs.otomatis
+    # Setiap APK yang lolos semua uji emulator otomatis masuk saluran Alfa (khusus pembuat).
+    # Naik ke Beta dan Rilis hanya atas perintah pembuat (perintah/rilis.txt).
+    needs: [apk, nilai]
+    if: always() && needs.nilai.result == 'success' && (github.event_name == 'push' || inputs.otomatis)
     runs-on: ubuntu-latest
     steps:
       - name: Pilih versi kode sumber
@@ -268,5 +305,7 @@ jobs:
           pip install numpy > /dev/null
           git config user.name "Rilis JONI"; git config user.email rilis@joni
           printf '%s\n' "${{ inputs.catatan }}" > /tmp/catatan.txt
-          [ -s /tmp/catatan.txt ] && grep -q . /tmp/catatan.txt || echo "Pengenal diperbarui dari bantuan pengguna." > /tmp/catatan.txt
-          bash .github/rilis.sh rilis /tmp/catatan.txt
+          # Catatan dari perintah/rakit.txt (baris kedua dan seterusnya) bila ada.
+          curl -fsSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/${{ github.repository }}/contents/perintah/rakit.txt?ref=${{ github.sha }}" | tail -n +2 | grep -v '^#' >> /tmp/catatan.txt || true
+          grep -q '[^[:space:]]' /tmp/catatan.txt || echo "Perbaikan dan peningkatan." > /tmp/catatan.txt
+          bash .github/rilis.sh alfa /tmp/catatan.txt

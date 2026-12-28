@@ -1,6 +1,6 @@
 name: Rilis
 # Rilis dijalankan di GitHub (supaya tambalan bisa dibuat): ubah perintah/rilis.txt di repo publik.
-# Baris pertama: saluran (uji atau rilis). Baris berikutnya: catatan rilis.
+# Baris pertama: beta, rilis, atau rilis-langsung (alfa otomatis setelah uji). Baris berikutnya: catatan rilis.
 on:
   push:
     branches: [main]
