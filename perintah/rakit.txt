@@ -1,4 +1,4 @@
-e99f58876ac53e02c214a3c616429d3af7034b9e
+c67440c01644b7dc5a91a4ff38ffe8168d0b43b4
 Baru: Bicara dengan AI real time di setiap fitur, langsung tersambung, bisa disela dengan suara, tetap tersambung lama.
 Baru: Bicara dengan AI selalu tepat di bawah tombol Kembali; tekan lama Volume Atas untuk mulai atau selesai.
 Baru: AI pindah model sendiri saat jatah habis (Gemini lalu Groq), diumumkan dengan suara.
