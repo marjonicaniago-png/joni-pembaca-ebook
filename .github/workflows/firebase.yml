@@ -43,6 +43,19 @@ jobs:
           python3 firebase/alat.py ringkas /tmp/h > /dev/null 2>&1 || echo "ringkasan gagal" > /tmp/h/ringkasan.txt
           cat /tmp/h/pasang.txt /tmp/h/uji.txt
           if [ $a -eq 0 ] && [ $b -eq 0 ]; then echo "BERHASIL ${{ github.run_number }}" > /tmp/h/status.txt; else echo "GAGAL ${{ github.run_number }}" > /tmp/h/status.txt; exit 1; fi
+      # Laporan pengguna disimpan HANYA di repo privat (cabang "laporan"), tidak pernah di repo publik ini.
+      - name: Simpan laporan ke repo privat
+        if: always()
+        env:
+          TOKEN_SUMBER: ${{ secrets.TOKEN_SUMBER }}
+        run: |
+          mkdir -p /tmp/lap
+          python3 firebase/alat.py laporan /tmp/lap > /dev/null 2>&1 || exit 0
+          cd /tmp/lap
+          git init -q; git checkout -q -b laporan
+          git config user.name github-actions; git config user.email github-actions@github.com
+          git add -A; git commit -qm "Laporan ${{ github.run_number }}" || exit 0
+          git push -qf "https://x-access-token:${TOKEN_SUMBER}@github.com/marjonicaniago-png/mata-netra.git" laporan 2>&1 | sed "s/${TOKEN_SUMBER}/***/g" || true
       # Hanya hasil uji yang disimpan (tanpa data pengguna dan tanpa kunci).
       - name: Simpan hasil
         if: always()
