@@ -1,0 +1,4 @@
+rilis
+Versi 2.0.59:
+- Ukuran aplikasi lebih kecil: dari sekitar 64 MB menjadi 48 MB untuk HP 64-bit.
+- Kode aplikasi sekarang diacak supaya tidak mudah ditiru bila dibongkar.
