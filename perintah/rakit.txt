@@ -1,4 +1,4 @@
-93bcaa633ae89db9c50347fff7660c7e2fdbbb26
+bfcc9bf75e24accf48a6b2896945f54df20a04dd
 Perbaikan: percakapan langsung mencoba model Gemini Live lain bila satu model ditolak kunci gratis.
 Baru: percakapan cadangan bergantian otomatis tanpa jendela input suara; selesai dengan bilang "selesai".
 Baru: Suara Offline di dalam aplikasi (Indonesia, Inggris laki-laki dan perempuan).
