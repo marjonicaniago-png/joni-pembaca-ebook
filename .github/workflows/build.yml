@@ -1,0 +1,272 @@
+name: Buat APK
+on:
+  push:
+    branches: [main]
+    paths: ['perintah/rakit.txt']
+  workflow_dispatch:
+    inputs:
+      otomatis:
+        description: 'Rilis otomatis bila semua uji lulus (dipakai pelatihan mingguan)'
+        type: boolean
+        default: false
+      catatan:
+        description: 'Catatan rilis otomatis'
+        type: string
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: buat-apk
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      KUNCI_SANDI: ${{ secrets.KUNCI_SANDI }}
+    timeout-minutes: 25
+    steps:
+      - name: Pilih versi kode sumber
+        run: |
+          S=$(curl -fsSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/${{ github.repository }}/contents/perintah/rakit.txt?ref=${{ github.sha }}" | head -1 | tr -dc '0-9a-f')
+          echo "SUMBER=${S:-main}" >> $GITHUB_ENV
+          echo "Kode sumber: ${S:-main}"
+      # Kode sumber diambil dari repo privat (tidak pernah disimpan di repo publik ini).
+      - uses: actions/checkout@v4
+        with:
+          repository: marjonicaniago-png/mata-netra
+          token: ${{ secrets.TOKEN_SUMBER }}
+          ref: ${{ env.SUMBER }}
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Pasang Android SDK 37
+        run: |
+          S=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          yes | $S --licenses > /dev/null || true
+          $S "platforms;android-37.0" > /dev/null || $S "platforms;android-37" > /dev/null || true
+          ls $ANDROID_HOME/platforms
+      - name: Unduh model pengenal benda
+        run: |
+          mkdir -p app/src/main/assets/model
+          curl -fsSL -o app/src/main/assets/model/efficientdet_lite0.tflite https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/latest/efficientdet_lite0.tflite
+          curl -fsSL -o app/src/main/assets/model/mobilenet_v3_small.tflite https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_small/float32/latest/mobilenet_v3_small.tflite
+          ls -la app/src/main/assets/model
+      - name: Ambil pengenal hasil belajar (bila sudah ada)
+        run: |
+          mkdir -p app/src/main/assets/model/otak
+          if git ls-remote --exit-code "https://github.com/${{ github.repository }}.git" otak > /dev/null 2>&1; then
+            git clone -q --depth 1 -b otak "https://github.com/${{ github.repository }}.git" /tmp/otak
+            cp /tmp/otak/model/* app/src/main/assets/model/otak/ 2>/dev/null || true
+          fi
+          ls -la app/src/main/assets/model/otak
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Siapkan pengenal Rupiah dari gambar resmi Bank Indonesia
+        run: |
+          sudo apt-get install -y -qq libegl1 libgles2 > /dev/null || true
+          pip install mediapipe pillow numpy > /dev/null
+          python3 .github/rupiah/buat_rupiah.py model app/src/main/assets/model /tmp/rupiah || echo "::warning::Pengenal Rupiah bawaan gagal dibuat"
+          ls -la app/src/main/assets/model
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.0'
+      - name: Uji dan buat APK
+        id: buat
+        run: |
+          set +e
+          gradle :app:testDebugUnitTest :app:assembleRelease --console=plain > build.log 2>&1
+          kode=$?
+          tail -n 60 build.log
+          if [ $kode -ne 0 ]; then
+            grep -E '^e: |FAILED|error:' build.log | head -20 | while read -r b; do echo "::error::$b"; done
+          fi
+          exit $kode
+      # Berkas peta pengacak kode (untuk menerjemahkan laporan mogok) disimpan di repo privat, tidak di repo publik ini.
+      - name: Simpan berkas peta ke repo privat
+        if: steps.buat.outcome == 'success'
+        env:
+          TOKEN_SUMBER: ${{ secrets.TOKEN_SUMBER }}
+        run: |
+          M=app/build/outputs/mapping/release/mapping.txt
+          [ -f $M ] || { echo "tidak ada berkas peta"; exit 0; }
+          U="https://x-access-token:${TOKEN_SUMBER}@github.com/marjonicaniago-png/mata-netra.git"
+          if ! git clone -q --depth 1 -b peta "$U" /tmp/peta 2>/dev/null; then
+            mkdir -p /tmp/peta && cd /tmp/peta && git init -q && git checkout -q -b peta && cd - > /dev/null
+          fi
+          gzip -c $M > /tmp/peta/peta-${{ github.run_number }}.txt.gz
+          cd /tmp/peta
+          ls -1 peta-*.txt.gz | sort -t- -k2 -n | head -n -30 | xargs -r git rm -q --ignore-unmatch -- 2>/dev/null || true
+          ls -1 peta-*.txt.gz | sort -t- -k2 -n | head -n -30 | xargs -r rm -f
+          git config user.name github-actions; git config user.email github-actions@github.com
+          git add -A; git commit -qm "Peta build ${{ github.run_number }} (sumber ${{ env.SUMBER }})"
+          git push -q "$U" peta 2>&1 | sed "s#${TOKEN_SUMBER}#***#g" || echo "::warning::berkas peta gagal disimpan"
+      # Hasil terakhir (APK atau catatan galat) ditaruh di cabang "apk", selalu ditimpa supaya repo tidak membesar.
+      - name: Simpan hasil ke cabang apk
+        if: always()
+        run: |
+          mkdir -p /tmp/hasil
+          R=app/build/outputs/apk/release
+          if [ "${{ steps.buat.outcome }}" = "success" ] && [ -f $R/app-universal-release.apk ] && [ -f $R/app-arm64-v8a-release.apk ]; then
+            cp $R/app-universal-release.apk /tmp/hasil/JONI-Pembaca-Ebook.apk
+            cp $R/app-arm64-v8a-release.apk /tmp/hasil/JONI-Pembaca-Ebook-arm64.apk
+            # Tambalan uji (universal ke arm64) untuk menguji perakitan tambalan di emulator.
+            sudo apt-get install -y -qq bsdiff > /dev/null 2>&1
+            python3 .github/tambalan.py buat /tmp/hasil/JONI-Pembaca-Ebook.apk /tmp/hasil/JONI-Pembaca-Ebook-arm64.apk /tmp/hasil/uji-tambalan.jtb | tee /tmp/hasil/tambalan.txt || echo "::warning::tambalan uji gagal dibuat"
+            echo "BERHASIL build ${{ github.run_number }} sumber ${{ env.SUMBER }}" > /tmp/hasil/status.txt
+          else
+            echo "GAGAL build ${{ github.run_number }} sumber ${{ env.SUMBER }}" > /tmp/hasil/status.txt
+          fi
+          grep -E -A4 '^e: |FAILED|error:|What went wrong|Exception' build.log | head -300 > /tmp/hasil/galat.txt || true
+          find app/build/test-results -name '*.xml' -exec cat {} + > /tmp/hasil/hasil-uji.xml 2>/dev/null || true
+          tail -n 400 build.log > /tmp/hasil/build-akhir.log || true
+          cp /tmp/rupiah/laporan_rupiah.txt /tmp/hasil/ 2>/dev/null || true
+          cd /tmp/hasil
+          git init -q
+          git checkout -q -b apk
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          git commit -qm "Hasil build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: JONI-Pembaca-Ebook
+          path: app/build/outputs/apk/release/*.apk
+  uji-hp:
+    # Menguji APK di emulator Android sungguhan: layar kamera tampil, kamera menyala, gambar diterima, tidak mogok.
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Pilih versi kode sumber
+        run: |
+          S=$(curl -fsSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/${{ github.repository }}/contents/perintah/rakit.txt?ref=${{ github.sha }}" | head -1 | tr -dc '0-9a-f')
+          echo "SUMBER=${S:-main}" >> $GITHUB_ENV
+          echo "Kode sumber: ${S:-main}"
+      # Kode sumber diambil dari repo privat (tidak pernah disimpan di repo publik ini).
+      - uses: actions/checkout@v4
+        with:
+          repository: marjonicaniago-png/mata-netra
+          token: ${{ secrets.TOKEN_SUMBER }}
+          ref: ${{ env.SUMBER }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: apk
+          path: hasil
+      - name: Siapkan catatan rilis tiruan untuk uji pembaruan
+        run: |
+          KOMIT_APK=$(git -C hasil rev-parse HEAD)
+          SHA=$(sha256sum hasil/JONI-Pembaca-Ebook.apk | cut -d' ' -f1)
+          D=https://raw.githubusercontent.com/${{ github.repository }}
+          mkdir -p /tmp/tes
+          # Uji tambalan: APK terpasang (universal) ditambal menjadi APK arm64 di dalam aplikasi.
+          python3 - "$D/$KOMIT_APK" hasil /tmp/tes/benar.json <<'PY'
+          import hashlib, json, os, sys
+          d, h, out = sys.argv[1:]
+          def sha(f): return hashlib.sha256(open(f, "rb").read()).hexdigest()
+          u, a, t = (os.path.join(h, f) for f in ("JONI-Pembaca-Ebook.apk", "JONI-Pembaca-Ebook-arm64.apk", "uji-tambalan.jtb"))
+          j = {"versionCode": 99999, "versionName": "9.9.9", "sha256": sha(u), "catatan": "Uji pembaruan.", "apk": d + "/JONI-Pembaca-Ebook.apk",
+               "ukuran": os.path.getsize(u), "varian": {"arm64-v8a": {"apk": d + "/JONI-Pembaca-Ebook-arm64.apk", "sha256": sha(a), "ukuran": os.path.getsize(a)}}}
+          if os.path.exists(t):
+              j["tambalan"] = [{"dari": sha(u), "ke": "arm64-v8a", "berkas": d + "/uji-tambalan.jtb", "sha256": sha(t), "ukuran": os.path.getsize(t)}]
+          json.dump(j, open(out, "w"))
+          PY
+          cd /tmp/tes
+          echo "{\"versionCode\":99999,\"versionName\":\"9.9.9\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"catatan\":\"Uji salah.\",\"apk\":\"$D/$KOMIT_APK/JONI-Pembaca-Ebook.apk\"}" > salah.json
+          git init -q; git config user.email bot@joni; git config user.name bot; git checkout -q -b uji-pembaruan-tes
+          git add -A; git commit -qm "Catatan rilis tiruan"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" uji-pembaruan-tes
+          K=$(git rev-parse HEAD)
+          echo "URL_BENAR=$D/$K/benar.json" >> $GITHUB_ENV
+          echo "URL_SALAH=$D/$K/salah.json" >> $GITHUB_ENV
+      - name: Siapkan gambar uji (foto nyata dan kode QR)
+        run: |
+          mkdir -p ujigambar
+          curl -fsSL -o ujigambar/kucing.jpg http://images.cocodataset.org/val2017/000000039769.jpg
+          curl -fsSL -o ujigambar/ruang.jpg http://images.cocodataset.org/val2017/000000000139.jpg
+          pip install qrcode pillow > /dev/null
+          python3 .github/buat_qr.py ujigambar
+          python3 .github/rupiah/buat_rupiah.py uji ujigambar /tmp/rupiah || echo "gambar uji uang gagal dibuat"
+          ls -la ujigambar
+      - name: Siapkan akun uji Firebase
+        env:
+          FIREBASE_KUNCI: ${{ secrets.FIREBASE_KUNCI }}
+        run: |
+          pip install google-auth requests cryptography > /dev/null
+          python3 firebase/alat.py token /tmp/token_uji || echo "token akun uji tidak dibuat"
+      - name: Izinkan KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Jalankan di emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis_playstore
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene -virtualscene-poster wall=${{ github.workspace }}/.github/poster.png -virtualscene-poster table=${{ github.workspace }}/.github/poster.png
+          script: bash .github/uji-hp.sh
+      - name: Periksa data uji yang sampai di Firebase
+        if: always()
+        env:
+          FIREBASE_KUNCI: ${{ secrets.FIREBASE_KUNCI }}
+        run: python3 firebase/alat.py periksa ujihp || echo "pemeriksaan Firebase gagal"
+      - name: Nilai hasil uji
+        id: nilai
+        continue-on-error: true
+        run: |
+          grep -E "^tekan|^teks di|^text=" ujihp/langkah.txt | head -80 || true
+          python3 .github/periksa-uji.py ujihp
+      - name: Simpan hasil uji
+        if: always()
+        run: |
+          mkdir -p uji && cp -r ujihp/* uji/ 2>/dev/null || true
+          cd uji
+          git init -q
+          git config user.email "bot@joni"
+          git config user.name "bot"
+          git checkout -q -b uji-hp
+          git add -A
+          git commit -q -m "Hasil uji emulator ${GITHUB_SHA}" || true
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}" uji-hp
+      - name: Gagalkan bila penilaian tidak lulus
+        if: steps.nilai.outcome == 'failure'
+        run: exit 1
+  rilis:
+    # Rilis otomatis (dari pelatihan mingguan): hanya bila APK lolos semua uji emulator.
+    needs: [apk, uji-hp]
+    if: github.event_name == 'workflow_dispatch' && inputs.otomatis
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pilih versi kode sumber
+        run: |
+          S=$(curl -fsSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/${{ github.repository }}/contents/perintah/rakit.txt?ref=${{ github.sha }}" | head -1 | tr -dc '0-9a-f')
+          echo "SUMBER=${S:-main}" >> $GITHUB_ENV
+          echo "Kode sumber: ${S:-main}"
+      # Kode sumber diambil dari repo privat (tidak pernah disimpan di repo publik ini).
+      - uses: actions/checkout@v4
+        with:
+          repository: marjonicaniago-png/mata-netra
+          token: ${{ secrets.TOKEN_SUMBER }}
+          ref: ${{ env.SUMBER }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Rilis ke saluran pembaruan
+        env:
+          URL_DORONG: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          sudo apt-get install -y -qq bsdiff > /dev/null
+          pip install numpy > /dev/null
+          git config user.name "Rilis JONI"; git config user.email rilis@joni
+          printf '%s\n' "${{ inputs.catatan }}" > /tmp/catatan.txt
+          [ -s /tmp/catatan.txt ] && grep -q . /tmp/catatan.txt || echo "Pengenal diperbarui dari bantuan pengguna." > /tmp/catatan.txt
+          bash .github/rilis.sh rilis /tmp/catatan.txt

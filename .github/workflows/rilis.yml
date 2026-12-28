@@ -1,0 +1,52 @@
+name: Rilis
+# Rilis dijalankan di GitHub (supaya tambalan bisa dibuat): ubah perintah/rilis.txt di repo publik.
+# Baris pertama: saluran (uji atau rilis). Baris berikutnya: catatan rilis.
+on:
+  push:
+    branches: [main]
+    paths: ['perintah/rilis.txt']
+permissions:
+  contents: write
+concurrency:
+  group: rilis
+  cancel-in-progress: false
+jobs:
+  rilis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Pilih versi kode sumber
+        run: |
+          S=$(curl -fsSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/${{ github.repository }}/contents/perintah/rakit.txt?ref=${{ github.sha }}" | head -1 | tr -dc '0-9a-f')
+          echo "SUMBER=${S:-main}" >> $GITHUB_ENV
+          echo "Kode sumber: ${S:-main}"
+      # Kode sumber diambil dari repo privat (tidak pernah disimpan di repo publik ini).
+      - uses: actions/checkout@v4
+        with:
+          repository: marjonicaniago-png/mata-netra
+          token: ${{ secrets.TOKEN_SUMBER }}
+          ref: ${{ env.SUMBER }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Rilis
+        env:
+          URL_DORONG: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          sudo apt-get install -y -qq bsdiff > /dev/null
+          pip install numpy > /dev/null
+          git config user.name "Rilis JONI"; git config user.email rilis@joni
+          curl -fsSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/${{ github.repository }}/contents/perintah/rilis.txt?ref=${{ github.sha }}" > /tmp/permintaan.txt
+          SALURAN=$(head -1 /tmp/permintaan.txt | tr -d '[:space:]')
+          tail -n +2 /tmp/permintaan.txt > /tmp/catatan.txt
+          set -o pipefail
+          bash .github/rilis.sh "$SALURAN" /tmp/catatan.txt 2>&1 | tee /tmp/rilis.txt
+      - name: Simpan catatan rilis
+        if: always()
+        run: |
+          mkdir -p /tmp/rh && cp /tmp/rilis.txt /tmp/rh/ 2>/dev/null || echo "tidak ada keluaran" > /tmp/rh/rilis.txt
+          cd /tmp/rh && git init -q && git checkout -q -b rilis-hasil
+          git config user.name github-actions; git config user.email github-actions@github.com
+          git add -A; git commit -qm "Hasil rilis ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" rilis-hasil
