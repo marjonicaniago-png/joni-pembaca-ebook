@@ -51,6 +51,7 @@ jobs:
         run: |
           mkdir -p /tmp/lap
           python3 firebase/alat.py laporan /tmp/lap > /dev/null 2>&1 || exit 0
+          python3 firebase/alat.py pengguna /tmp/lap 2>&1 | grep -v "uid" | head -3 || true
           cd /tmp/lap
           git init -q; git checkout -q -b laporan
           git config user.name github-actions; git config user.email github-actions@github.com
