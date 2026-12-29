@@ -1,2 +1,2 @@
-8af044f9c63f58b5a42fa9b3f42a3467119d8daf
-Perbaikan layar Gambar
+7ce6883007dba0823885963c4127dc8973310c97
+OCR gambar Word/EPUB, suara Arab campuran, perbaikan buka aplikasi
