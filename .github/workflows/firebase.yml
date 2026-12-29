@@ -40,6 +40,7 @@ jobs:
           python3 firebase/alat.py hapus > /tmp/h/hapus.txt 2>&1 || true
           python3 firebase/alat.py proses-hapus >> /tmp/h/hapus.txt 2>&1 || true
           python3 firebase/alat.py statistik >> /tmp/h/hapus.txt 2>&1 || true
+          python3 firebase/alat.py bank >> /tmp/h/hapus.txt 2>&1 || true
           python3 firebase/alat.py ringkas /tmp/h > /dev/null 2>&1 || echo "ringkasan gagal" > /tmp/h/ringkasan.txt
           cat /tmp/h/pasang.txt /tmp/h/uji.txt
           if [ $a -eq 0 ] && [ $b -eq 0 ]; then echo "BERHASIL ${{ github.run_number }}" > /tmp/h/status.txt; else echo "GAGAL ${{ github.run_number }}" > /tmp/h/status.txt; exit 1; fi
