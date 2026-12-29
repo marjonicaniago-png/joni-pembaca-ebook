@@ -1,2 +1,2 @@
-08d1c26c89376cb286ca2d77d7e41ffbe011155a
-Rilis pertama: Asisten, suara Mata Netra, model kecil, jumlah pengguna
+f24969081ae2cc8012ea7fe683d0617b616dcf1d
+Asisten tanpa kunci AI
