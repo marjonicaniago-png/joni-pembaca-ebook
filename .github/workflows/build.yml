@@ -124,6 +124,7 @@ jobs:
           if [ "${{ steps.buat.outcome }}" = "success" ] && [ -f $R/app-universal-release.apk ] && [ -f $R/app-arm64-v8a-release.apk ]; then
             cp $R/app-universal-release.apk /tmp/hasil/JONI-Pembaca-Ebook.apk
             cp $R/app-arm64-v8a-release.apk /tmp/hasil/JONI-Pembaca-Ebook-arm64.apk
+            [ -f $R/app-armeabi-v7a-release.apk ] && cp $R/app-armeabi-v7a-release.apk /tmp/hasil/JONI-Pembaca-Ebook-arm32.apk
             # Tambalan uji (universal ke arm64) untuk menguji perakitan tambalan di emulator.
             sudo apt-get install -y -qq bsdiff > /dev/null 2>&1
             python3 .github/tambalan.py buat /tmp/hasil/JONI-Pembaca-Ebook.apk /tmp/hasil/JONI-Pembaca-Ebook-arm64.apk /tmp/hasil/uji-tambalan.jtb | tee /tmp/hasil/tambalan.txt || echo "::warning::tambalan uji gagal dibuat"

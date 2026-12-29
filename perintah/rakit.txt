@@ -1,7 +1,2 @@
-c6d3525579103e3beb2a66495fa9a276c86514e9
-Perbaikan: kalimat petunjuk gaya bicara tidak lagi ikut dibacakan suara Gemini.
-Baru: Catatan Masalah Otomatis (tanpa isi pribadi) agar setiap masalah bisa diperbaiki.
-Baru: Bagikan gambar dan dokumen ke Mata Netra; tombol Buka Gambar di Bantu Lihat.
-Perbaikan: Foto Buku dua halaman dibelah kiri dan kanan, arahan tidak bolak-balik.
-Baru: kecepatan, nada, dan jeda suara offline.
-Perbaikan: percakapan cadangan lebih senyap.
+8edbc1fc06a8651a0f045f089762647770dc00b0
+Berbagi layar, percakapan langsung, buka aplikasi, tab bawah, APK 32-bit, hemat AI, OCR otomatis
