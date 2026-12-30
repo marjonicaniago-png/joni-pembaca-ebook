@@ -1,2 +1,2 @@
-f3339233805ffb949e023e5a9d8e67a2711b611a
-Tahap 2: AI di HP, Paket Pengetahuan, pencocok makna, siapkan buku
+ea192b4c698ba9a242a994c4d469446d979dc084
+Tahap 2: AI di HP, Paket Pengetahuan, pencocok makna, siapkan buku (Kotlin 2.4)
