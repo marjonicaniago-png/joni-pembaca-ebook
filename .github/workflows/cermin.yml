@@ -28,14 +28,14 @@ jobs:
           REPO = os.environ["GITHUB_REPOSITORY"]
           POTONG = 100 * 1024 * 1024
           MODEL = [
-              ("gemma4", "litert-community/gemma-4-E2B-it-litert-lm", "gemma-4-E2B-it.litertlm", 2588147712),
-              ("qwen08", "litert-community/Qwen3.5-0.8B", "Qwen3.5-0.8B_mixed48_h1024.litertlm", 486539264),
-              ("makna", "litert-community/embeddinggemma-2-text-270m-litert-lm", "embeddinggemma-2-text-270m.litertlm", 164626432),
+              ("gemma4", "litert-community/gemma-4-E2B-it-litert-lm", "gemma-4-E2B-it.litertlm"),
+              ("qwen08", "litert-community/Qwen3.5-0.8B", "Qwen3.5-0.8B_mixed48_h1024.litertlm"),
+              ("makna", "litert-community/embeddinggemma-2-text-270m-litert-lm", "embeddinggemma-2-text-270m.litertlm"),
           ]
           def ada_rilis(tag):
               r = subprocess.run(["gh", "release", "view", tag, "-R", REPO, "--json", "assets", "-q", ".assets[].name"], capture_output=True, text=True)
               return r.returncode == 0 and "manifest.json" in r.stdout.split()
-          for mid, hf, berkas, ukuran in MODEL:
+          for mid, hf, berkas in MODEL:
               tag = "model-" + mid
               if ada_rilis(tag):
                   print(tag, "sudah ada, dilewati"); continue
@@ -43,6 +43,10 @@ jobs:
               lis = str((info.get("cardData") or {}).get("license", "")).lower()
               if info.get("gated") or lis not in ("apache-2.0", "mit"):
                   print("::warning::", hf, "tidak disalin: lisensi", lis, "gated", info.get("gated")); continue
+              # Ukuran sebenarnya dibaca dari server (model bisa diperbarui pembuatnya).
+              pohon = json.load(urllib.request.urlopen("https://huggingface.co/api/models/%s/tree/main" % hf))
+              ukuran = next(x["size"] for x in pohon if x["path"] == berkas)
+              print(berkas, "ukuran", ukuran)
               asal = "https://huggingface.co/%s/resolve/main/%s" % (hf, berkas)
               d = "/tmp/m_" + mid
               os.makedirs(d, exist_ok=True)
