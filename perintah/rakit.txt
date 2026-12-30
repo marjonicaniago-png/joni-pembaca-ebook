@@ -1,2 +1,2 @@
-391e0347d050124453fe7df4dcac3b4dc9e41831
-Rilis kedua: Bank Jawaban Bersama, Admin
+6ceddec0dab0c9f18de4e4d4b3d4d4b48b518f2f
+Perbaikan suara percakapan langsung terputus
