@@ -1,0 +1,81 @@
+name: Cermin model AI di HP
+# Menyalin model AI di HP (hanya yang berlisensi bebas: Apache 2.0 atau MIT) tanpa perubahan ke rilis GitHub repo ini,
+# dipotong per 100 MiB beserta sidik jari (SHA-256) tiap potongan, supaya aplikasi bisa mengunduh dengan stabil
+# dan melanjutkan dari potongan terakhir.
+on:
+  push:
+    branches: [main]
+    paths: ['perintah/cermin.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: cermin
+  cancel-in-progress: false
+jobs:
+  cermin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Salin model ke rilis
+        shell: bash
+        run: |
+          set -e
+          cat > /tmp/cermin.py <<'PY'
+          import hashlib, json, os, subprocess, sys, urllib.request
+          REPO = os.environ["GITHUB_REPOSITORY"]
+          POTONG = 100 * 1024 * 1024
+          MODEL = [
+              ("gemma4", "litert-community/gemma-4-E2B-it-litert-lm", "gemma-4-E2B-it.litertlm", 2588147712),
+              ("qwen08", "litert-community/Qwen3.5-0.8B", "Qwen3.5-0.8B_mixed48_h1024.litertlm", 486539264),
+              ("makna", "litert-community/embeddinggemma-2-text-270m-litert-lm", "embeddinggemma-2-text-270m.litertlm", 164626432),
+          ]
+          def ada_rilis(tag):
+              r = subprocess.run(["gh", "release", "view", tag, "-R", REPO, "--json", "assets", "-q", ".assets[].name"], capture_output=True, text=True)
+              return r.returncode == 0 and "manifest.json" in r.stdout.split()
+          for mid, hf, berkas, ukuran in MODEL:
+              tag = "model-" + mid
+              if ada_rilis(tag):
+                  print(tag, "sudah ada, dilewati"); continue
+              info = json.load(urllib.request.urlopen("https://huggingface.co/api/models/" + hf))
+              lis = str((info.get("cardData") or {}).get("license", "")).lower()
+              if info.get("gated") or lis not in ("apache-2.0", "mit"):
+                  print("::warning::", hf, "tidak disalin: lisensi", lis, "gated", info.get("gated")); continue
+              asal = "https://huggingface.co/%s/resolve/main/%s" % (hf, berkas)
+              d = "/tmp/m_" + mid
+              os.makedirs(d, exist_ok=True)
+              f = os.path.join(d, berkas)
+              for _ in range(5):
+                  subprocess.run(["curl", "-fL", "--retry", "20", "--retry-delay", "5", "-C", "-", "-o", f, asal])
+                  if os.path.exists(f) and os.path.getsize(f) == ukuran: break
+              if os.path.getsize(f) != ukuran:
+                  print("::error::ukuran", berkas, "tidak cocok", os.path.getsize(f)); sys.exit(1)
+              semua = hashlib.sha256()
+              potong = []
+              with open(f, "rb") as masuk:
+                  i = 0
+                  while True:
+                      b = masuk.read(POTONG)
+                      if not b: break
+                      semua.update(b)
+                      nama = "%s.%03d" % (berkas, i)
+                      with open(os.path.join(d, nama), "wb") as o: o.write(b)
+                      potong.append({"nama": nama, "ukuran": len(b), "sha256": hashlib.sha256(b).hexdigest()})
+                      i += 1
+              os.remove(f)
+              man = {"berkas": berkas, "ukuran": ukuran, "sha256": semua.hexdigest(), "potong_bita": POTONG, "potong": potong,
+                     "asal": asal, "lisensi": lis}
+              json.dump(man, open(os.path.join(d, "manifest.json"), "w"), indent=1)
+              urllib.request.urlretrieve("https://www.apache.org/licenses/LICENSE-2.0.txt" if lis == "apache-2.0" else
+                                         "https://huggingface.co/%s/raw/main/LICENSE" % hf, os.path.join(d, "LICENSE.txt"))
+              catatan = ("Salinan tanpa perubahan dari %s (lisensi %s), dipotong per 100 MiB untuk pengunduh Mata Netra. "
+                         "Potongan digabung kembali berurutan; sidik jari ada di manifest.json." % (asal, lis))
+              aset = [os.path.join(d, x["nama"]) for x in potong] + [os.path.join(d, "manifest.json"), os.path.join(d, "LICENSE.txt")]
+              subprocess.run(["gh", "release", "delete", tag, "-R", REPO, "-y", "--cleanup-tag"], capture_output=True)
+              subprocess.run(["gh", "release", "create", tag, "-R", REPO, "--title", "Model " + mid, "--notes", catatan, "--latest=false"] + aset, check=True)
+              print(tag, "selesai:", len(potong), "potongan")
+              subprocess.run(["rm", "-rf", d])
+          PY
+          python3 /tmp/cermin.py
