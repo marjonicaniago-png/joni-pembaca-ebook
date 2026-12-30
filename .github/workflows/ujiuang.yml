@@ -1,0 +1,75 @@
+name: Uji Gemma mengenal uang
+# Mengukur ketepatan Gemma 4 E2B (AI di HP) mengenal nominal Rupiah dari gambar resmi Bank Indonesia yang diletakkan
+# di latar acak (seperti di kamera). Hasilnya menentukan apakah Gemma boleh menjadi pendapat kedua saat menghitung uang.
+on:
+  push:
+    branches: [main]
+    paths: ['perintah/ujiuang.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: marjonicaniago-png/mata-netra
+          token: ${{ secrets.TOKEN_SUMBER }}
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pasang LiteRT-LM dan unduh Gemma dari cermin
+        run: |
+          pip install -q pillow numpy || true
+          pip install -q litert-lm || pip install -q litert-lm-api || pip install -q ai-edge-litert-lm
+          python3 -c "import litert_lm; print('litert_lm', getattr(litert_lm, '__version__', '?'))"
+          D=https://github.com/${{ github.repository }}/releases/download/model-gemma4
+          curl -fsSL -o /tmp/man.json $D/manifest.json
+          python3 - <<'PY'
+          import json, subprocess
+          m = json.load(open("/tmp/man.json"))
+          with open("/tmp/gemma.litertlm", "wb") as o:
+              for p in m["potong"]:
+                  subprocess.run(["curl", "-fsSL", "--retry", "10", "-o", "/tmp/p", "https://github.com/${{ github.repository }}/releases/download/model-gemma4/" + p["nama"]], check=True)
+                  o.write(open("/tmp/p", "rb").read())
+          print("gemma siap")
+          PY
+      - name: Uji nominal Rupiah
+        run: |
+          python3 - <<'PY'
+          import io, random, re, sys, time
+          sys.path.insert(0, ".github/rupiah")
+          import buat_rupiah as br
+          import litert_lm
+          log = []
+          gambar = br.kumpulkan("/tmp/rupiah", log)
+          print(len(gambar), "gambar uang")
+          eng = litert_lm.Engine("/tmp/gemma.litertlm", litert_lm.Backend.CPU(), vision_backend=litert_lm.Backend.CPU(), max_num_tokens=2048, cache_dir="/tmp")
+          rnd = random.Random(7)
+          tanya = ("This is a photo of Indonesian Rupiah money. What is the denomination of the banknote? "
+                   "Reply with only the number, for example 50000. If it is not Rupiah money or you are not sure, reply 0.")
+          benar = salah = ragu = 0
+          per = {}
+          mulai = time.time()
+          for n, nama, img in gambar:
+              for k in range(3):
+                  sc = br.adegan(img, rnd, tutup=(k == 2))
+                  b = io.BytesIO(); sc.convert("RGB").save(b, "JPEG", quality=85)
+                  conv = eng.create_conversation()
+                  r = str(conv.send_message(litert_lm.Contents.of(litert_lm.Content.ImageBytes(bytes=b.getvalue()), tanya)))
+                  angka = re.sub(r"[^0-9]", "", r.split()[0] if r.split() else "")
+                  ok = angka == str(n)
+                  if angka in ("", "0"): ragu += 1
+                  elif ok: benar += 1
+                  else: salah += 1
+                  per.setdefault(n, [0, 0, 0])
+                  per[n][0 if ok else (2 if angka in ("", "0") else 1)] += 1
+                  print(f"{nama} adegan {k}: jawab {r[:40]!r} -> {'BENAR' if ok else ('RAGU' if angka in ('', '0') else 'SALAH')}")
+          total = benar + salah + ragu
+          print(f"HASIL: {total} percobaan, benar {benar}, salah {salah}, ragu {ragu}, waktu {time.time()-mulai:.0f} detik")
+          for n in sorted(per): print(f"  Rp{n}: benar {per[n][0]}, salah {per[n][1]}, ragu {per[n][2]}")
+          PY
