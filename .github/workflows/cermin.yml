@@ -35,6 +35,54 @@ jobs:
           def ada_rilis(tag):
               r = subprocess.run(["gh", "release", "view", tag, "-R", REPO, "--json", "assets", "-q", ".assets[].name"], capture_output=True, text=True)
               return r.returncode == 0 and "manifest.json" in r.stdout.split()
+          # Pendengar tanpa internet (Whisper, lisensi MIT dari OpenAI; dikemas untuk sherpa-onnx): beberapa berkas per model.
+          DENGAR = [
+              ("whisper_base", "csukuangfj/sherpa-onnx-whisper-base", ["base-encoder.int8.onnx", "base-decoder.int8.onnx", "base-tokens.txt"]),
+              ("whisper_small", "csukuangfj/sherpa-onnx-whisper-small", ["small-encoder.int8.onnx", "small-decoder.int8.onnx", "small-tokens.txt"]),
+          ]
+          def potong_dan_manifest(d, f, berkas, ukuran, asal, lis, nama_manifest):
+              semua = hashlib.sha256(); potong = []
+              with open(f, "rb") as masuk:
+                  i = 0
+                  while True:
+                      b = masuk.read(POTONG)
+                      if not b: break
+                      semua.update(b)
+                      nama = "%s.%03d" % (berkas, i)
+                      with open(os.path.join(d, nama), "wb") as o: o.write(b)
+                      potong.append({"nama": nama, "ukuran": len(b), "sha256": hashlib.sha256(b).hexdigest()})
+                      i += 1
+              os.remove(f)
+              man = {"berkas": berkas, "ukuran": ukuran, "sha256": semua.hexdigest(), "potong_bita": POTONG, "potong": potong, "asal": asal, "lisensi": lis}
+              json.dump(man, open(os.path.join(d, nama_manifest), "w"), indent=1)
+              return [os.path.join(d, x["nama"]) for x in potong] + [os.path.join(d, nama_manifest)]
+          def unduh(asal, f, ukuran):
+              for _ in range(5):
+                  subprocess.run(["curl", "-fL", "--retry", "20", "--retry-delay", "5", "-C", "-", "-o", f, asal])
+                  if os.path.exists(f) and os.path.getsize(f) == ukuran: return
+              print("::error::ukuran", f, "tidak cocok"); sys.exit(1)
+          for mid, hf, daftar in DENGAR:
+              tag = "model-" + mid
+              r = subprocess.run(["gh", "release", "view", tag, "-R", REPO, "--json", "assets", "-q", ".assets[].name"], capture_output=True, text=True)
+              if r.returncode == 0 and (daftar[0] + ".manifest.json") in r.stdout.split():
+                  print(tag, "sudah ada, dilewati"); continue
+              pohon = json.load(urllib.request.urlopen("https://huggingface.co/api/models/%s/tree/main" % hf))
+              d = "/tmp/m_" + mid; os.makedirs(d, exist_ok=True)
+              aset = []
+              for berkas in daftar:
+                  ukuran = next(x["size"] for x in pohon if x["path"] == berkas)
+                  asal = "https://huggingface.co/%s/resolve/main/%s" % (hf, berkas)
+                  f = os.path.join(d, berkas)
+                  unduh(asal, f, ukuran)
+                  aset += potong_dan_manifest(d, f, berkas, ukuran, asal, "mit", berkas + ".manifest.json")
+              urllib.request.urlretrieve("https://raw.githubusercontent.com/openai/whisper/main/LICENSE", os.path.join(d, "LICENSE.txt"))
+              aset.append(os.path.join(d, "LICENSE.txt"))
+              catatan = ("Salinan tanpa perubahan dari https://huggingface.co/%s (model Whisper dari OpenAI, lisensi MIT), "
+                         "dipotong per 100 MiB untuk pengunduh Mata Netra." % hf)
+              subprocess.run(["gh", "release", "delete", tag, "-R", REPO, "-y", "--cleanup-tag"], capture_output=True)
+              subprocess.run(["gh", "release", "create", tag, "-R", REPO, "--title", "Model " + mid, "--notes", catatan, "--latest=false"] + aset, check=True)
+              print(tag, "selesai")
+              subprocess.run(["rm", "-rf", d])
           for mid, hf, berkas in MODEL:
               tag = "model-" + mid
               if ada_rilis(tag):
