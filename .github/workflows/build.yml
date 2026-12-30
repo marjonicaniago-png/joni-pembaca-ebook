@@ -81,6 +81,11 @@ jobs:
           sudo apt-get install -y -qq libegl1 libgles2 > /dev/null || true
           pip install mediapipe pillow numpy > /dev/null
           python3 .github/rupiah/buat_rupiah.py model app/src/main/assets/model /tmp/rupiah || echo "::warning::Pengenal Rupiah bawaan gagal dibuat"
+          # Gambar uang tidak bisa diambil saat ini: pengenal Rupiah cadangan (hasil rakitan terakhir yang baik) dipakai supaya tidak kosong.
+          if [ "$(stat -c %s app/src/main/assets/model/rupiah_sidik.bin 2>/dev/null || echo 0)" -lt 100000 ]; then
+            echo "::warning::Gambar uang tidak bisa diambil, memakai pengenal Rupiah cadangan"
+            cp .github/rupiah/cadangan/rupiah.json .github/rupiah/cadangan/rupiah_sidik.bin app/src/main/assets/model/
+          fi
           ls -la app/src/main/assets/model
       - uses: gradle/actions/setup-gradle@v4
         with:

@@ -48,6 +48,8 @@ jobs:
           log = []
           gambar = br.kumpulkan("/tmp/rupiah", log)
           print(len(gambar), "gambar uang")
+          for x in log[:12]: print("  ", x)
+          if not gambar: sys.exit("tidak ada gambar uang")
           eng = litert_lm.Engine("/tmp/gemma.litertlm", litert_lm.Backend.CPU(), vision_backend=litert_lm.Backend.CPU(), max_num_tokens=2048, cache_dir="/tmp")
           rnd = random.Random(7)
           tanya = ("This is a photo of Indonesian Rupiah money. What is the denomination of the banknote? "
