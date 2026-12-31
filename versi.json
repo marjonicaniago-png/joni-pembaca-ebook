@@ -1,0 +1,51 @@
+{
+ "versionCode": 94,
+ "versionName": "2.0.94",
+ "sha256": "fd9b8418d0fc34057916d3f8e60011e78c5562a4a8d894c5061dd293dadc2f11",
+ "catatan": "Versi 2.0.94:\n- AI di HP lebih cepat dan nyambung: menjawab pertanyaan bergambar tanpa internet sekitar 5 sampai 8 detik, percakapan tetap tersambung.\n- Jalur AI otomatis: Gemini, lalu Groq, lalu AI di HP. Jatah yang habis diingat, tidak lagi diumumkan berulang-ulang.\n- Kamera lebih tajam: fokus di tengah, gambar buram dilewati, foto resolusi penuh, senter menyala sendiri bila gelap.\n- Kenali Uang lebih tepat: kamus ciri uang dari Bank Indonesia, lembar yang masih dipegang tidak dihitung ulang, nomor seri dibaca lebih teliti.\n- Batalkan hitungan terakhir dengan tombol besar paling atas, atau tutup bagian atas layar dengan telapak tangan sekitar 1 detik.\n- Pengumuman memakai suara Mata Netra.\n- Pembaca Tulisan Arab lebih teliti, ada tombol Baca Tulisan Arab.\n- Catatan Teknis bisa disalin, dan tidak lagi gagal karena jatah habis.",
+ "apk": "JONI-Pembaca-Ebook.apk",
+ "ukuran": 101111866,
+ "varian": {
+  "arm64-v8a": {
+   "apk": "JONI-Pembaca-Ebook-arm64.apk",
+   "sha256": "14ffe367f1fb24a9a9a44485c562a35487b517b3f5010bcb398ba2ee58dc0548",
+   "ukuran": 75598330
+  },
+  "armeabi-v7a": {
+   "apk": "JONI-Pembaca-Ebook-arm32.apk",
+   "sha256": "9c67a7c3d5b7fa653cb058921b2b45f7e1836b3f2ba7d73aeeb3c6bbaed76c02",
+   "ukuran": 61015833
+  }
+ },
+ "tambalan": [
+  {
+   "dari": "48ebaf9da07e3ab22f8ba590bb0cdff1d0fec42ca1b028c35ed69d0bb999d01f",
+   "ke": "universal",
+   "berkas": "tambalan-48ebaf9da07e-universal.jtb",
+   "sha256": "989be2fa2b36c81dab9221867b0207ab57c13d33170c5718a9b38158ba913c78",
+   "ukuran": 39743231
+  },
+  {
+   "dari": "48ebaf9da07e3ab22f8ba590bb0cdff1d0fec42ca1b028c35ed69d0bb999d01f",
+   "ke": "arm64-v8a",
+   "berkas": "tambalan-48ebaf9da07e-arm64-v8a.jtb",
+   "sha256": "9fadc95bc0e1bcfaf03772bfd56eba5cea26e962a03048bb9a29567190c7d24c",
+   "ukuran": 27749479
+  },
+  {
+   "dari": "03f3bc512c1cc5ea6426f1ba52b2497280ccaefb7b8203b70766884cdce7a1e7",
+   "ke": "arm64-v8a",
+   "berkas": "tambalan-03f3bc512c1c-arm64-v8a.jtb",
+   "sha256": "fcad418a5c2ad3eabaef69b5e007844949590323a135758dcfaa38a86c00a24f",
+   "ukuran": 27748600
+  },
+  {
+   "dari": "48ebaf9da07e3ab22f8ba590bb0cdff1d0fec42ca1b028c35ed69d0bb999d01f",
+   "ke": "armeabi-v7a",
+   "berkas": "tambalan-48ebaf9da07e-armeabi-v7a.jtb",
+   "sha256": "0a7c81dcc93e5605ab11c4f405a5d0cd455d86256fd02f14d1e55ec4645b56a3",
+   "ukuran": 16244360
+  }
+ ],
+ "minSdk": 33
+}
