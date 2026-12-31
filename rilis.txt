@@ -1,0 +1,60 @@
+tambalan tambalan-48ebaf9da07e-universal.jtb: 39.7 MB (APK baru 101.1 MB), hasil rakitan cocok
+tambalan tambalan-48ebaf9da07e-arm64-v8a.jtb: 27.7 MB (APK baru 75.6 MB), hasil rakitan cocok
+tambalan tambalan-03f3bc512c1c-arm64-v8a.jtb: 27.7 MB (APK baru 75.6 MB), hasil rakitan cocok
+tambalan tambalan-48ebaf9da07e-armeabi-v7a.jtb: 16.2 MB (APK baru 61.0 MB), hasil rakitan cocok
+{
+ "versionCode": 94,
+ "versionName": "2.0.94",
+ "sha256": "fd9b8418d0fc34057916d3f8e60011e78c5562a4a8d894c5061dd293dadc2f11",
+ "apk": "JONI-Pembaca-Ebook.apk",
+ "ukuran": 101111866,
+ "varian": {
+  "arm64-v8a": {
+   "apk": "JONI-Pembaca-Ebook-arm64.apk",
+   "sha256": "14ffe367f1fb24a9a9a44485c562a35487b517b3f5010bcb398ba2ee58dc0548",
+   "ukuran": 75598330
+  },
+  "armeabi-v7a": {
+   "apk": "JONI-Pembaca-Ebook-arm32.apk",
+   "sha256": "9c67a7c3d5b7fa653cb058921b2b45f7e1836b3f2ba7d73aeeb3c6bbaed76c02",
+   "ukuran": 61015833
+  }
+ },
+ "tambalan": [
+  {
+   "dari": "48ebaf9da07e3ab22f8ba590bb0cdff1d0fec42ca1b028c35ed69d0bb999d01f",
+   "ke": "universal",
+   "berkas": "tambalan-48ebaf9da07e-universal.jtb",
+   "sha256": "989be2fa2b36c81dab9221867b0207ab57c13d33170c5718a9b38158ba913c78",
+   "ukuran": 39743231
+  },
+  {
+   "dari": "48ebaf9da07e3ab22f8ba590bb0cdff1d0fec42ca1b028c35ed69d0bb999d01f",
+   "ke": "arm64-v8a",
+   "berkas": "tambalan-48ebaf9da07e-arm64-v8a.jtb",
+   "sha256": "9fadc95bc0e1bcfaf03772bfd56eba5cea26e962a03048bb9a29567190c7d24c",
+   "ukuran": 27749479
+  },
+  {
+   "dari": "03f3bc512c1cc5ea6426f1ba52b2497280ccaefb7b8203b70766884cdce7a1e7",
+   "ke": "arm64-v8a",
+   "berkas": "tambalan-03f3bc512c1c-arm64-v8a.jtb",
+   "sha256": "fcad418a5c2ad3eabaef69b5e007844949590323a135758dcfaa38a86c00a24f",
+   "ukuran": 27748600
+  },
+  {
+   "dari": "48ebaf9da07e3ab22f8ba590bb0cdff1d0fec42ca1b028c35ed69d0bb999d01f",
+   "ke": "armeabi-v7a",
+   "berkas": "tambalan-48ebaf9da07e-armeabi-v7a.jtb",
+   "sha256": "0a7c81dcc93e5605ab11c4f405a5d0cd455d86256fd02f14d1e55ec4645b56a3",
+   "ukuran": 16244360
+  }
+ ],
+ "minSdk": 33
+}
+remote: warning: See https://gh.io/lfs for more information.        
+remote: warning: File JONI-Pembaca-Ebook.apk is 96.43 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+remote: warning: File JONI-Pembaca-Ebook-arm32.apk is 58.19 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+remote: warning: File JONI-Pembaca-Ebook-arm64.apk is 72.10 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+remote: warning: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.        
+Dirilis 2.0.94 ke rilis (dari alfa)
