@@ -1,0 +1,22 @@
+laporan: 76 dari 10 akun {'macet': 3, 'ringkasan': 10, 'masalah': 56, 'dimatikan': 4, 'mogok': 3}
+  2027-01-01T03:22:01.607Z laporan masalah versi=100 samsung SM-A566B android=37 panjang=4889 huruf
+  2027-01-01T04:39:38.608Z laporan masalah versi=100 Xiaomi 24117RN76O android=36 panjang=4055 huruf
+  2027-01-01T05:01:57.944Z laporan ringkasan versi=79 samsung SM-S731B android=37 panjang=181 huruf
+  2027-01-01T05:27:28.513Z laporan masalah versi=100 Xiaomi 24117RN76O android=36 panjang=789 huruf
+  2027-01-01T09:19:44.394Z laporan masalah versi=100 samsung SM-A566B android=37 panjang=3733 huruf
+  2027-01-01T18:11:24.379Z laporan masalah versi=82 TECNO TECNO KJ6 android=33 panjang=3856 huruf
+  2027-01-01T18:11:24.783Z laporan ringkasan versi=82 TECNO TECNO KJ6 android=33 panjang=409 huruf
+  2027-01-01T18:22:22.878Z laporan masalah versi=94 TECNO TECNO KJ6 android=33 panjang=158 huruf
+  2027-01-01T18:23:20.742Z laporan masalah versi=94 TECNO TECNO KJ6 android=33 panjang=181 huruf
+  2027-01-01T22:30:28.762Z laporan ringkasan versi=100 samsung SM-A566B android=37 panjang=375 huruf
+contoh: 108 dari 5 akun {'uang': 77, 'benda': 17, 'warna': 13, 'tulisan': 1}
+  2026-12-31T09:54:42.238Z contoh benda versi=94 label='doorway' sumber=ai
+  2026-12-31T09:54:42.325Z contoh warna versi=94 label='krem' sumber=ai
+  2026-12-31T09:55:04.695Z contoh benda versi=94 label='door' sumber=ai
+  2026-12-31T09:55:56.303Z contoh benda versi=94 label='man' sumber=ai
+  2026-12-31T09:55:56.376Z contoh warna versi=94 label='cokelat' sumber=ai
+  2026-12-31T09:56:16.590Z contoh benda versi=94 label='man' sumber=ai
+  2026-12-31T13:30:14.771Z contoh uang versi=99 label='IDR 100000' sumber=hp
+  2026-12-31T13:30:14.890Z contoh uang versi=99 label='IDR 100000' sumber=hp
+  2027-01-01T03:48:45.042Z contoh benda versi=100 label='brown pillow' sumber=ai
+  2027-01-01T04:19:32.040Z contoh uang versi=100 label='IDR 2000' sumber=hp

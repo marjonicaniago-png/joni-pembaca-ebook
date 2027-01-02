@@ -1,0 +1,3 @@
+tidak ada permintaan hapus
+statistik: 200 {'contoh': 108, 'pengguna': 5, 'diperbarui': '2027-01-02', 'benda_dipelajari': 0}
+bank: 1 kiriman baru, 0 terbit otomatis, 7 di antrean, terbit per bahasa: 
