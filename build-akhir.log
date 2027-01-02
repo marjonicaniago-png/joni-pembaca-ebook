@@ -1,0 +1,167 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:processDebugNavigationResources
+> Task :app:javaPreCompileDebug
+> Task :app:mapDebugSourceSetPaths
+> Task :app:parseDebugLocalResources
+> Task :app:checkDebugAarMetadata
+> Task :app:compileDebugNavigationResources
+> Task :app:generateDebugRFile
+> Task :app:mergeDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:processDebugManifestForPackage
+> Task :app:mergeReleaseNativeLibs
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:generateReleaseBuildConfig
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libLiteRt.so, libLiteRtClGlAccelerator.so, libbarhopper_v3.so, libimage_processing_util_jni.so, libjpeg.so, liblanguage_id_l2c_jni.so, libleptonica.so, liblitert_jni.so, liblitertlm_jni.so, libmediapipe_tasks_vision_jni.so, libmlkit_google_ocr_pipeline.so, libmlkitcommonpipeline.so, libonnxruntime.so, libpngx.so, libsherpa-onnx-jni.so, libsurface_util_jni.so, libtesseract.so. Run with --info option to learn more.
+
+> Task :app:generateReleaseResources
+> Task :app:packageReleaseResources
+> Task :app:processReleaseNavigationResources
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:javaPreCompileRelease
+> Task :app:parseReleaseLocalResources
+> Task :app:processDebugResources
+> Task :app:mergeReleaseArtProfile
+> Task :app:checkReleaseAarMetadata
+> Task :app:generateReleaseRFile
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:compileReleaseNavigationResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:processReleaseManifestForPackage
+> Task :app:extractProguardFiles
+> Task :app:mergeReleaseStartupProfile
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseResources
+> Task :app:mergeReleaseAssets
+> Task :app:compressReleaseAssets
+> Task :app:processReleaseResources
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:collectReleaseDependencies
+> Task :app:sdkReleaseDependencyData
+> Task :app:optimizeReleaseResources
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:compileDebugKotlin
+> Task :app:compileReleaseKotlin
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Ai.kt:48:27 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Ai.kt:56:27 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Ai.kt:63:27 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Ai.kt:74:27 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Ai.kt:91:27 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Ai.kt:104:27 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Ai.kt:116:27 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/AiHp.kt:561:11 'fun sendMessageAsync(contents: Contents, callback: MessageCallback, extraContext: Map<String, Any> = ..., repetitionPenaltyConfig: RepetitionPenaltyConfig? = ..., noRepeatNgramConfig: NoRepeatNgramConfig? = ..., suppressTokensConfig: SuppressTokensConfig? = ..., maxOutputToken: Int? = ..., thinkingConfig: ThinkingConfig? = ..., responseFormat: ResponseFormat? = ..., toolChoice: ToolChoice? = ...): Unit' is deprecated. Use sendMessageStream instead.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/BendaSayaLayar.kt:219:67 Redundant call of conversion method.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/CariBendaLayar.kt:460:67 Redundant call of conversion method.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Dikte.kt:337:21 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Dikte.kt:340:17 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/KameraLayar.kt:248:50 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/KameraLayar.kt:250:112 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/KameraLayar.kt:693:93 Unnecessary safe call on a non-null receiver of type 'List<String>'.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/KameraLayar.kt:2000:67 Redundant call of conversion method.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/LayananBaca.kt:57:59 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/LayananBaca.kt:57:73 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/LayananBaca.kt:651:39 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/LayananBaca.kt:679:39 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Logika.kt:634:41 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Logika.kt:634:65 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/MainActivity.kt:118:51 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/PaketLayar.kt:80:41 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/PembuatAudio.kt:173:46 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Pengunduh.kt:125:51 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Percakapan.kt:68:23 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Profil.kt:101:18 This extension is shadowed by a member: 'fun layarIzin(): Unit' defined in 'com.bangjoni.pembacaebook.MainActivity'.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Sapa.kt:146:55 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/SekitarLayar.kt:549:67 Redundant call of conversion method.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Transkripsi.kt:40:31 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Ai.kt:48:27 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Ai.kt:56:27 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Ai.kt:63:27 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Ai.kt:74:27 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Ai.kt:91:27 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Ai.kt:104:27 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Ai.kt:116:27 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/AiHp.kt:561:11 'fun sendMessageAsync(contents: Contents, callback: MessageCallback, extraContext: Map<String, Any> = ..., repetitionPenaltyConfig: RepetitionPenaltyConfig? = ..., noRepeatNgramConfig: NoRepeatNgramConfig? = ..., suppressTokensConfig: SuppressTokensConfig? = ..., maxOutputToken: Int? = ..., thinkingConfig: ThinkingConfig? = ..., responseFormat: ResponseFormat? = ..., toolChoice: ToolChoice? = ...): Unit' is deprecated. Use sendMessageStream instead.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/BendaSayaLayar.kt:219:67 Redundant call of conversion method.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/CariBendaLayar.kt:460:67 Redundant call of conversion method.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Dikte.kt:337:21 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Dikte.kt:340:17 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/KameraLayar.kt:248:50 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/KameraLayar.kt:250:112 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/KameraLayar.kt:693:93 Unnecessary safe call on a non-null receiver of type 'List<String>'.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/KameraLayar.kt:2000:67 Redundant call of conversion method.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/LayananBaca.kt:57:59 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/LayananBaca.kt:57:73 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/LayananBaca.kt:651:39 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/LayananBaca.kt:679:39 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Logika.kt:634:41 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Logika.kt:634:65 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/MainActivity.kt:118:51 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/PaketLayar.kt:80:41 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/PembuatAudio.kt:173:46 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Pengunduh.kt:125:51 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Percakapan.kt:68:23 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Profil.kt:101:18 This extension is shadowed by a member: 'fun layarIzin(): Unit' defined in 'com.bangjoni.pembacaebook.MainActivity'.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Sapa.kt:146:55 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/SekitarLayar.kt:549:67 Redundant call of conversion method.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/main/java/Transkripsi.kt:40:31 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:compileDebugJavaWithJavac
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:processDebugJavaRes
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:processReleaseJavaRes
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:mergeReleaseJavaResource
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/test/java/Logika4Test.kt:69:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'CariBenda.Arah'.
+w: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/app/src/test/java/LogikaTest.kt:170:98 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+> Task :app:minifyReleaseWithR8
+WARNING: /home/runner/.gradle/caches/9.5.0/transforms/d1b1d299d23cbfeeb4ec4f406314373a/transformed/play-services-location-21.3.0-runtime.jar: R8: The companion object Companion could not be found in class com.google.android.gms.internal.location.zze
+WARNING: /home/runner/.gradle/caches/9.5.0/transforms/e8cef9314a5133e6627617d52e550201/transformed/genai-prompt-1.0.0-runtime.jar: R8: The companion object Companion could not be found in class com.google.mlkit.genai.prompt.UsageMetadata
+
+> Task :app:compileReleaseArtProfile
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/buat-1798908847805.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/joni-pembaca-ebook/joni-pembaca-ebook/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.5.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 3m 46s
+70 actionable tasks: 70 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.0/userguide/configuration_cache_enabling.html
