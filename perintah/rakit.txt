@@ -1,2 +1,2 @@
-74bb7c508545ac14e995d1d961eae5a40137e027
-Tahap A bagian 1-3 (uji sela)
+f81ab1a9388535adae8dd06e5697bd5491f1547f
+Tahap A: Dikte Suara dan ekstensi Jieshuo, input suara HP, Pemandu Jalan lebih aman (penjaga GPS, mode kendaraan, bunyi arah, antar pulang), peta otomatis, Profil Saya, izin terpusat, pilihan AI di HP menurut RAM
