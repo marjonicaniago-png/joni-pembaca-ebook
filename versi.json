@@ -1,0 +1,58 @@
+{
+ "versionCode": 108,
+ "versionName": "2.0.108",
+ "sha256": "79d62e2621b5f5ca33512bc02f226a830dd283ca10bdfa6d8fc5a09ec683a69c",
+ "catatan": "AI pilihan langsung bekerja (Gemini, lalu Groq, lalu AI di HP hanya bila perlu); Dikte di aplikasi mana pun walau Mata Netra tertutup lewat Layanan Mata Netra; Menu Input Suara dan gaya tulisan baku sampai gaul; daftar aplikasi di Berbagi Layar; rute internet memakai Geoapify",
+ "apk": "JONI-Pembaca-Ebook.apk",
+ "ukuran": 101543662,
+ "varian": {
+  "arm64-v8a": {
+   "apk": "JONI-Pembaca-Ebook-arm64.apk",
+   "sha256": "72f4883960343f90e0d34f5b1424df30edbe5632f9f222cc95f8073a00239a6d",
+   "ukuran": 76030126
+  },
+  "armeabi-v7a": {
+   "apk": "JONI-Pembaca-Ebook-arm32.apk",
+   "sha256": "66a65d2f9f146d1c7252a976e7c520b6e05c4ba28357ecccc2c937f9c0dc2686",
+   "ukuran": 61447633
+  }
+ },
+ "tambalan": [
+  {
+   "dari": "87786044788d87d880394bc2a5637d44b7dd91265dffc765b31aceca395c3849",
+   "ke": "universal",
+   "berkas": "tambalan-87786044788d-universal.jtb",
+   "sha256": "ba1925f6bae2bcbcd4e4003d906bb0c0ec0d3781f07643d128a46c7d0b95cdc1",
+   "ukuran": 2467276
+  },
+  {
+   "dari": "87786044788d87d880394bc2a5637d44b7dd91265dffc765b31aceca395c3849",
+   "ke": "arm64-v8a",
+   "berkas": "tambalan-87786044788d-arm64-v8a.jtb",
+   "sha256": "80f6fd7c762f2ac818c43b59b794163b03190286e33b788ce5584476cf3ce352",
+   "ukuran": 2442856
+  },
+  {
+   "dari": "55386643882edab81630601efa972597e79083674f2e7f1fb63d88056e882633",
+   "ke": "arm64-v8a",
+   "berkas": "tambalan-55386643882e-arm64-v8a.jtb",
+   "sha256": "6a27e345c5ec33f62b92c9890440075463433591e47038cc9e3a717a49383c52",
+   "ukuran": 2442314
+  },
+  {
+   "dari": "87786044788d87d880394bc2a5637d44b7dd91265dffc765b31aceca395c3849",
+   "ke": "armeabi-v7a",
+   "berkas": "tambalan-87786044788d-armeabi-v7a.jtb",
+   "sha256": "83bd4f8b292ddd4a2b99316f94a6534fc74ee24844c7154a89f5b312d9185660",
+   "ukuran": 2426864
+  },
+  {
+   "dari": "7bb821bfc8b19f61fb90fcd8b71e2be4b3130b1e17fc8f22a6d66930948b770c",
+   "ke": "armeabi-v7a",
+   "berkas": "tambalan-7bb821bfc8b1-armeabi-v7a.jtb",
+   "sha256": "4057c5b071157b1908f3f1e559cfe1363d93d41f21332c56e362f72a1d248164",
+   "ukuran": 2427174
+  }
+ ],
+ "minSdk": 33
+}
