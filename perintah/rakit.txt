@@ -1,2 +1,2 @@
-ad052eb56c44723c2f277f47f2b0afadcc4213af
-Tahap A: Dikte Suara dan ekstensi Jieshuo, input suara HP, Pemandu Jalan lebih aman (penjaga GPS, mode kendaraan, bunyi arah, antar pulang), peta otomatis, Profil Saya, izin terpusat, pilihan AI di HP menurut RAM
+027f61df0512d60c118fb96a442e7dbc5c870e01
+AI pilihan langsung bekerja (Gemini, lalu Groq, lalu AI di HP hanya bila perlu); Dikte di aplikasi mana pun walau Mata Netra tertutup lewat Layanan Mata Netra; Menu Input Suara dan gaya tulisan baku sampai gaul; daftar aplikasi di Berbagi Layar; rute internet memakai Geoapify
