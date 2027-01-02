@@ -1,2 +1,2 @@
-027f61df0512d60c118fb96a442e7dbc5c870e01
+b053cdedbdcef08e795b5fbb92584fe26517271e
 AI pilihan langsung bekerja (Gemini, lalu Groq, lalu AI di HP hanya bila perlu); Dikte di aplikasi mana pun walau Mata Netra tertutup lewat Layanan Mata Netra; Menu Input Suara dan gaya tulisan baku sampai gaul; daftar aplikasi di Berbagi Layar; rute internet memakai Geoapify
