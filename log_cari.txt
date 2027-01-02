@@ -1,0 +1,10 @@
+--------- beginning of main
+01-02 17:10:26.611  7739  7788 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:10:26.771  7739  7739 I JONIKAMERA: cari: 'kursi' menjadi 80 chair 'chair'
+01-02 17:10:26.845  7739  7739 I JONIKAMERA: cari: mulai mencari 80 chair 'chair'
+01-02 17:10:32.506  7739  7739 I JONIKAMERA: cari: ucap: Finding chair. Move the phone slowly left and right.
+01-02 17:10:33.686  7739  7947 I JONIKAMERA: cari: bingkai 1: skor 0.64
+01-02 17:10:33.686  7739  7947 I JONIKAMERA: cari: ditemukan chair di tengah||jauh
+01-02 17:10:33.686  7739  7947 I JONIKAMERA: cari: ucap: chair found, in the center, still far
+01-02 17:10:40.100  7739  7947 I JONIKAMERA: cari: bingkai 16: skor 0.64
+01-02 17:10:46.324  7739  7947 I JONIKAMERA: cari: bingkai 31: skor 0.64

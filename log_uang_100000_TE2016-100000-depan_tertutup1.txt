@@ -1,0 +1,14 @@
+--------- beginning of main
+01-02 17:04:50.014  6274  6312 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:04:50.065  6274  6274 I JONIKAMERA: buka layar kamera, cara uang, Android 34, Google sdk_gphone64_x86_64
+01-02 17:04:50.067  6274  6274 I JONIKAMERA: Bantuan AI kamera: mati, kunci AI belum dipasang
+01-02 17:04:50.124  6274  6274 I JONIKAMERA: memulai kamera
+01-02 17:04:50.180  6274  6274 I JONIKAMERA: suara arahan siap
+01-02 17:04:50.182  6274  6274 I JONIKAMERA: pengenal tulisan sudah ada di HP
+01-02 17:04:55.763  6274  6274 I JONIKAMERA: kamera terpasang, lampu tersedia: false
+01-02 17:04:55.764  6274  6274 I JONIKAMERA: ucap: This phone has no flashlight.
+01-02 17:04:55.841  6274  6274 I JONIKAMERA: ucap: Camera ready. Point at the money. AI is not set up, the phone reads.
+01-02 17:04:55.953  6274  6616 I JONIKAMERA: bingkai kamera pertama diterima 480x640
+01-02 17:04:58.942  6274  6616 I JONIKAMERA: bukti uang: kata=null angka=null ciri=100000 warna=null sidik=100000 -> 100000
+01-02 17:05:00.911  6274  6616 I JONIKAMERA: uang: 100,000 rupiah, serial number not read. If this is the same note, cover the top of the screen to undo. Total 100,000 rupiah
+01-02 17:05:02.726  6274  6616 I JONIKAMERA: bukti uang: kata=null angka=null ciri=100000 warna=null sidik=100000 -> 100000

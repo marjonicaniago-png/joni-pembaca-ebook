@@ -1,0 +1,20 @@
+--------- beginning of main
+01-02 17:06:46.551  6701  6737 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:06:47.712  6701  6701 I JONIKAMERA: buka layar kamera, cara uang, Android 34, Google sdk_gphone64_x86_64
+01-02 17:06:47.713  6701  6701 I JONIKAMERA: Bantuan AI kamera: selalu, penyedia utama Gemini
+01-02 17:06:47.777  6701  6701 I JONIKAMERA: memulai kamera
+01-02 17:06:47.814  6701  6701 I JONIKAMERA: suara arahan siap
+01-02 17:06:47.815  6701  6701 I JONIKAMERA: pengenal tulisan sudah ada di HP
+01-02 17:06:53.398  6701  6701 I JONIKAMERA: kamera terpasang, lampu tersedia: false
+01-02 17:06:53.399  6701  6701 I JONIKAMERA: ucap: This phone has no flashlight.
+01-02 17:06:53.408  6701  6701 I JONIKAMERA: ucap: Camera ready. Point at the money.
+01-02 17:06:53.483  6701  6812 I JONIKAMERA: bingkai kamera pertama diterima 480x640
+01-02 17:06:55.906  6701  6812 I JONIKAMERA: menanyakan uang ke AI
+01-02 17:06:57.409  6701  6835 I JONIKAMERA: jawaban AI uang: USD 100
+01-02 17:06:57.410  6701  6835 I JONIKAMERA: jawaban AI USD 100.0 dicocokkan dengan bukti HP []: pasti
+01-02 17:06:57.718  6701  6835 I JONIKAMERA: uang: 100 US Dollar, about 1,850,000 rupiah. Total 100 US Dollar
+01-02 17:06:57.719  6701  6835 I JONIKAMERA: belajar sendiri: simpan uang 'USD 100' (1 ingatan)
+01-02 17:06:57.720  6701  6835 I JONIAWAN: bantu: contoh uang 'USD 100' dari ai masuk antrean
+01-02 17:06:58.545  6701  6842 I JONIAWAN: bantu: contoh terkirim (uang 'USD 100')
+01-02 17:07:00.697  6701  6812 I JONIKAMERA: uang: lembar disingkirkan, siap lembar berikutnya
+01-02 17:07:15.750  6701  6812 I JONIKAMERA: bingkai ke-30, ada tulisan di 0 bingkai

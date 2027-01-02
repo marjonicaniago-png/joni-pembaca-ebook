@@ -1,0 +1,97 @@
+LULUS tidak ada mogok
+LULUS Kenali Uang tidak salah sebut (10 gambar)
+LULUS masuk akun uji
+LULUS perjanjian pemakaian disetujui
+LULUS laporan masalah sampai di Firebase
+LULUS tarik persetujuan: permintaan hapus sampai di Firebase
+LULUS laporan mogok otomatis sampai di Firebase
+LULUS contoh uang dari AI sampai di Firebase
+LULUS contoh benda dari AI sampai di Firebase
+LULUS contoh warna dari AI terkirim, atau dilewati karena HP sudah benar
+LULUS pengaturan dari jauh terbaca
+LULUS Beranda: tab Lainnya berisi Profil Saya (Akun ada di dalamnya)
+LULUS Beranda: tab terakhir (Ebook) diingat saat aplikasi dibuka lagi
+LULUS Lanjutkan Membaca: buku yang sama dari alamat lain lanjut dari baris 50
+LULUS Bicara dengan AI: layar percakapan terbuka dari buku
+LULUS Bicara dengan AI: pertanyaan dijawab AI
+LULUS AI cadangan: jatah habis diumumkan lalu pindah model
+LULUS Pemutar: lima tombol berjajar dengan tombol tengah Baca
+LULUS Pemutar: Bicara dengan AI tepat di bawah Kembali
+LULUS Bicara dengan AI: Cari Benda dibuka dengan kamera
+LULUS Bicara dengan AI: gambar kamera ikut dikirim ke AI
+LULUS Bicara dengan AI: Cari Benda dijawab AI
+LULUS Pembaca Tulisan Arab: data Arab terunduh
+LULUS Pembaca Tulisan Arab: huruf Arab di foto terbaca tanpa internet
+LULUS Dikte: hitung ini
+LULUS Dikte: kata kunci mode Inggris
+LULUS Dikte: kamus pengganti kata
+LULUS Perintah luar: buka aplikasi ditentukan
+LULUS Perintah luar: sebutan buatan pengguna
+LULUS Ekstensi Jieshuo dipasang
+LULUS Input suara HP terdaftar
+LULUS Profil, Izin, Data Saya, Dikte, AI di HP terbuka
+LULUS Penjelasan Fitur Tab Ini ada
+LULUS AI pilihan: Gemini bawaan
+LULUS Gaya tulisan baku (EYD V) dan gaul tersedia
+LULUS Akhiran spasi bawaan
+LULUS Menu Input Suara dan Cara Memanggil terbuka
+LULUS Layanan Aksesibilitas Mata Netra menyala
+LULUS Layanan Mata Netra mengetik ke kolom
+LULUS Tahap A: tidak ada galat
+LULUS Pemandu Jalan: nama jalan diumumkan
+LULUS Pemandu Jalan: tempat di samping jalan diumumkan
+LULUS Pemandu Jalan: perintah suara antar ke tujuan
+LULUS Pemandu Jalan: rute dibuat dengan peta di HP
+LULUS Pemandu Jalan: peringatan belok kanan
+LULUS Pemandu Jalan: sampai tujuan
+LULUS Pemandu Jalan: pindah ke mode kendaraan
+LULUS Pemandu Jalan: halte berikutnya disebut
+LULUS Pemandu Jalan: berhenti di halte dikenali
+LULUS Pemandu Jalan: macet tidak dikira jalan kaki, turun dikenali
+LULUS Pemandu Jalan: tempat disimpan dengan suara
+LULUS Pemandu Jalan: lapor masalah dicatat tanpa lokasi
+LULUS Pemandu Jalan: antar pulang ke rumah tersimpan
+LULUS Pemandu Jalan: posisi tepat tidak dikira ragu
+LULUS Pemandu Jalan: tidak tertutup paksa
+LULUS Gambar kiriman: tulisan di gambar terbaca
+LULUS Gambar kiriman: tulisan tampil di layar (bukan tetap Membaca gambar)
+LULUS Gambar tanpa tulisan: dijelaskan di HP tanpa AI
+LULUS EPUB: tulisan di gambar dibaca OCR dan masuk ke buku
+LULUS Berkas PPTX dibuka dan dibaca
+LULUS Berkas XLSX dibuka dan dibaca
+LULUS Berkas CSV dibuka dan dibaca
+LULUS Berkas ODS dibuka dan dibaca
+LULUS Berkas ODP dibuka dan dibaca
+LULUS Gambar dari Buka Berkas dibuka di layar Gambar
+LULUS Jadikan Audio: teks campuran Arab diperiksa suara Arabnya
+LULUS Asisten Mata Netra: pertanyaan tentang aplikasi dijawab tanpa AI
+LULUS Bank Jawaban: pertanyaan pribadi tidak dikirim
+LULUS Bank Jawaban: pertanyaan umum terkirim
+LULUS Bank Jawaban: pertanyaan serupa dijawab dari HP
+LULUS Ingatan di HP: jawaban sendiri langsung dipakai lagi
+LULUS Buka aplikasi dengan suara: Pengaturan terbuka tanpa AI
+LULUS Pemakaian AI Hari Ini: permintaan terhitung
+LULUS Beranda: tab di bawah, tab terpilih diumumkan
+LULUS Gambar kiriman: beberapa gambar dijadikan buku
+LULUS Catatan Masalah Otomatis: masalah tercatat
+LULUS Catatan Masalah Otomatis: catatan terkirim
+LULUS Foto Buku: dua halaman dibelah kiri dan kanan
+LULUS Foto Buku: dua halaman tersimpan sebagai dua halaman
+LULUS Suara offline: mesin sherpa-onnx tersedia
+LULUS Suara offline: suara Indonesia diunduh dan berbunyi
+LULUS Jadikan Audio: berkas M4A dibuat dengan suara offline
+LULUS Buka dari Tautan: berkas diunduh dan dibuka
+LULUS Cari Benda: AI sibuk diumumkan dengan suara
+LULUS Cari Benda: setelah AI sibuk, jawaban tetap datang
+LULUS Cari Benda: 'kursi' dikenali sebagai chair tanpa internet
+LULUS Cari Benda: kursi ditemukan di foto ruang tamu
+LULUS Cari Benda: 'gorden' dicari dengan pengenal 400 benda
+LULUS Cari Benda: pengenal 400 benda berjalan tanpa galat
+LULUS Cari Benda: 'hewan peliharaan' dicari dengan pengenal 400 benda
+LULUS Cari Benda: hewan peliharaan (kucing) ditemukan oleh pengenal 400 benda
+LULUS Cari Benda: 'dompet cokelat' dicari dengan AI
+LULUS Cari Benda: jawaban AI dibaca dan letaknya disebut
+LULUS Baca Langsung: tabel dibaca rapi oleh AI
+LULUS Bacakan Saja: tabel dibaca oleh AI
+LULUS pembaruan lewat tambalan: dirakit dan sidik jari cocok
+LULUS ukuran unduhan diketahui

@@ -1,0 +1,30 @@
+--------- beginning of main
+01-02 17:09:37.111  8014  8051 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:09:37.818  8014  8014 I JONIKAMERA: buka layar kamera, cara saja, Android 34, Google sdk_gphone64_x86_64
+01-02 17:09:37.819  8014  8014 I JONIKAMERA: Bantuan AI kamera: otomatis, penyedia utama Gemini
+01-02 17:09:37.878  8014  8014 I JONIKAMERA: memulai kamera
+01-02 17:09:37.952  8014  8014 I JONIKAMERA: suara arahan siap
+01-02 17:09:37.953  8014  8014 I JONIKAMERA: pengenal tulisan sudah ada di HP
+01-02 17:09:43.510  8014  8014 I JONIKAMERA: kamera terpasang, lampu tersedia: false
+01-02 17:09:43.510  8014  8014 I JONIKAMERA: ucap: This phone has no flashlight.
+01-02 17:09:43.519  8014  8014 I JONIKAMERA: ucap: Camera ready. Point at the page.
+01-02 17:09:43.619  8014  8095 I JONIKAMERA: bingkai kamera pertama diterima 480x640
+01-02 17:09:45.900  8014  8095 I JONIKAMERA: arahan: pas
+01-02 17:09:48.231  8014  8095 I JONIKAMERA: memotret
+01-02 17:09:48.919  8014  8095 I JONIKAMERA: foto diterima 480x640
+01-02 17:09:49.750  8014  8130 I JONIKAMERA: hasil HP baik, AI tidak dipanggil (hemat)
+01-02 17:09:49.752  8014  8130 I JONIKAMERA: foto terbaca 8 baris, dibaca the phone: Halaman satu / llmu adalah cahaya yang / menerangi hati manusia / dan jalan kehidupan kita / setiap hari tanpa henti / maka belajarlah dengan / sabar dan tekun selalu / agar hidup penuh berkah
+01-02 17:09:49.863  8014  8014 I JONIKAMERA: membacakan 9 baris
+01-02 17:09:52.180  8014  8014 I JONIKAMERA: tombol Balik Halaman ditekan
+01-02 17:10:02.196  8014  8095 I JONIKAMERA: arahan: ganti_halaman
+01-02 17:10:08.869  8014  8095 I JONIKAMERA: arahan: ganti_halaman
+01-02 17:10:10.668  8014  8095 I JONIKAMERA: bingkai ke-30, ada tulisan di 22 bingkai
+01-02 17:10:15.035  8014  8095 I JONIKAMERA: arahan: ganti_halaman
+01-02 17:10:16.317  8014  8050 I JONIKAMERA: uji: halaman dibalik
+01-02 17:10:17.700  8014  8095 I JONIKAMERA: arahan: pas
+01-02 17:10:19.762  8014  8095 I JONIKAMERA: memotret
+01-02 17:10:20.453  8014  8095 I JONIKAMERA: foto diterima 480x640
+01-02 17:10:21.390  8014  8259 I JONIKAMERA: hasil HP baik, AI tidak dipanggil (hemat)
+01-02 17:10:21.392  8014  8259 I JONIKAMERA: foto terbaca 8 baris, dibaca the phone: Halaman dua / Sabar itu indah sekali / orang yang sabar akan / mendapat pahala besar / jangan mudah menyerah / teruslah berusaha keras / dan berdoa kepada Allah / semoga dimudahkan urusan
+01-02 17:10:21.436  8014  8014 I JONIKAMERA: membacakan 9 baris
+01-02 17:10:32.019  8014  8095 I JONIKAMERA: bingkai ke-60, ada tulisan di 32 bingkai

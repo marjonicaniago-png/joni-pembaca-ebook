@@ -1,0 +1,4 @@
+--------- beginning of main
+01-02 17:11:24.610 10204 10239 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:11:24.613 10204 10238 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:11:24.613 10204 10238 I JONIAWAN: uji: pengaturan terbaca ai=true bantu=true

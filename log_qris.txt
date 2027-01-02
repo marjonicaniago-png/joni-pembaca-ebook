@@ -1,0 +1,16 @@
+--------- beginning of main
+01-02 17:12:58.873  8792  8830 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:12:59.969  8792  8792 I JONIKAMERA: buka Jelaskan Sekitar, Android 34, Google sdk_gphone64_x86_64
+01-02 17:12:59.974  8792  8792 I JONIKAMERA: Bantuan AI: mati, kunci AI belum dipasang
+01-02 17:13:00.034  8792  8792 I JONIKAMERA: memulai kamera
+01-02 17:13:00.064  8792  8792 I JONIKAMERA: suara arahan siap
+01-02 17:13:05.650  8792  8792 I JONIKAMERA: kamera terpasang, lampu tersedia: false
+01-02 17:13:05.660  8792  8792 I JONIKAMERA: ucap: Camera ready. Point it around you. AI is not set up, the phone reads.
+01-02 17:13:05.742  8792  8887 I JONIKAMERA: bingkai kamera pertama diterima 424x424
+01-02 17:13:09.412  8792  8887 I JONIKAMERA: kode: 00020101021126410015ID.CO.GOPAY.WWW011893600914000000000051370014ID.CO.QRIS.WWW0215ID10200000000005204581253033605802ID5914PELITA MASSAGE6009PEKANBARU6105281116
+01-02 17:13:09.414  8792  8887 I JONIKAMERA: sebut: QRIS: PELITA MASSAGE, PEKANBARU
+01-02 17:13:12.534  8792  8887 I JONIKAMERA: sebut: In front: a white keyboard at 12 o'clock, near.
+01-02 17:13:13.472  8792  8829 I JONIKAMERA: uji: gambar diganti /sdcard/Download/uji/tautan.png
+01-02 17:13:15.193  8792  8887 I JONIKAMERA: kode: https://github.com/marjonicaniago-png
+01-02 17:13:15.194  8792  8887 I JONIKAMERA: sebut: QR code links to github.com. Press Open Link to open it.
+01-02 17:13:18.856  8792  8887 I JONIKAMERA: sebut: Color white and black.

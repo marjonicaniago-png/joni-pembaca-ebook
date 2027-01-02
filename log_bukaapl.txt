@@ -1,0 +1,5 @@
+--------- beginning of main
+01-02 17:18:00.507 13099 13134 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:18:01.648 13099 13099 I JONIKAMERA: uji buka aplikasi: perintah 'buka_Settings' -> Settings
+01-02 17:18:01.736 13099 13152 I JONIKAMERA: aplikasi: membuka com.android.settings
+01-02 17:18:01.736 13099 13152 I JONIKAMERA: uji buka aplikasi: Opening Settings.

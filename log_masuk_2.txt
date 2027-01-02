@@ -1,0 +1,5 @@
+--------- beginning of main
+01-02 17:04:48.308  4317  4317 I JONIAWAN: uji: bantu dinyalakan, aktif=true
+01-02 17:04:48.841  4317  4355 I JONIAWAN: uji: masuk akun uji uid=ujiemulator
+01-02 17:04:50.403  4317  4358 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:04:51.824  4317  4385 I JONIAWAN: pengaturan dari jauh: 8 isian

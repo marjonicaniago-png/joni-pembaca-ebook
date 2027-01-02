@@ -1,0 +1,6 @@
+--------- beginning of main
+01-02 17:17:41.343 12996 12996 I JONIAWAN: bank: tidak dikirim (pribadi, sensitif, atau terlalu pendek)
+01-02 17:17:41.345 12996 12996 I JONIAWAN: uji bank: cari -> Ibukota Jepang adalah Tokyo.
+01-02 17:17:41.348 12996 12996 I JONIAWAN: uji ingatan: cari -> Sholat subuh terdiri dari dua rakaat.
+01-02 17:17:42.754 12996 13039 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:17:44.211 12996 13036 I JONIAWAN: bank: terkirim

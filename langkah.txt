@@ -1,0 +1,101 @@
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+teks di layar perjanjian:
+text=""
+text=""
+text=""
+text=""
+text=""
+text="Terms of Use"
+text=""
+text=""
+text="Mata Netra is free and keeps learning from its users. By using this app, you help train the offline recognizers so they get smarter."
+text="What is sent"
+text="When AI recognizes money, objects, or colors, the app sends a small sample: an image fingerprint made of numbers (not the photo) and the name from the AI. At most 50 samples a day, linked to your Google account."
+text="What is not sent"
+text="Your photos, voice, book contents, contacts, and location are never sent to the developer. Words from text are only sent if you turn that on yourself in Account and Help."
+text="The benefit"
+text="Every week, samples from many users train the money, object, and color recognizers. The result goes to all users, so the app gets smarter offline for you and others."
+text=""
+tekan Agree and Continue di 160 508
+tekan More di 284 591
+tekan My Profile di 160 108
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity }
+tekan Ebook di 159 591
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+tekan Turn Page di 160 349
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+tekan Done di 160 310
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] pkg=laporan cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+tekan Download and Install di 214 427
+Starting: Intent { cmp=com.bangjoni.pembacaebook/.MainActivity (has extras) }
+tekan Download and Install di 214 446
+tekan Update di 257 395
+tekan Scan app di 160 488
+tekan Install di 160 460
+tekan Update di 
+tekan Install anyway di 
+tekan Update anyway di 

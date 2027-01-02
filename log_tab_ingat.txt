@@ -1,0 +1,2 @@
+--------- beginning of main
+01-02 17:05:36.085  6442  6478 I JONIAWAN: pengaturan dari jauh: 8 isian

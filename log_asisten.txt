@@ -1,0 +1,6 @@
+--------- beginning of main
+01-02 17:17:25.869 12683 12725 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:17:26.307 12683 12683 I JONIKAMERA: percakapan: dibuka untuk Mata Netra Assistant, cara hp, teks 3224 huruf, kamera false
+01-02 17:17:26.417 12683 12683 I JONIKAMERA: percakapan: suara arahan siap
+01-02 17:17:29.032 12683 12683 I JONIKAMERA: percakapan: asisten: dijawab tanpa AI, topik 3
+01-02 17:17:29.051 12683 12683 I JONIKAMERA: asisten: dijawab tanpa AI, topik 3

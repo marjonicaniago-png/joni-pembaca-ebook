@@ -1,0 +1,9 @@
+--------- beginning of main
+01-02 17:12:26.540  8536  8572 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:12:27.412  8536  8536 I JONIKAMERA: cari: 'hewan peliharaan' menjadi 400 Pet 'Pet'
+01-02 17:12:27.467  8536  8536 I JONIKAMERA: cari: mulai mencari 400 Pet 'Pet'
+01-02 17:12:33.078  8536  8536 I JONIKAMERA: cari: ucap: Finding Pet. Move the phone slowly left and right.
+01-02 17:12:34.583  8536  8626 I JONIKAMERA: cari: bingkai 1: skor 0.97 (kotak), 2 kotak: Cat, Cat
+01-02 17:12:34.584  8536  8626 I JONIKAMERA: cari: ditemukan Pet di kiri||dekat
+01-02 17:12:34.585  8536  8626 I JONIKAMERA: cari: ucap: Pet found, a little to the left, near
+01-02 17:12:47.346  8536  8626 I JONIKAMERA: cari: bingkai 16: skor 0.97 (kotak), 2 kotak: Cat, Cat

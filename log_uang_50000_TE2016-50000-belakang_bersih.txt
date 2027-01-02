@@ -1,0 +1,22 @@
+--------- beginning of main
+01-02 17:07:18.048  9124  9158 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:07:19.259  9124  9124 I JONIKAMERA: buka layar kamera, cara uang, Android 34, Google sdk_gphone64_x86_64
+01-02 17:07:19.261  9124  9124 I JONIKAMERA: Bantuan AI kamera: mati, kunci AI belum dipasang
+01-02 17:07:19.301  9124  9124 I JONIKAMERA: memulai kamera
+01-02 17:07:19.339  9124  9124 I JONIKAMERA: suara arahan siap
+01-02 17:07:19.340  9124  9124 I JONIKAMERA: pengenal tulisan sudah ada di HP
+01-02 17:07:24.891  9124  9124 I JONIKAMERA: kamera terpasang, lampu tersedia: false
+01-02 17:07:24.892  9124  9124 I JONIKAMERA: ucap: This phone has no flashlight.
+01-02 17:07:24.903  9124  9124 I JONIKAMERA: ucap: Camera ready. Point at the money. AI is not set up, the phone reads.
+01-02 17:07:24.968  9124  9207 I JONIKAMERA: bingkai kamera pertama diterima 480x640
+01-02 17:07:26.632  9124  9207 I JONIKAMERA: bukti uang: kata=50000 angka=null ciri=50000 warna=50000 sidik=50000 -> 50000
+01-02 17:07:27.396  9124  9207 I JONIKAMERA: uang: 50,000 rupiah. Total 50,000 rupiah
+01-02 17:07:27.403  9124  9207 I JONIAWAN: bantu: contoh uang 'IDR 50000' dari hp masuk antrean
+01-02 17:07:27.403  9124  9207 I JONIKAMERA: belajar sendiri: simpan uang 'IDR 50000' (4 ingatan)
+01-02 17:07:27.658  9124  9231 I JONIAWAN: bantu: contoh terkirim (uang 'IDR 50000')
+01-02 17:07:28.175  9124  9207 I JONIKAMERA: bukti uang: kata=50000 angka=null ciri=50000 warna=50000 sidik=50000 -> 50000
+01-02 17:07:29.689  9124  9207 I JONIKAMERA: belajar sendiri: mirip IDR 50000 skor 1.00
+01-02 17:07:30.383  9124  9207 I JONIKAMERA: bukti uang: kata=50000 angka=null ciri=50000 warna=50000 sidik=50000 -> 50000
+01-02 17:07:32.475  9124  9207 I JONIKAMERA: bukti uang: kata=50000 angka=null ciri=50000 warna=50000 sidik=50000 -> 50000
+01-02 17:07:33.177  9124  9207 I JONIKAMERA: belajar sendiri: mirip IDR 50000 skor 1.00
+01-02 17:07:34.623  9124  9207 I JONIKAMERA: bukti uang: kata=50000 angka=null ciri=50000 warna=50000 sidik=50000 -> 50000

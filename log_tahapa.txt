@@ -1,0 +1,38 @@
+--------- beginning of main
+01-02 17:18:14.738 13235 13270 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:18:15.356 13235 13298 I JONICATAT: tahapa: hitung 41
+01-02 17:18:15.357 13235 13298 I JONICATAT: tahapa: mode Inggris mode: speech will be written in Inggris. | en
+01-02 17:18:15.363 13235 13298 I JONICATAT: tahapa: kamus halo, apa kabar.
+01-02 17:18:15.396 13235 13298 I JONICATAT: tahapa: buka com.android.settings
+01-02 17:18:15.400 13235 13298 I JONICATAT: tahapa: sebutan OK, when you say setelan hp, Settings will open.
+01-02 17:18:15.402 13235 13298 I JONICATAT: tahapa: sebutan buka com.android.settings
+01-02 17:18:15.440 13235 13298 I JONICATAT: tahapa: fitur Open the book, then on the player screen
+01-02 17:18:15.460 13235 13298 I JONICATAT: tahapa: ekstensi langsung true
+01-02 17:18:15.460 13235 13298 I JONICATAT: tahapa: input suara terdaftar true
+01-02 17:18:15.460 13235 13298 I JONICATAT: tahapa: ucapkan terdaftar true
+01-02 17:18:15.460 13235 13235 I JONICATAT: tahapa: ui mulai, selesai false
+01-02 17:18:15.461 13235 13235 I JONICATAT: tahapa: mulai tab
+01-02 17:18:16.666 13235 13235 I JONICATAT: tahapa: penjelasan tab true
+01-02 17:18:17.961 13235 13235 I JONICATAT: tahapa: mulai profil
+01-02 17:18:17.969 13235 13235 I JONICATAT: tahapa: profil ok
+01-02 17:18:19.461 13235 13235 I JONICATAT: tahapa: mulai izin
+01-02 17:18:19.463 13235 13235 I JONICATAT: tahapa: izin 9
+01-02 17:18:20.961 13235 13235 I JONICATAT: tahapa: mulai dikte
+01-02 17:18:20.972 13235 13235 I JONICATAT: tahapa: dikte terbuka
+01-02 17:18:22.461 13235 13235 I JONICATAT: tahapa: mulai aihp
+01-02 17:18:22.508 13235 13235 I JONICATAT: tahapa: saran qwen08,whisper_base
+01-02 17:18:23.961 13235 13235 I JONICATAT: tahapa: mulai data
+01-02 17:18:23.961 13235 13235 I JONICATAT: tahapa: data 7
+01-02 17:18:23.967 13235 13235 I JONICATAT: tahapa: data ok
+01-02 17:18:25.461 13235 13235 I JONICATAT: tahapa: mulai menu suara
+01-02 17:18:25.462 13235 13235 I JONICATAT: tahapa: ai pilihan gemini, urutan kosong true
+01-02 17:18:25.462 13235 13235 I JONICATAT: tahapa: gaya baku true, gaul true
+01-02 17:18:25.462 13235 13235 I JONICATAT: tahapa: bingkai [halo ]
+01-02 17:18:25.469 13235 13235 I JONICATAT: tahapa: menu suara terbuka
+01-02 17:18:26.961 13235 13235 I JONICATAT: tahapa: mulai cara panggil
+01-02 17:18:26.964 13235 13235 I JONICATAT: tahapa: cara panggil terbuka
+01-02 17:18:28.461 13235 13235 I JONICATAT: tahapa: mulai layanan
+01-02 17:18:28.461 13235 13235 I JONICATAT: tahapa: layanan aktif true, nyala true
+01-02 17:18:29.979 13235 13235 I JONICATAT: tahapa: kolom ditemukan true
+01-02 17:18:29.990 13235 13235 I JONICATAT: tahapa: sisip true
+01-02 17:18:30.791 13235 13235 I JONICATAT: tahapa: isi kotak true

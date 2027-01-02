@@ -1,0 +1,20 @@
+--------- beginning of main
+01-02 17:11:22.188  8207  8207 I JONIKAMERA: cari: 'dompet cokelat' menjadi ai  'dompet cokelat'
+01-02 17:11:22.250  8207  8207 I JONIKAMERA: cari: mulai mencari ai  'dompet cokelat'
+01-02 17:11:22.320  8207  8240 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:11:27.858  8207  8207 I JONIKAMERA: cari: ucap: Finding dompet cokelat with AI help. Hold the phone still for a moment in each direction; AI takes a photo every few seconds.
+01-02 17:11:28.007  8207  8207 I JONIKAMERA: cari: memotret untuk AI
+01-02 17:11:28.691  8207  8291 I JONIKAMERA: cari: foto dikirim ke AI (53 KB)
+01-02 17:11:30.193  8207  8291 I JONIKAMERA: cari: AI ada kiri||dekat: Dompet cokelat ada di atas meja, sebelah kiri gelas.
+01-02 17:11:30.193  8207  8291 I JONIKAMERA: cari: ditemukan dompet cokelat di kiri||dekat
+01-02 17:11:30.194  8207  8291 I JONIKAMERA: cari: ucap: dompet cokelat found, a little to the left, near. Dompet cokelat ada di atas meja, sebelah kiri gelas.
+01-02 17:11:38.157  8207  8207 I JONIKAMERA: cari: memotret untuk AI
+01-02 17:11:38.844  8207  8308 I JONIKAMERA: cari: foto dikirim ke AI (53 KB)
+01-02 17:11:40.346  8207  8308 I JONIKAMERA: cari: AI ada kiri||dekat: Dompet cokelat ada di atas meja, sebelah kiri gelas.
+01-02 17:11:40.346  8207  8308 I JONIKAMERA: cari: ditemukan dompet cokelat di kiri||dekat
+01-02 17:11:40.347  8207  8308 I JONIKAMERA: cari: ucap: dompet cokelat found, a little to the left, near. Dompet cokelat ada di atas meja, sebelah kiri gelas.
+01-02 17:11:48.185  8207  8207 I JONIKAMERA: cari: memotret untuk AI
+01-02 17:11:48.876  8207  8322 I JONIKAMERA: cari: foto dikirim ke AI (53 KB)
+01-02 17:11:50.377  8207  8322 I JONIKAMERA: cari: AI ada kiri||dekat: Dompet cokelat ada di atas meja, sebelah kiri gelas.
+01-02 17:11:50.378  8207  8322 I JONIKAMERA: cari: ditemukan dompet cokelat di kiri||dekat
+01-02 17:11:50.379  8207  8322 I JONIKAMERA: cari: ucap: dompet cokelat found, a little to the left, near. Dompet cokelat ada di atas meja, sebelah kiri gelas.

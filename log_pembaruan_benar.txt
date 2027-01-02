@@ -1,0 +1,8 @@
+--------- beginning of main
+01-02 17:14:33.625 10907 10955 I JONIPEMBARUAN: periksa: versi 9.9.9 (99999) saluran uji
+01-02 17:14:33.885 10907 10955 I JONIPEMBARUAN: rencana: tambalan untuk arm64-v8a, ukuran unduhan 75518 bita
+01-02 17:14:45.968 10907 10993 I JONIPEMBARUAN: unduh https://raw.githubusercontent.com/marjonicaniago-png/joni-pembaca-ebook/ab71c934f536945302cc25d72e6428b02bc4629e/uji-tambalan.jtb
+01-02 17:14:46.169 10907 10993 I JONIPEMBARUAN: tambalan terunduh 75518 bita, merakit APK
+01-02 17:14:46.670 10907 10993 I JONIPEMBARUAN: tambalan dirakit, sidik jari cocok
+01-02 17:14:46.811 10907 10993 I JONIPEMBARUAN: sidik jari cocok, tanda tangan cocok
+01-02 17:14:46.815 10907 10907 I JONIPEMBARUAN: membuka pemasang Android

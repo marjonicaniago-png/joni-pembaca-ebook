@@ -1,0 +1,9 @@
+--------- beginning of main
+01-02 17:10:54.566  8076  8076 I JONIKAMERA: percakapan: dibuka untuk Find Object, cara hp, teks 0 huruf, kamera true
+01-02 17:10:54.654  8076  8076 I JONIKAMERA: percakapan: suara arahan siap
+01-02 17:10:54.912  8076  8113 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:11:00.130  8076  8076 I JONIKAMERA: percakapan: kamera siap
+01-02 17:11:00.188  8076  8149 I JONIKAMERA: percakapan: kamera menyala, gambar 35313 bita
+01-02 17:11:00.632  8076  8076 I JONIKAMERA: percakapan: pertanyaan: WhereIsTheChair, gambar 35313 bita
+01-02 17:11:01.312  8076  8149 I JONIKAMERA: percakapan: foto penuh untuk pertanyaan: 640x426, ketajaman 0
+01-02 17:11:02.829  8076  8150 I JONIKAMERA: percakapan: jawaban dari Gemini : Jawaban uji percakapan: teks ini tentang belajar dengan sabar.

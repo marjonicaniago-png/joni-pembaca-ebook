@@ -1,0 +1,41 @@
+--------- beginning of main
+01-02 17:10:35.699  8330  8368 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:10:36.432  8330  8330 I JONIKAMERA: buka layar kamera, cara simpan, Android 34, Google sdk_gphone64_x86_64
+01-02 17:10:36.433  8330  8330 I JONIKAMERA: Bantuan AI kamera: selalu, penyedia utama Gemini, jelaskan gambar
+01-02 17:10:36.495  8330  8330 I JONIKAMERA: memulai kamera
+01-02 17:10:36.535  8330  8330 I JONIKAMERA: suara arahan siap
+01-02 17:10:36.537  8330  8330 I JONIKAMERA: pengenal tulisan sudah ada di HP
+01-02 17:10:42.116  8330  8330 I JONIKAMERA: kamera terpasang, lampu tersedia: false
+01-02 17:10:42.116  8330  8330 I JONIKAMERA: ucap: This phone has no flashlight.
+01-02 17:10:42.128  8330  8330 I JONIKAMERA: ucap: Camera ready. Point at the book page.
+01-02 17:10:42.216  8330  8413 I JONIKAMERA: bingkai kamera pertama diterima 480x640
+01-02 17:10:44.324  8330  8413 I JONIKAMERA: arahan: pas
+01-02 17:10:46.519  8330  8413 I JONIKAMERA: memotret
+01-02 17:10:47.195  8330  8413 I JONIKAMERA: foto diterima 480x640
+01-02 17:10:49.659  8330  8447 I JONIKAMERA: foto terbaca 9 baris, dibaca Gemini: Halaman satu / Ilmu adalah cahaya yang / menerangi hati manusia / dan jalan kehidupan kita / setiap hari tanpa henti / maka belajarlah dengan / sabar dan tekun selalu / agar hidup penuh berkah / Pictu
+01-02 17:10:49.661  8330  8447 I JONIKAMERA: Page 1 saved, read by Gemini.
+01-02 17:10:49.866  8330  8330 I JONIKAMERA: membacakan 10 baris
+01-02 17:11:02.493  8330  8413 I JONIKAMERA: bingkai ke-30, ada tulisan di 3 bingkai
+01-02 17:11:11.603  8330  8330 I JONIKAMERA: bacaan selesai, giliran arahan kamera
+01-02 17:11:11.605  8330  8330 I JONIKAMERA: arahan: balik
+01-02 17:11:14.930  8330  8366 I JONIKAMERA: uji: halaman dibalik
+01-02 17:11:17.428  8330  8413 I JONIKAMERA: arahan: pas
+01-02 17:11:18.363  8330  8413 I JONIKAMERA: memotret
+01-02 17:11:19.014  8330  8413 I JONIKAMERA: foto diterima 480x640
+01-02 17:11:21.402  8330  8507 I JONIKAMERA: foto terbaca 9 baris, dibaca Gemini: Halaman satu / Ilmu adalah cahaya yang / menerangi hati manusia / dan jalan kehidupan kita / setiap hari tanpa henti / maka belajarlah dengan / sabar dan tekun selalu / agar hidup penuh berkah / Pictu
+01-02 17:11:21.403  8330  8507 I JONIKAMERA: Page 2 saved, read by Gemini.
+01-02 17:11:21.437  8330  8330 I JONIKAMERA: membacakan 10 baris
+01-02 17:11:23.357  8330  8413 I JONIKAMERA: bingkai ke-60, ada tulisan di 10 bingkai
+01-02 17:11:41.754  8330  8330 I JONIKAMERA: bacaan selesai, giliran arahan kamera
+01-02 17:11:41.755  8330  8330 I JONIKAMERA: arahan: balik
+01-02 17:11:41.837  8330  8413 I JONIKAMERA: bingkai ke-90, ada tulisan di 10 bingkai
+01-02 17:11:49.932  8330  8367 I JONIKAMERA: uji: memicu Tanya AI
+01-02 17:11:49.932  8330  8330 I JONIKAMERA: tanya AI: Summarize this page in a few sentences.
+01-02 17:11:49.933  8330  8330 I JONIKAMERA: ucap: Asking the AI, please wait.
+01-02 17:11:51.435  8330  8543 I JONIKAMERA: jawaban AI 1 baris dari Gemini
+01-02 17:11:58.570  8330  8330 I JONIKAMERA: bacaan selesai, giliran arahan kamera
+01-02 17:11:58.572  8330  8330 I JONIKAMERA: arahan: balik
+01-02 17:12:05.767  8330  8413 I JONIKAMERA: bingkai ke-120, ada tulisan di 27 bingkai
+01-02 17:12:08.732  8330  8413 I JONIKAMERA: arahan: ganti_halaman
+01-02 17:12:14.976  8330  8413 I JONIKAMERA: arahan: ganti_halaman
+01-02 17:12:21.842  8330  8413 I JONIKAMERA: arahan: ganti_halaman

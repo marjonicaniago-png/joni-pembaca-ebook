@@ -1,0 +1,53 @@
+--------- beginning of main
+01-02 17:09:41.529  9971 10006 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:09:43.687  9971  9971 I JONIJALAN: uji: 515 lokasi tiruan
+01-02 17:09:43.688  9971  9971 I JONIJALAN: pemandu dimulai
+01-02 17:09:43.702  9971  9971 I JONIJALAN: ucap: Rumah Uji in 0 meter.
+01-02 17:09:43.808  9971  9971 I JONIJALAN: ucap: On Jalan Sudirman, main road.
+01-02 17:09:44.169  9971  9971 I JONIJALAN: uji perintah: antar ke masjid al ikhlas
+01-02 17:09:44.169  9971  9971 I JONIJALAN: perintah: ss1
+01-02 17:09:44.171  9971  9971 I JONIJALAN: tujuan dipilih tujuan: Masjid Al Ikhlas
+01-02 17:09:44.172  9971  9971 I JONIJALAN: ucap: Route to Masjid Al Ikhlas, 450 meter. Start towards 12 o'clock. In 220 meter, turn right.
+01-02 17:09:44.288  9971  9971 I JONIJALAN: ucap: Walking guide started. Press the earphone button to talk, or briefly cover the top of the screen to hear your position.
+01-02 17:09:50.894  9971  9971 I JONIJALAN: uji perintah: posisi saya
+01-02 17:09:50.895  9971  9971 I JONIJALAN: perintah: ls1
+01-02 17:09:50.895  9971  9971 I JONIJALAN: ucap: On Jalan Sudirman. Near Apotek Sehat, 45 meter at 12 o'clock.. Facing north. Destination Masjid Al Ikhlas, 380 meter to go. at 2 o'clock..
+01-02 17:09:52.216  9971  9971 I JONIJALAN: ucap: Apotek Sehat ahead, 30 meter.
+01-02 17:10:02.785  9971  9971 I JONIJALAN: ucap: In 30 meter, turn right.
+01-02 17:10:04.226  9971  9971 I JONIJALAN: ucap: In 14 meter, turn right.
+01-02 17:10:04.826  9971  9971 I JONIJALAN: belok kanan sekarang
+01-02 17:10:04.827  9971  9971 I JONIJALAN: ucap: turn right now.
+01-02 17:10:05.790  9971  9971 I JONIJALAN: ucap: On Gang Delima, small street or alley.
+01-02 17:10:24.048  9971  9971 I JONIJALAN: ucap: In 30 meter, turn left.
+01-02 17:10:24.168  9971  9971 I JONIJALAN: ucap: Masjid Al Ikhlas on the right, 30 meter.
+01-02 17:10:25.489  9971  9971 I JONIJALAN: ucap: In 15 meter, turn left.
+01-02 17:10:25.969  9971  9971 I JONIJALAN: ucap: Arrived at Masjid Al Ikhlas.
+01-02 17:10:25.971  9971  9971 I JONIJALAN: sampai tujuan
+01-02 17:10:28.612  9971  9971 I JONIJALAN: mode kendaraan
+01-02 17:10:28.612  9971  9971 I JONIJALAN: ucap: Vehicle mode. Fewer announcements, and I will remind you before arrival.
+01-02 17:10:28.613  9971  9971 I JONIJALAN: halte berikut Halte Pasar
+01-02 17:10:28.613  9971  9971 I JONIJALAN: ucap: Next stop Halte Pasar, 130 meter.
+01-02 17:10:29.813  9971  9971 I JONIJALAN: halte berikut Halte Delima Ujung
+01-02 17:10:29.813  9971  9971 I JONIJALAN: ucap: Next stop Halte Delima Ujung, 240 meter.
+01-02 17:10:37.860  9971  9971 I JONIJALAN: berhenti di halte Halte Delima Ujung
+01-02 17:10:37.860  9971  9971 I JONIJALAN: ucap: Stopped at Halte Delima Ujung.
+01-02 17:10:38.941  9971  9971 I JONIJALAN: mode kaki
+01-02 17:10:38.941  9971  9971 I JONIJALAN: ucap: Walking mode.
+01-02 17:10:43.745  9971  9971 I JONIJALAN: uji perintah: lapor masalah
+01-02 17:10:43.745  9971  9971 I JONIJALAN: perintah: js1
+01-02 17:10:43.745  9971  9971 I JONICATAT: masalah jalan: pengguna melaporkan masalah saat berjalan
+01-02 17:10:43.748  9971  9971 I JONICATAT: catatan masalah disimpan untuk dikirim
+01-02 17:10:43.748  9971  9971 I JONIJALAN: laporan masalah pengguna dicatat
+01-02 17:10:43.748  9971  9971 I JONIJALAN: ucap: Problem noted for the developer, without location or your voice.
+01-02 17:10:44.027  9971 10134 I JONIAWAN: laporan masalah terkirim
+01-02 17:10:44.586  9971  9971 I JONIJALAN: uji perintah: antar pulang
+01-02 17:10:44.586  9971  9971 I JONIJALAN: perintah: ms1
+01-02 17:10:44.588  9971  9971 I JONIJALAN: tujuan dipilih tujuan: Rumah Uji
+01-02 17:10:44.589  9971  9971 I JONIJALAN: ucap: Route to Rumah Uji, 960 meter. Start towards 12 o'clock. In 11 meter, turn around.
+01-02 17:10:44.706  9971  9971 I JONIJALAN: ucap: In 11 meter, turn around.
+01-02 17:10:45.186  9971  9971 I JONIJALAN: uji perintah: simpan tempat ini sebagai warung uji
+01-02 17:10:45.187  9971  9971 I JONIJALAN: perintah: ps1
+01-02 17:10:45.187  9971  9971 I JONIJALAN: tempat disimpan: warung uji
+01-02 17:10:45.187  9971  9971 I JONIJALAN: ucap: warung uji saved.
+01-02 17:10:45.188  9971  9971 I JONIJALAN: ucap: warung uji in 0 meter. at 9 o'clock.
+01-02 17:10:45.547  9971 10031 I JONIJALAN: uji: lokasi tiruan selesai

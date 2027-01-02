@@ -1,0 +1,27 @@
+--------- beginning of main
+01-02 17:08:07.672  7087  7124 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:08:08.408  7087  7087 I JONIKAMERA: buka Jelaskan Sekitar, Android 34, Google sdk_gphone64_x86_64
+01-02 17:08:08.409  7087  7087 I JONIKAMERA: Bantuan AI: otomatis, penyedia utama Gemini
+01-02 17:08:08.485  7087  7087 I JONIKAMERA: memulai kamera
+01-02 17:08:08.511  7087  7087 I JONIKAMERA: suara arahan siap
+01-02 17:08:14.096  7087  7087 I JONIKAMERA: kamera terpasang, lampu tersedia: false
+01-02 17:08:14.104  7087  7087 I JONIKAMERA: ucap: Camera ready. Point it around you.
+01-02 17:08:14.203  7087  7171 I JONIKAMERA: bingkai kamera pertama diterima 480x640
+01-02 17:08:18.269  7087  7171 I JONIKAMERA: sebut: Also seen: Room, Tile. Color brown.
+01-02 17:08:19.648  7087  7171 I JONIKAMERA: AI dipanggil: pemandangan berubah (255)
+01-02 17:08:23.068  7087  7203 I JONIKAMERA: tanda AI: wooden table / meja kayu / brown
+01-02 17:08:23.070  7087  7203 I JONIAWAN: bantu: contoh benda 'wooden table' dari ai masuk antrean
+01-02 17:08:23.071  7087  7203 I JONIKAMERA: belajar sendiri: simpan benda 'wooden table' (2 ingatan)
+01-02 17:08:23.071  7087  7203 I JONIAWAN: bantu: dilewati warna 'cokelat' (HP juga menyebut cokelat)
+01-02 17:08:23.072  7087  7203 I JONIKAMERA: jawaban AI 1 baris dari Gemini
+01-02 17:08:23.822  7087  7204 I JONIAWAN: bantu: contoh terkirim (benda 'wooden table')
+01-02 17:08:29.467  7087  7171 I JONIKAMERA: belajar sendiri: wooden table skor 0.89
+01-02 17:08:35.950  7087  7171 I JONIKAMERA: belajar sendiri: wooden table skor 0.90
+01-02 17:08:36.910  7087  7123 I JONIKAMERA: uji: memicu Tanya AI
+01-02 17:08:36.911  7087  7087 I JONIKAMERA: AI dipanggil: uji tanya
+01-02 17:08:36.911  7087  7087 I JONIKAMERA: ucap: Asking the AI, please wait.
+01-02 17:08:39.188  7087  7245 I JONIKAMERA: jawaban AI 1 baris dari Gemini
+01-02 17:08:42.581  7087  7171 I JONIKAMERA: belajar sendiri: wooden table skor 0.91
+01-02 17:08:42.922  7087  7171 I JONIKAMERA: bingkai ke-20: benda=[] suasana=[Room, Shelf, Tile] warna=[cokelat] orang=0 terang
+01-02 17:08:48.778  7087  7171 I JONIKAMERA: belajar sendiri: wooden table skor 0.92
+01-02 17:08:54.922  7087  7171 I JONIKAMERA: belajar sendiri: wooden table skor 0.90

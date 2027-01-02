@@ -1,0 +1,7 @@
+--------- beginning of main
+01-02 17:18:56.519 13500 13537 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:18:58.774 13500 13500 I JONIKAMERA: tautan: unduh dari contoh-tidak-ada.invalid
+01-02 17:18:58.785 13500 13552 I JONIKAMERA: tautan: gagal Unable to resolve host "contoh-tidak-ada.invalid": No address associated with hostname
+01-02 17:18:58.785 13500 13552 I JONICATAT: masalah galat: buka dari tautan gagal
+01-02 17:18:58.810 13500 13552 I JONICATAT: catatan masalah disimpan untuk dikirim
+01-02 17:19:00.072 13500 13559 I JONIAWAN: laporan masalah terkirim

@@ -1,0 +1,4 @@
+--------- beginning of main
+01-02 17:13:27.175  9038  9073 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:13:29.407  9038  9038 I JONIKAMERA: tautan: unduh dari raw.githubusercontent.com
+01-02 17:13:30.004  9038  9093 I JONIKAMERA: tautan: selesai 211 bita, nama README.md

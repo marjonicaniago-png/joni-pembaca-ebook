@@ -1,0 +1,10 @@
+--------- beginning of main
+01-02 17:07:34.907  6903  6935 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:07:35.628  6903  6903 I JONIKAMERA: buka Jelaskan Sekitar, Android 34, Google sdk_gphone64_x86_64
+01-02 17:07:35.632  6903  6903 I JONIKAMERA: Bantuan AI: mati, kunci AI belum dipasang
+01-02 17:07:35.686  6903  6903 I JONIKAMERA: memulai kamera
+01-02 17:07:35.716  6903  6903 I JONIKAMERA: suara arahan siap
+01-02 17:07:41.294  6903  6903 I JONIKAMERA: kamera terpasang, lampu tersedia: false
+01-02 17:07:41.304  6903  6903 I JONIKAMERA: ucap: Camera ready. Point it around you. AI is not set up, the phone reads.
+01-02 17:07:41.391  6903  6996 I JONIKAMERA: bingkai kamera pertama diterima 480x640
+01-02 17:07:45.901  6903  6996 I JONIKAMERA: sebut: Also seen: Room, Shelf. Color brown.

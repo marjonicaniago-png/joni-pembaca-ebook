@@ -1,0 +1,14 @@
+--------- beginning of main
+01-02 17:07:04.627  7188  7221 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:07:05.367  7188  7188 I JONIKAMERA: buka layar kamera, cara simpan, Android 34, Google sdk_gphone64_x86_64
+01-02 17:07:05.371  7188  7188 I JONIKAMERA: Bantuan AI kamera: mati, kunci AI belum dipasang
+01-02 17:07:05.429  7188  7188 I JONIKAMERA: memulai kamera
+01-02 17:07:05.479  7188  7188 I JONIKAMERA: suara arahan siap
+01-02 17:07:05.484  7188  7188 I JONIKAMERA: pengenal tulisan sudah ada di HP
+01-02 17:07:11.049  7188  7188 I JONIKAMERA: kamera terpasang, lampu tersedia: false
+01-02 17:07:11.050  7188  7188 I JONIKAMERA: ucap: This phone has no flashlight.
+01-02 17:07:11.065  7188  7188 I JONIKAMERA: ucap: Camera ready. Point at the book page. AI is not set up, the phone reads.
+01-02 17:07:11.176  7188  7288 I JONIKAMERA: bingkai kamera pertama diterima 480x640
+01-02 17:07:12.377  7188  7288 I JONIKAMERA: arahan: kosong
+01-02 17:07:18.729  7188  7288 I JONIKAMERA: arahan: kosong
+01-02 17:07:24.841  7188  7288 I JONIKAMERA: arahan: kosong

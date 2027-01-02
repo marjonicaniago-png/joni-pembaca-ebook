@@ -1,0 +1,5 @@
+--------- beginning of main
+01-02 17:16:45.401 12315 12350 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:16:47.660 12315 12368 I JONIKAMERA: buku: 1 gambar dibaca OCR
+01-02 17:16:49.848 12315 12368 I JONIKAMERA: buku: OCR gambar selesai, 1 dari 1 bertulisan
+01-02 17:16:49.849 12315 12368 I JONIKANTOR: kantor odp: 17 baris, 2 bab | Slide 1. Rapat Pengurus ITMI | Jadwal kajian bulan Januari | Safari dakwah ke Siak | Speaker notes: | Ingatkan anggota membawa tongkat. | <number> | Slide 2. Keuangan | Picture 1: | Halaman Uji | Bismillah selamat membaca | llmu adalah cahaya | yang menerangi hati | dan jalan kehidupan | Sabar itu indah

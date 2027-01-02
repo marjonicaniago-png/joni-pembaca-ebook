@@ -1,0 +1,23 @@
+--------- beginning of main
+01-02 17:07:36.416  9285  9318 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:07:37.637  9285  9285 I JONIKAMERA: buka layar kamera, cara saja, Android 34, Google sdk_gphone64_x86_64
+01-02 17:07:37.639  9285  9285 I JONIKAMERA: Bantuan AI kamera: mati, kunci AI belum dipasang
+01-02 17:07:37.675  9285  9285 I JONIKAMERA: memulai kamera
+01-02 17:07:37.698  9285  9285 I JONIKAMERA: suara arahan siap
+01-02 17:07:37.699  9285  9285 I JONIKAMERA: pengenal tulisan sudah ada di HP
+01-02 17:07:43.254  9285  9285 I JONIKAMERA: kamera terpasang, lampu tersedia: false
+01-02 17:07:43.254  9285  9285 I JONIKAMERA: ucap: This phone has no flashlight.
+01-02 17:07:43.265  9285  9285 I JONIKAMERA: ucap: Camera ready. Point at the page. AI is not set up, the phone reads.
+01-02 17:07:43.337  9285  9365 I JONIKAMERA: bingkai kamera pertama diterima 480x640
+01-02 17:07:44.629  9285  9365 I JONIKAMERA: arahan: pas
+01-02 17:07:46.487  9285  9365 I JONIKAMERA: memotret
+01-02 17:07:47.121  9285  9365 I JONIKAMERA: foto diterima 480x640
+01-02 17:07:47.725  9285  9402 I JONIKAMERA: dua kolom atau dua halaman terdeteksi, dibaca kiri lalu kanan
+01-02 17:07:47.726  9285  9402 I JONIKAMERA: dibersihkan: 1 baris (nomor halaman atau judul berulang) dibuang
+01-02 17:07:47.727  9285  9402 I JONIKAMERA: foto terbaca 13 baris, dibaca the phone: SABAR DAN SYUKUR / Kolom kiri satu. / Orang yang sabar / akan mendapat kemudahan / dalam / segala urusan / hidupnya kelak. / Kolom kanan satu. / Orang yang syukur / akan ditambah / nikmatnya oleh / Al
+01-02 17:07:48.204  9285  9285 I JONIKAMERA: membacakan 14 baris
+01-02 17:08:01.796  9285  9365 I JONIKAMERA: bingkai ke-30, ada tulisan di 4 bingkai
+01-02 17:08:08.522  9285  9285 I JONIKAMERA: bacaan selesai, giliran arahan kamera
+01-02 17:08:08.524  9285  9285 I JONIKAMERA: arahan: balik
+01-02 17:08:18.886  9285  9365 I JONIKAMERA: arahan: ganti_halaman
+01-02 17:08:20.194  9285  9365 I JONIKAMERA: bingkai ke-60, ada tulisan di 23 bingkai

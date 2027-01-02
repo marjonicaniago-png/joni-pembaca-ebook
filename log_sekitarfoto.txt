@@ -1,0 +1,10 @@
+--------- beginning of main
+01-02 17:09:10.633  7376  7410 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:09:11.378  7376  7376 I JONIKAMERA: buka Jelaskan Sekitar, Android 34, Google sdk_gphone64_x86_64
+01-02 17:09:11.381  7376  7376 I JONIKAMERA: Bantuan AI: mati, kunci AI belum dipasang
+01-02 17:09:11.441  7376  7376 I JONIKAMERA: memulai kamera
+01-02 17:09:11.480  7376  7376 I JONIKAMERA: suara arahan siap
+01-02 17:09:17.049  7376  7376 I JONIKAMERA: kamera terpasang, lampu tersedia: false
+01-02 17:09:17.057  7376  7376 I JONIKAMERA: ucap: Camera ready. Point it around you. AI is not set up, the phone reads.
+01-02 17:09:17.151  7376  7455 I JONIKAMERA: bingkai kamera pertama diterima 640x426
+01-02 17:09:21.979  7376  7455 I JONIKAMERA: sebut: In front: a black tv at 11 o'clock; 2 chair (brown and red) at 12 o'clock; a light gray potted plant at 12 o'clock, far. Also seen: Room, Building.

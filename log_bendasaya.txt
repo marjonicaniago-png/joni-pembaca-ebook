@@ -1,0 +1,16 @@
+--------- beginning of main
+01-02 17:09:38.679  7557  7557 I JONIKAMERA: uji: ajari KucingSaya, 6 sidik
+01-02 17:09:40.081  7557  7599 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:09:40.187  7557  7557 I JONIKAMERA: buka Jelaskan Sekitar, Android 34, Google sdk_gphone64_x86_64
+01-02 17:09:40.190  7557  7557 I JONIKAMERA: Bantuan AI: mati, kunci AI belum dipasang
+01-02 17:09:40.220  7557  7557 I JONIKAMERA: memulai kamera
+01-02 17:09:40.249  7557  7557 I JONIKAMERA: suara arahan siap
+01-02 17:09:45.827  7557  7557 I JONIKAMERA: kamera terpasang, lampu tersedia: false
+01-02 17:09:45.838  7557  7557 I JONIKAMERA: ucap: Camera ready. Point it around you. AI is not set up, the phone reads.
+01-02 17:09:45.922  7557  7650 I JONIKAMERA: bingkai kamera pertama diterima 640x480
+01-02 17:09:50.343  7557  7650 I JONIKAMERA: sebut: This is KucingSaya. In front: 2 cat (pink) at 12 o'clock. Also seen: Pet, Textile.
+01-02 17:09:53.841  7557  7650 I JONIKAMERA: benda saya: KucingSaya skor 0.88
+01-02 17:10:00.148  7557  7650 I JONIKAMERA: benda saya: KucingSaya skor 0.88
+01-02 17:10:03.704  7557  7598 I JONIKAMERA: uji: gambar diganti /sdcard/Download/uji/ruang.jpg
+01-02 17:10:07.140  7557  7650 I JONIKAMERA: sebut: In front: a black tv at 11 o'clock; 2 chair (brown and red) at 12 o'clock; a light gray potted plant at 12 o'clock, far. Also seen: Room, Building.
+01-02 17:10:13.329  7557  7650 I JONIKAMERA: bingkai ke-20: benda=[tv, chair, chair, potted plant] suasana=[Room, Chair, Building] warna=[cokelat] orang=0 terang

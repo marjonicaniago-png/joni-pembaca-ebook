@@ -1,0 +1,22 @@
+--------- beginning of main
+01-02 17:08:23.893  9632  9670 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:08:24.158  9632  9669 I JONIKAMERA: uji: data tulisan Arab siap
+01-02 17:08:25.043  9632  9632 I JONIKAMERA: buka layar kamera, cara saja, Android 34, Google sdk_gphone64_x86_64
+01-02 17:08:25.045  9632  9632 I JONIKAMERA: Bantuan AI kamera: mati, kunci AI belum dipasang
+01-02 17:08:25.052  9632  9632 I JONIKAMERA: memulai kamera
+01-02 17:08:25.077  9632  9632 I JONIKAMERA: suara arahan siap
+01-02 17:08:25.078  9632  9632 I JONIKAMERA: pengenal tulisan sudah ada di HP
+01-02 17:08:30.646  9632  9632 I JONIKAMERA: kamera terpasang, lampu tersedia: false
+01-02 17:08:30.647  9632  9632 I JONIKAMERA: ucap: This phone has no flashlight.
+01-02 17:08:30.652  9632  9632 I JONIKAMERA: ucap: Camera ready. Point at the page. AI is not set up, the phone reads.
+01-02 17:08:30.703  9632  9729 I JONIKAMERA: bingkai kamera pertama diterima 480x640
+01-02 17:08:31.792  9632  9729 I JONIKAMERA: arahan: pas
+01-02 17:08:33.554  9632  9729 I JONIKAMERA: memotret
+01-02 17:08:34.239  9632  9729 I JONIKAMERA: foto diterima 480x640
+01-02 17:08:38.220  9632  9760 I JONIKAMERA: pembaca Arab: 7 baris, 77 huruf, keyakinan 67
+01-02 17:08:38.220  9632  9760 I JONIKAMERA: pembaca tulisan: 7 baris tulisan Arab dibaca tanpa internet, keyakinan 67
+01-02 17:08:38.220  9632  9760 I JONIKAMERA: foto terbaca 11 baris, dibaca the phone: DOA HARIAN / Bacalah doa ini setiap pagi / Semoga hari kita berkah / Arabic text: / لالفاتعخ دوم / أ0389 561180 أ 008 880880 / بسم الله الرحمن الرحيم / الحمد لله رب العالمين / الرحمن الرحيم / مالك يوم
+01-02 17:08:38.384  9632  9632 I JONIKAMERA: membacakan 12 baris
+01-02 17:08:48.818  9632  9729 I JONIKAMERA: bingkai ke-30, ada tulisan di 4 bingkai
+01-02 17:09:07.019  9632  9729 I JONIKAMERA: bingkai ke-60, ada tulisan di 4 bingkai
+01-02 17:09:25.353  9632  9729 I JONIKAMERA: bingkai ke-90, ada tulisan di 4 bingkai

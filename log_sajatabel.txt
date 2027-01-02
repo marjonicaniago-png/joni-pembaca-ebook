@@ -1,0 +1,19 @@
+--------- beginning of main
+01-02 17:05:54.298  6174  6230 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:05:55.327  6174  6174 I JONIKAMERA: buka layar kamera, cara saja, Android 34, Google sdk_gphone64_x86_64
+01-02 17:05:55.328  6174  6174 I JONIKAMERA: Bantuan AI kamera: otomatis, penyedia utama Gemini
+01-02 17:05:55.467  6174  6174 I JONIKAMERA: memulai kamera
+01-02 17:05:55.581  6174  6174 I JONIKAMERA: suara arahan siap
+01-02 17:05:55.585  6174  6174 I JONIKAMERA: pengenal tulisan sudah ada di HP
+01-02 17:06:01.196  6174  6174 I JONIKAMERA: kamera terpasang, lampu tersedia: false
+01-02 17:06:01.196  6174  6174 I JONIKAMERA: ucap: This phone has no flashlight.
+01-02 17:06:01.215  6174  6174 I JONIKAMERA: ucap: Camera ready. Point at the page.
+01-02 17:06:01.351  6174  6322 I JONIKAMERA: bingkai kamera pertama diterima 480x640
+01-02 17:06:03.370  6174  6322 I JONIKAMERA: arahan: pas
+01-02 17:06:05.393  6174  6322 I JONIKAMERA: memotret
+01-02 17:06:06.114  6174  6322 I JONIKAMERA: foto diterima 480x640
+01-02 17:06:07.063  6174  6368 I JONIKAMERA: hasil HP kurang baik, AI dipanggil
+01-02 17:06:08.570  6174  6368 I JONIKAMERA: foto terbaca 6 baris, dibaca Gemini: Daftar harga, 5 baris, kolom Barang dan Harga / 1. Barang: Beras 5 kg; Harga: Rp 75.000 / 2. Barang: Gula 1 kg; Harga: Rp 18.000 / 3. Barang: Minyak 2 L; Harga: Rp 36.000 / 4. Barang: Telur 1 kg; Harg
+01-02 17:06:08.945  6174  6174 I JONIKAMERA: membacakan 7 baris
+01-02 17:06:21.695  6174  6322 I JONIKAMERA: bingkai ke-30, ada tulisan di 3 bingkai
+01-02 17:06:40.088  6174  6322 I JONIKAMERA: bingkai ke-60, ada tulisan di 3 bingkai

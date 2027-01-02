@@ -1,0 +1,4 @@
+--------- beginning of main
+01-02 17:15:13.349 10578 10622 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:15:14.482 10578 10660 I JONIKAMERA: buku: 1 gambar dibaca OCR
+01-02 17:15:17.674 10578 10660 I JONIKAMERA: buku: OCR gambar selesai, 1 dari 1 bertulisan

@@ -1,0 +1,14 @@
+--------- beginning of main
+01-02 17:20:07.016 13919 13958 I JONISUARA: suara offline: mesin tersedia true
+01-02 17:20:07.330 13919 13959 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:20:08.384 13919 13982 I JONISUARA: suara offline: unduh 0 persen
+01-02 17:20:10.325 13919 13919 I JONIKAMERA: buku dilanjutkan dari baris 50 (25 persen)
+01-02 17:20:25.814 13919 13958 I JONISUARA: suara offline: unduh 100 persen
+01-02 17:20:25.814 13919 13958 I JONISUARA: suara offline id terunduh, 67243848 bita
+01-02 17:20:28.765 13919 13958 I JONISUARA: mesin suara offline id dimuat, laju 22050
+01-02 17:20:52.862 13919 13958 I JONISUARA: suara offline: contoh id, 54805 sampel, laju 22050
+01-02 17:21:01.873 13919 14161 I JONIAUDIO: audio: mulai 1 bagian, mesin offline, suara id
+01-02 17:21:01.969 13919 14161 I JONIAUDIO: audio: bagian 1, potongan 1 dari 1
+01-02 17:21:20.966 13919 14161 I JONIAUDIO: audio: suara Arab tersedia
+01-02 17:21:46.438 13919 14161 I JONIAUDIO: audio: berkas 01 Uji Audio.m4a selesai, 6 detik
+01-02 17:21:46.472 13919 14161 I JONIAUDIO: audio: selesai 1 berkas

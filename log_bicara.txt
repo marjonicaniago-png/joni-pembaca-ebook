@@ -1,0 +1,9 @@
+--------- beginning of main
+01-02 17:13:02.932  8907  8944 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:13:05.398  8907  8907 I JONIKAMERA: buku dilanjutkan dari baris 50 (25 persen)
+01-02 17:13:11.181  8907  8907 I JONIKAMERA: percakapan: dibuka untuk buku_uji, cara hp, teks 9691 huruf, kamera false
+01-02 17:13:11.247  8907  8907 I JONIKAMERA: percakapan: suara arahan siap
+01-02 17:13:13.701  8907  8907 I JONIKAMERA: percakapan: pertanyaan: Ringkas, gambar 0 bita
+01-02 17:13:13.708  8907  8990 I JONIKAMERA: ai: jatah Gemini Uji habis, pindah ke Gemini Uji Lite
+01-02 17:13:13.708  8907  8990 I JONIKAMERA: percakapan: ucap: Gemini Uji quota is used up, now using Gemini Uji Lite.
+01-02 17:13:15.211  8907  8990 I JONIKAMERA: percakapan: jawaban dari Gemini : Jawaban uji percakapan: buku ini tentang belajar dengan sabar.

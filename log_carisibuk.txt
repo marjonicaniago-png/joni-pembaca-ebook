@@ -1,0 +1,22 @@
+--------- beginning of main
+01-02 17:13:32.090  8980  9014 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:13:33.024  8980  8980 I JONIKAMERA: cari: 'dompet cokelat' menjadi ai  'dompet cokelat'
+01-02 17:13:33.088  8980  8980 I JONIKAMERA: cari: mulai mencari ai  'dompet cokelat'
+01-02 17:13:38.702  8980  8980 I JONIKAMERA: cari: ucap: Finding dompet cokelat with AI help. Hold the phone still for a moment in each direction; AI takes a photo every few seconds.
+01-02 17:13:38.874  8980  8980 I JONIKAMERA: cari: memotret untuk AI
+01-02 17:13:39.578  8980  9065 I JONIKAMERA: cari: foto dikirim ke AI (53 KB)
+01-02 17:13:39.588  8980  9065 I JONIKAMERA: cari: AI sibuk, menunggu 4 detik
+01-02 17:13:39.589  8980  9065 I JONIKAMERA: cari: ucap: The AI is busy, waiting about 4 seconds.
+01-02 17:13:45.100  8980  9065 I JONIKAMERA: cari: AI ada kiri||dekat: Dompet cokelat ada di atas meja, sebelah kiri gelas.
+01-02 17:13:45.100  8980  9065 I JONIKAMERA: cari: ditemukan dompet cokelat di kiri||dekat
+01-02 17:13:45.100  8980  9065 I JONIKAMERA: cari: ucap: dompet cokelat found, a little to the left, near. Dompet cokelat ada di atas meja, sebelah kiri gelas.
+01-02 17:13:52.973  8980  8980 I JONIKAMERA: cari: memotret untuk AI
+01-02 17:13:53.659  8980  9088 I JONIKAMERA: cari: foto dikirim ke AI (53 KB)
+01-02 17:13:55.161  8980  9088 I JONIKAMERA: cari: AI ada kiri||dekat: Dompet cokelat ada di atas meja, sebelah kiri gelas.
+01-02 17:13:55.161  8980  9088 I JONIKAMERA: cari: ditemukan dompet cokelat di kiri||dekat
+01-02 17:13:55.161  8980  9088 I JONIKAMERA: cari: ucap: dompet cokelat found, a little to the left, near. Dompet cokelat ada di atas meja, sebelah kiri gelas.
+01-02 17:14:03.069  8980  8980 I JONIKAMERA: cari: memotret untuk AI
+01-02 17:14:03.727  8980  9106 I JONIKAMERA: cari: foto dikirim ke AI (53 KB)
+01-02 17:14:05.229  8980  9106 I JONIKAMERA: cari: AI ada kiri||dekat: Dompet cokelat ada di atas meja, sebelah kiri gelas.
+01-02 17:14:05.229  8980  9106 I JONIKAMERA: cari: ditemukan dompet cokelat di kiri||dekat
+01-02 17:14:05.230  8980  9106 I JONIKAMERA: cari: ucap: dompet cokelat found, a little to the left, near. Dompet cokelat ada di atas meja, sebelah kiri gelas.

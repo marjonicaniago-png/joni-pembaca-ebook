@@ -1,0 +1,4 @@
+--------- beginning of main
+01-02 17:05:47.473  6598  6598 I JONIKAMERA: uji: pengenal tulisan sudah ada di HP
+01-02 17:05:47.712  6598  6634 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:05:48.806  6598  6633 I JONIKAMERA: uji baca ke-1: Bismillah selamat membaca | Uang Rp 50.000

@@ -1,0 +1,3 @@
+--------- beginning of main
+01-02 17:11:37.578 10303 10336 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:11:43.557 10303 10355 I JONIAWAN: laporan masalah terkirim

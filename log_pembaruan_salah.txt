@@ -1,0 +1,5 @@
+--------- beginning of main
+01-02 17:13:19.430 10728 10776 I JONIPEMBARUAN: periksa: versi 9.9.9 (99999) saluran uji
+01-02 17:13:19.430 10728 10776 I JONIPEMBARUAN: rencana: APK utuh untuk universal, ukuran unduhan 0 bita
+01-02 17:13:31.734 10728 10813 I JONIPEMBARUAN: unduh https://raw.githubusercontent.com/marjonicaniago-png/joni-pembaca-ebook/ab71c934f536945302cc25d72e6428b02bc4629e/JONI-Pembaca-Ebook.apk
+01-02 17:13:33.547 10728 10813 I JONIPEMBARUAN: unduh gagal: diharapkan 000000000000, didapat 79d62e2621b5 jenis=sidik_jari

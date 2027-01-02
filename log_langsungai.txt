@@ -1,0 +1,13 @@
+--------- beginning of main
+01-02 17:05:11.169  5045  5088 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:05:11.229  5045  5045 I JONIKAMERA: buka layar kamera, cara langsung, Android 34, Google sdk_gphone64_x86_64
+01-02 17:05:11.232  5045  5045 I JONIKAMERA: Bantuan AI kamera: otomatis, penyedia utama Gemini
+01-02 17:05:11.420  5045  5045 I JONIKAMERA: memulai kamera
+01-02 17:05:11.537  5045  5045 I JONIKAMERA: suara arahan siap
+01-02 17:05:11.539  5045  5045 I JONIKAMERA: pengenal tulisan sudah ada di HP
+01-02 17:05:17.209  5045  5045 I JONIKAMERA: kamera terpasang, lampu tersedia: false
+01-02 17:05:17.209  5045  5045 I JONIKAMERA: ucap: This phone has no flashlight.
+01-02 17:05:17.299  5045  5045 I JONIKAMERA: ucap: Camera ready. Point at text.
+01-02 17:05:18.358  5045  5366 I JONIKAMERA: bingkai kamera pertama diterima 480x640
+01-02 17:05:24.326  5045  5366 I JONIKAMERA: Baca Langsung: AI dipanggil (bacaan HP kurang rapi atau seperti tabel)
+01-02 17:05:25.890  5045  5456 I JONIKAMERA: Baca Langsung: AI Gemini 6 baris

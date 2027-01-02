@@ -1,0 +1,7 @@
+--------- beginning of main
+01-02 17:11:53.811  8380  8414 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:11:54.653  8380  8380 I JONIKAMERA: cari: 'gorden' menjadi 400 Curtain 'Curtain'
+01-02 17:11:54.711  8380  8380 I JONIKAMERA: cari: mulai mencari 400 Curtain 'Curtain'
+01-02 17:12:00.319  8380  8380 I JONIKAMERA: cari: ucap: Finding Curtain. Move the phone slowly left and right.
+01-02 17:12:02.949  8380  8460 I JONIKAMERA: cari: bingkai 1: belum terlihat, 5 kotak: Chair, Chair, Chair, Television, Room
+01-02 17:12:13.369  8380  8460 I JONIKAMERA: cari: ucap: Curtain not visible yet. Move the phone slowly.

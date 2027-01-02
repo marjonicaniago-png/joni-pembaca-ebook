@@ -1,0 +1,23 @@
+--------- beginning of main
+01-02 17:19:18.800 13622 13657 I JONIAWAN: pengaturan dari jauh: 8 isian
+01-02 17:19:19.540 13622 13622 I JONIKAMERA: buka layar kamera, cara simpan, Android 34, Google sdk_gphone64_x86_64
+01-02 17:19:19.543 13622 13622 I JONIKAMERA: Bantuan AI kamera: mati, kunci AI belum dipasang
+01-02 17:19:19.599 13622 13622 I JONIKAMERA: memulai kamera
+01-02 17:19:19.648 13622 13622 I JONIKAMERA: suara arahan siap
+01-02 17:19:19.649 13622 13622 I JONIKAMERA: pengenal tulisan sudah ada di HP
+01-02 17:19:25.245 13622 13622 I JONIKAMERA: kamera terpasang, lampu tersedia: false
+01-02 17:19:25.245 13622 13622 I JONIKAMERA: ucap: This phone has no flashlight.
+01-02 17:19:25.260 13622 13622 I JONIKAMERA: ucap: Camera ready. Point at the book page. AI is not set up, the phone reads.
+01-02 17:19:25.434 13622 13723 I JONIKAMERA: bingkai kamera pertama diterima 1000x640
+01-02 17:19:27.399 13622 13723 I JONIKAMERA: dua halaman terlihat di bingkai
+01-02 17:19:27.400 13622 13723 I JONIKAMERA: arahan: pas
+01-02 17:19:29.449 13622 13723 I JONIKAMERA: memotret
+01-02 17:19:30.132 13622 13723 I JONIKAMERA: foto diterima 1000x640
+01-02 17:19:30.993 13622 13764 I JONIKAMERA: dua halaman dibelah: kiri 6 baris, kanan 7 baris
+01-02 17:19:30.994 13622 13764 I JONIKAMERA: foto terbaca 6 baris, dibaca the phone: Halaman kiri satu / Orang yang sabar / akan mendapat / kemudahan dalam / segala urusan / hidupnya kelak
+01-02 17:19:30.995 13622 13764 I JONIKAMERA: Pages 1 and 2 saved, read by the phone.
+01-02 17:19:31.569 13622 13622 I JONIKAMERA: membacakan 14 baris
+01-02 17:19:45.431 13622 13723 I JONIKAMERA: bingkai ke-30, ada tulisan di 3 bingkai
+01-02 17:19:54.005 13622 13622 I JONIKAMERA: bacaan selesai, giliran arahan kamera
+01-02 17:19:54.008 13622 13622 I JONIKAMERA: arahan: balik
+01-02 17:20:04.008 13622 13723 I JONIKAMERA: arahan: ganti_halaman
