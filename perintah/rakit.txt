@@ -1,2 +1,2 @@
-75625fde3993475db36bb585e1b5d477f2b25515
+8f687602fd11c0c9ca12fc1af3339b3318432342
 Tahap A: Dikte Suara dan ekstensi Jieshuo, input suara HP, Pemandu Jalan lebih aman (penjaga GPS, mode kendaraan, bunyi arah, antar pulang), peta otomatis, Profil Saya, izin terpusat, pilihan AI di HP menurut RAM
